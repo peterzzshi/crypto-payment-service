@@ -139,6 +139,103 @@ retryable/non-retryable domain errors the state machine keys on). Unit tests pin
 via `httptest`. The BitGo path is unverified without testnet credentials — flipping it on requires `BITGO_API_TOKEN`,
 `BITGO_WALLET_ID`, and optionally `BITGO_TESTNET`/`BITGO_COIN`/`BITGO_API_BASE`.
 
+## Phase 9 — Custody security monitoring
+
+**Status**: Not started
+
+**Problem**: The portfolio story ("withdrawal anomaly detection, risk-based approvals, comprehensive audit trails") is not implemented. Every withdrawal goes through the same single-approval path regardless of amount, velocity, or destination. Audit events carry no risk signal.
+
+This phase adds four concrete capabilities, in dependency order:
+
+---
+
+### 9a — Risk scoring at withdrawal initiation
+
+**Where**: `WithdrawalService.Initiate` and a new `internal/risk` package.
+
+**What**: A `RiskScorer` interface computed synchronously during initiation:
+
+```go
+type Score struct {
+    Level    RiskLevel       // Low | Medium | High
+    Factors  []string        // human-readable reasons
+    Score    int             // 0-100
+}
+
+type RiskScorer interface {
+    Score(ctx context.Context, w *domain.Withdrawal) (Score, error)
+}
+```
+
+Initial scoring rules (all in-process, no external calls):
+- **Amount tiers**: map `RequiredConfirmations` tiers from `domain.DefaultRegistry()` to Low/Medium/High risk.
+- **New destination**: flag if no prior completed withdrawal to this `(CustomerID, DestinationAddress)` pair exists (repo query).
+- **Velocity**: count completed + pending withdrawals from this customer in the last 24 h; flag if above configurable threshold.
+
+The score is stored in `withdrawal.TransactionMetadata["risk_score"]` and `"risk_factors"` at create time, so it is immutable and auditable.
+
+**Schema change needed**: none — `transaction_metadata jsonb` already exists.
+
+---
+
+### 9b — Risk-based approval routing
+
+**Where**: `WithdrawalService.Approve` and the `WithdrawalHandler`.
+
+**What**: High-risk withdrawals require a second distinct approver. `Approve` accepts an optional second-approver check:
+
+- After the first approval, status moves to `APPROVED_PENDING_SECOND_REVIEW` (new status) if `risk_level == High`.
+- A second `Approve` call from a different actor (enforced: same separation-of-duties rule) advances to `APPROVED`.
+- Low/Medium withdrawals skip the intermediate state entirely.
+
+**State machine changes**:
+- New status: `WithdrawalStatusApprovedPendingSecondReview`
+- New transitions: `PENDING → APPROVED_PENDING_SECOND_REVIEW`, `APPROVED_PENDING_SECOND_REVIEW → APPROVED`, `APPROVED_PENDING_SECOND_REVIEW → CANCELLED`
+- `IsValidWithdrawalTransition` updated accordingly.
+- `ClaimForBroadcast` already filters by `APPROVED` status — no change needed there.
+
+**New ADR**: Document the two-approver rule and the risk threshold that triggers it (amount-based or score-based).
+
+---
+
+### 9c — Risk signals in audit events
+
+**Where**: `emitWithdrawalEvent` call sites in `WithdrawalService`.
+
+**What**: Include `risk_score`, `risk_level`, and `risk_factors` in the metadata of `withdrawal.created` and `withdrawal.approved` events. The score is read from `withdrawal.TransactionMetadata` so no extra argument is needed — the data is already on the struct at emit time.
+
+This satisfies "approval chains, risk scores, anomaly flags in state transitions" in the portfolio story.
+
+---
+
+### 9d — Address risk heuristics
+
+**Where**: `RiskScorer` implementation (9a) + `docs/research/` or `architecture.md`.
+
+**What**:
+- **In-process heuristic**: query `address_repo` for the creation timestamp of the destination address record; flag addresses created within the last 7 days as elevated risk.
+- **Chainalysis stub**: add a `ChainalysisScreener` interface with a no-op implementation and a documentation comment in `architecture.md` explaining what it would check in production (sanctions screening, cluster risk, known-bad addresses). The interface lives in `internal/risk`; the no-op is wired by default; a real HTTP client would be injected via env var, following the same `BROADCAST_BACKEND` pattern already used in `internal/broadcast/factory.go`.
+
+---
+
+### Implementation order
+
+1. `internal/risk` package with `RiskScorer` interface + rules (9a) — no state machine changes, unblocks everything else.
+2. Audit event metadata (9c) — trivial once score is on the struct.
+3. Address heuristics and Chainalysis stub (9d) — extends the scorer.
+4. Two-approver routing (9b) — requires state machine change and new DB migration; do last to minimise schema churn.
+
+---
+
+### Tests needed
+
+- Unit: scorer rules (amount tier, velocity, new-destination flag) with mock repo.
+- Unit: `Approve` routing — High-risk goes to `APPROVED_PENDING_SECOND_REVIEW`; second approver advances; same-actor second approval is rejected.
+- Unit: audit event metadata contains `risk_score` and `risk_factors`.
+- Existing concurrency tests require no change (they operate on `APPROVED` rows; the new intermediate status is upstream of `ClaimForBroadcast`).
+
+---
+
 ## Next milestone — Reconciliation
 
 **Status**: Not started
