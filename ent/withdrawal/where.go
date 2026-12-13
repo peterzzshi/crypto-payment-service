@@ -95,11 +95,6 @@ func Network(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldNetwork, v))
 }
 
-// Asset applies equality check predicate on the "asset" field. It's identical to AssetEQ.
-func Asset(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldEQ(FieldAsset, v))
-}
-
 // AmountAtomic applies equality check predicate on the "amount_atomic" field. It's identical to AmountAtomicEQ.
 func AmountAtomic(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldAmountAtomic, v))
@@ -558,81 +553,6 @@ func NetworkEqualFold(v string) predicate.Withdrawal {
 // NetworkContainsFold applies the ContainsFold predicate on the "network" field.
 func NetworkContainsFold(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldContainsFold(FieldNetwork, v))
-}
-
-// AssetEQ applies the EQ predicate on the "asset" field.
-func AssetEQ(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldEQ(FieldAsset, v))
-}
-
-// AssetNEQ applies the NEQ predicate on the "asset" field.
-func AssetNEQ(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldNEQ(FieldAsset, v))
-}
-
-// AssetIn applies the In predicate on the "asset" field.
-func AssetIn(vs ...string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldIn(FieldAsset, vs...))
-}
-
-// AssetNotIn applies the NotIn predicate on the "asset" field.
-func AssetNotIn(vs ...string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldNotIn(FieldAsset, vs...))
-}
-
-// AssetGT applies the GT predicate on the "asset" field.
-func AssetGT(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldGT(FieldAsset, v))
-}
-
-// AssetGTE applies the GTE predicate on the "asset" field.
-func AssetGTE(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldGTE(FieldAsset, v))
-}
-
-// AssetLT applies the LT predicate on the "asset" field.
-func AssetLT(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldLT(FieldAsset, v))
-}
-
-// AssetLTE applies the LTE predicate on the "asset" field.
-func AssetLTE(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldLTE(FieldAsset, v))
-}
-
-// AssetContains applies the Contains predicate on the "asset" field.
-func AssetContains(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldContains(FieldAsset, v))
-}
-
-// AssetHasPrefix applies the HasPrefix predicate on the "asset" field.
-func AssetHasPrefix(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldHasPrefix(FieldAsset, v))
-}
-
-// AssetHasSuffix applies the HasSuffix predicate on the "asset" field.
-func AssetHasSuffix(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldHasSuffix(FieldAsset, v))
-}
-
-// AssetIsNil applies the IsNil predicate on the "asset" field.
-func AssetIsNil() predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldIsNull(FieldAsset))
-}
-
-// AssetNotNil applies the NotNil predicate on the "asset" field.
-func AssetNotNil() predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldNotNull(FieldAsset))
-}
-
-// AssetEqualFold applies the EqualFold predicate on the "asset" field.
-func AssetEqualFold(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldEqualFold(FieldAsset, v))
-}
-
-// AssetContainsFold applies the ContainsFold predicate on the "asset" field.
-func AssetContainsFold(v string) predicate.Withdrawal {
-	return predicate.Withdrawal(sql.FieldContainsFold(FieldAsset, v))
 }
 
 // AmountAtomicEQ applies the EQ predicate on the "amount_atomic" field.

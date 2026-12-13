@@ -47,7 +47,6 @@ type AddressMutation struct {
 	id              *string
 	currency        *string
 	network         *string
-	asset           *string
 	address         *string
 	created_at      *time.Time
 	clearedFields   map[string]struct{}
@@ -273,55 +272,6 @@ func (m *AddressMutation) ResetNetwork() {
 	m.network = nil
 }
 
-// SetAsset sets the "asset" field.
-func (m *AddressMutation) SetAsset(s string) {
-	m.asset = &s
-}
-
-// Asset returns the value of the "asset" field in the mutation.
-func (m *AddressMutation) Asset() (r string, exists bool) {
-	v := m.asset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAsset returns the old "asset" field's value of the Address entity.
-// If the Address object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AddressMutation) OldAsset(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAsset is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAsset requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAsset: %w", err)
-	}
-	return oldValue.Asset, nil
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (m *AddressMutation) ClearAsset() {
-	m.asset = nil
-	m.clearedFields[address.FieldAsset] = struct{}{}
-}
-
-// AssetCleared returns if the "asset" field was cleared in this mutation.
-func (m *AddressMutation) AssetCleared() bool {
-	_, ok := m.clearedFields[address.FieldAsset]
-	return ok
-}
-
-// ResetAsset resets all changes to the "asset" field.
-func (m *AddressMutation) ResetAsset() {
-	m.asset = nil
-	delete(m.clearedFields, address.FieldAsset)
-}
-
 // SetAddress sets the "address" field.
 func (m *AddressMutation) SetAddress(s string) {
 	m.address = &s
@@ -509,7 +459,7 @@ func (m *AddressMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AddressMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 5)
 	if m.customer != nil {
 		fields = append(fields, address.FieldCustomerID)
 	}
@@ -518,9 +468,6 @@ func (m *AddressMutation) Fields() []string {
 	}
 	if m.network != nil {
 		fields = append(fields, address.FieldNetwork)
-	}
-	if m.asset != nil {
-		fields = append(fields, address.FieldAsset)
 	}
 	if m.address != nil {
 		fields = append(fields, address.FieldAddress)
@@ -542,8 +489,6 @@ func (m *AddressMutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case address.FieldNetwork:
 		return m.Network()
-	case address.FieldAsset:
-		return m.Asset()
 	case address.FieldAddress:
 		return m.Address()
 	case address.FieldCreatedAt:
@@ -563,8 +508,6 @@ func (m *AddressMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCurrency(ctx)
 	case address.FieldNetwork:
 		return m.OldNetwork(ctx)
-	case address.FieldAsset:
-		return m.OldAsset(ctx)
 	case address.FieldAddress:
 		return m.OldAddress(ctx)
 	case address.FieldCreatedAt:
@@ -598,13 +541,6 @@ func (m *AddressMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNetwork(v)
-		return nil
-	case address.FieldAsset:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAsset(v)
 		return nil
 	case address.FieldAddress:
 		v, ok := value.(string)
@@ -649,11 +585,7 @@ func (m *AddressMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *AddressMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(address.FieldAsset) {
-		fields = append(fields, address.FieldAsset)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -666,11 +598,6 @@ func (m *AddressMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *AddressMutation) ClearField(name string) error {
-	switch name {
-	case address.FieldAsset:
-		m.ClearAsset()
-		return nil
-	}
 	return fmt.Errorf("unknown Address nullable field %s", name)
 }
 
@@ -686,9 +613,6 @@ func (m *AddressMutation) ResetField(name string) error {
 		return nil
 	case address.FieldNetwork:
 		m.ResetNetwork()
-		return nil
-	case address.FieldAsset:
-		m.ResetAsset()
 		return nil
 	case address.FieldAddress:
 		m.ResetAddress()
@@ -1565,7 +1489,6 @@ type DepositMutation struct {
 	tx_hash                   *string
 	currency                  *string
 	network                   *string
-	asset                     *string
 	amount_atomic             *string
 	status                    *string
 	confirmations             *int
@@ -1923,55 +1846,6 @@ func (m *DepositMutation) OldNetwork(ctx context.Context) (v string, err error) 
 // ResetNetwork resets all changes to the "network" field.
 func (m *DepositMutation) ResetNetwork() {
 	m.network = nil
-}
-
-// SetAsset sets the "asset" field.
-func (m *DepositMutation) SetAsset(s string) {
-	m.asset = &s
-}
-
-// Asset returns the value of the "asset" field in the mutation.
-func (m *DepositMutation) Asset() (r string, exists bool) {
-	v := m.asset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAsset returns the old "asset" field's value of the Deposit entity.
-// If the Deposit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DepositMutation) OldAsset(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAsset is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAsset requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAsset: %w", err)
-	}
-	return oldValue.Asset, nil
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (m *DepositMutation) ClearAsset() {
-	m.asset = nil
-	m.clearedFields[deposit.FieldAsset] = struct{}{}
-}
-
-// AssetCleared returns if the "asset" field was cleared in this mutation.
-func (m *DepositMutation) AssetCleared() bool {
-	_, ok := m.clearedFields[deposit.FieldAsset]
-	return ok
-}
-
-// ResetAsset resets all changes to the "asset" field.
-func (m *DepositMutation) ResetAsset() {
-	m.asset = nil
-	delete(m.clearedFields, deposit.FieldAsset)
 }
 
 // SetAmountAtomic sets the "amount_atomic" field.
@@ -2575,7 +2449,7 @@ func (m *DepositMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DepositMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 16)
 	if m.customer != nil {
 		fields = append(fields, deposit.FieldCustomerID)
 	}
@@ -2593,9 +2467,6 @@ func (m *DepositMutation) Fields() []string {
 	}
 	if m.network != nil {
 		fields = append(fields, deposit.FieldNetwork)
-	}
-	if m.asset != nil {
-		fields = append(fields, deposit.FieldAsset)
 	}
 	if m.amount_atomic != nil {
 		fields = append(fields, deposit.FieldAmountAtomic)
@@ -2647,8 +2518,6 @@ func (m *DepositMutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case deposit.FieldNetwork:
 		return m.Network()
-	case deposit.FieldAsset:
-		return m.Asset()
 	case deposit.FieldAmountAtomic:
 		return m.AmountAtomic()
 	case deposit.FieldStatus:
@@ -2690,8 +2559,6 @@ func (m *DepositMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCurrency(ctx)
 	case deposit.FieldNetwork:
 		return m.OldNetwork(ctx)
-	case deposit.FieldAsset:
-		return m.OldAsset(ctx)
 	case deposit.FieldAmountAtomic:
 		return m.OldAmountAtomic(ctx)
 	case deposit.FieldStatus:
@@ -2762,13 +2629,6 @@ func (m *DepositMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNetwork(v)
-		return nil
-	case deposit.FieldAsset:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAsset(v)
 		return nil
 	case deposit.FieldAmountAtomic:
 		v, ok := value.(string)
@@ -2912,9 +2772,6 @@ func (m *DepositMutation) ClearedFields() []string {
 	if m.FieldCleared(deposit.FieldTxHash) {
 		fields = append(fields, deposit.FieldTxHash)
 	}
-	if m.FieldCleared(deposit.FieldAsset) {
-		fields = append(fields, deposit.FieldAsset)
-	}
 	if m.FieldCleared(deposit.FieldTransactionMetadata) {
 		fields = append(fields, deposit.FieldTransactionMetadata)
 	}
@@ -2940,9 +2797,6 @@ func (m *DepositMutation) ClearField(name string) error {
 	switch name {
 	case deposit.FieldTxHash:
 		m.ClearTxHash()
-		return nil
-	case deposit.FieldAsset:
-		m.ClearAsset()
 		return nil
 	case deposit.FieldTransactionMetadata:
 		m.ClearTransactionMetadata()
@@ -2978,9 +2832,6 @@ func (m *DepositMutation) ResetField(name string) error {
 		return nil
 	case deposit.FieldNetwork:
 		m.ResetNetwork()
-		return nil
-	case deposit.FieldAsset:
-		m.ResetAsset()
 		return nil
 	case deposit.FieldAmountAtomic:
 		m.ResetAmountAtomic()
@@ -4523,7 +4374,6 @@ type WithdrawalMutation struct {
 	tx_hash                   *string
 	currency                  *string
 	network                   *string
-	asset                     *string
 	amount_atomic             *string
 	status                    *string
 	confirmations             *int
@@ -4883,55 +4733,6 @@ func (m *WithdrawalMutation) OldNetwork(ctx context.Context) (v string, err erro
 // ResetNetwork resets all changes to the "network" field.
 func (m *WithdrawalMutation) ResetNetwork() {
 	m.network = nil
-}
-
-// SetAsset sets the "asset" field.
-func (m *WithdrawalMutation) SetAsset(s string) {
-	m.asset = &s
-}
-
-// Asset returns the value of the "asset" field in the mutation.
-func (m *WithdrawalMutation) Asset() (r string, exists bool) {
-	v := m.asset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAsset returns the old "asset" field's value of the Withdrawal entity.
-// If the Withdrawal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WithdrawalMutation) OldAsset(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAsset is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAsset requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAsset: %w", err)
-	}
-	return oldValue.Asset, nil
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (m *WithdrawalMutation) ClearAsset() {
-	m.asset = nil
-	m.clearedFields[withdrawal.FieldAsset] = struct{}{}
-}
-
-// AssetCleared returns if the "asset" field was cleared in this mutation.
-func (m *WithdrawalMutation) AssetCleared() bool {
-	_, ok := m.clearedFields[withdrawal.FieldAsset]
-	return ok
-}
-
-// ResetAsset resets all changes to the "asset" field.
-func (m *WithdrawalMutation) ResetAsset() {
-	m.asset = nil
-	delete(m.clearedFields, withdrawal.FieldAsset)
 }
 
 // SetAmountAtomic sets the "amount_atomic" field.
@@ -5662,7 +5463,7 @@ func (m *WithdrawalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WithdrawalMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 19)
 	if m.customer != nil {
 		fields = append(fields, withdrawal.FieldCustomerID)
 	}
@@ -5680,9 +5481,6 @@ func (m *WithdrawalMutation) Fields() []string {
 	}
 	if m.network != nil {
 		fields = append(fields, withdrawal.FieldNetwork)
-	}
-	if m.asset != nil {
-		fields = append(fields, withdrawal.FieldAsset)
 	}
 	if m.amount_atomic != nil {
 		fields = append(fields, withdrawal.FieldAmountAtomic)
@@ -5743,8 +5541,6 @@ func (m *WithdrawalMutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case withdrawal.FieldNetwork:
 		return m.Network()
-	case withdrawal.FieldAsset:
-		return m.Asset()
 	case withdrawal.FieldAmountAtomic:
 		return m.AmountAtomic()
 	case withdrawal.FieldStatus:
@@ -5792,8 +5588,6 @@ func (m *WithdrawalMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldCurrency(ctx)
 	case withdrawal.FieldNetwork:
 		return m.OldNetwork(ctx)
-	case withdrawal.FieldAsset:
-		return m.OldAsset(ctx)
 	case withdrawal.FieldAmountAtomic:
 		return m.OldAmountAtomic(ctx)
 	case withdrawal.FieldStatus:
@@ -5870,13 +5664,6 @@ func (m *WithdrawalMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNetwork(v)
-		return nil
-	case withdrawal.FieldAsset:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAsset(v)
 		return nil
 	case withdrawal.FieldAmountAtomic:
 		v, ok := value.(string)
@@ -6053,9 +5840,6 @@ func (m *WithdrawalMutation) ClearedFields() []string {
 	if m.FieldCleared(withdrawal.FieldTxHash) {
 		fields = append(fields, withdrawal.FieldTxHash)
 	}
-	if m.FieldCleared(withdrawal.FieldAsset) {
-		fields = append(fields, withdrawal.FieldAsset)
-	}
 	if m.FieldCleared(withdrawal.FieldNextRetryAt) {
 		fields = append(fields, withdrawal.FieldNextRetryAt)
 	}
@@ -6087,9 +5871,6 @@ func (m *WithdrawalMutation) ClearField(name string) error {
 	switch name {
 	case withdrawal.FieldTxHash:
 		m.ClearTxHash()
-		return nil
-	case withdrawal.FieldAsset:
-		m.ClearAsset()
 		return nil
 	case withdrawal.FieldNextRetryAt:
 		m.ClearNextRetryAt()
@@ -6131,9 +5912,6 @@ func (m *WithdrawalMutation) ResetField(name string) error {
 		return nil
 	case withdrawal.FieldNetwork:
 		m.ResetNetwork()
-		return nil
-	case withdrawal.FieldAsset:
-		m.ResetAsset()
 		return nil
 	case withdrawal.FieldAmountAtomic:
 		m.ResetAmountAtomic()

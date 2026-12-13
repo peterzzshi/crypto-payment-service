@@ -43,9 +43,6 @@ func (repo *DepositRepo) Create(ctx context.Context, d *domain.Deposit) error {
 	if d.ID != "" {
 		builder = builder.SetID(d.ID)
 	}
-	if d.Asset != "" {
-		builder = builder.SetAsset(string(d.Asset))
-	}
 
 	row, err := builder.Save(ctx)
 
@@ -179,7 +176,6 @@ func mapDeposit(row *ent.Deposit) (*domain.Deposit, error) {
 		TxHash:                row.TxHash,
 		Currency:              domain.Currency(row.Currency),
 		Network:               domain.Network(row.Network),
-		Asset:                 domain.Asset(row.Asset),
 		AmountAtomic:          amount,
 		Status:                domain.DepositStatus(row.Status),
 		Confirmations:         row.Confirmations,

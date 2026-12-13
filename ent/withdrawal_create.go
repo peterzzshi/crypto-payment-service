@@ -66,20 +66,6 @@ func (_c *WithdrawalCreate) SetNetwork(v string) *WithdrawalCreate {
 	return _c
 }
 
-// SetAsset sets the "asset" field.
-func (_c *WithdrawalCreate) SetAsset(v string) *WithdrawalCreate {
-	_c.mutation.SetAsset(v)
-	return _c
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_c *WithdrawalCreate) SetNillableAsset(v *string) *WithdrawalCreate {
-	if v != nil {
-		_c.SetAsset(*v)
-	}
-	return _c
-}
-
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_c *WithdrawalCreate) SetAmountAtomic(v string) *WithdrawalCreate {
 	_c.mutation.SetAmountAtomic(v)
@@ -352,11 +338,6 @@ func (_c *WithdrawalCreate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.network": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Asset(); ok {
-		if err := withdrawal.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.asset": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.AmountAtomic(); !ok {
 		return &ValidationError{Name: "amount_atomic", err: errors.New(`ent: missing required field "Withdrawal.amount_atomic"`)}
 	}
@@ -443,10 +424,6 @@ func (_c *WithdrawalCreate) createSpec() (*Withdrawal, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Network(); ok {
 		_spec.SetField(withdrawal.FieldNetwork, field.TypeString, value)
 		_node.Network = value
-	}
-	if value, ok := _c.mutation.Asset(); ok {
-		_spec.SetField(withdrawal.FieldAsset, field.TypeString, value)
-		_node.Asset = value
 	}
 	if value, ok := _c.mutation.AmountAtomic(); ok {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)

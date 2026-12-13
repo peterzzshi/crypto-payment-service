@@ -28,16 +28,12 @@ func init() {
 	addressDescNetwork := addressFields[3].Descriptor()
 	// address.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	address.NetworkValidator = addressDescNetwork.Validators[0].(func(string) error)
-	// addressDescAsset is the schema descriptor for asset field.
-	addressDescAsset := addressFields[4].Descriptor()
-	// address.AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	address.AssetValidator = addressDescAsset.Validators[0].(func(string) error)
 	// addressDescAddress is the schema descriptor for address field.
-	addressDescAddress := addressFields[5].Descriptor()
+	addressDescAddress := addressFields[4].Descriptor()
 	// address.AddressValidator is a validator for the "address" field. It is called by the builders before save.
 	address.AddressValidator = addressDescAddress.Validators[0].(func(string) error)
 	// addressDescCreatedAt is the schema descriptor for created_at field.
-	addressDescCreatedAt := addressFields[6].Descriptor()
+	addressDescCreatedAt := addressFields[5].Descriptor()
 	// address.DefaultCreatedAt holds the default value on creation for the created_at field.
 	address.DefaultCreatedAt = addressDescCreatedAt.Default.(func() time.Time)
 	// addressDescID is the schema descriptor for id field.
@@ -78,28 +74,24 @@ func init() {
 	depositDescNetwork := depositFields[6].Descriptor()
 	// deposit.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	deposit.NetworkValidator = depositDescNetwork.Validators[0].(func(string) error)
-	// depositDescAsset is the schema descriptor for asset field.
-	depositDescAsset := depositFields[7].Descriptor()
-	// deposit.AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	deposit.AssetValidator = depositDescAsset.Validators[0].(func(string) error)
 	// depositDescStatus is the schema descriptor for status field.
-	depositDescStatus := depositFields[9].Descriptor()
+	depositDescStatus := depositFields[8].Descriptor()
 	// deposit.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	deposit.StatusValidator = depositDescStatus.Validators[0].(func(string) error)
 	// depositDescConfirmations is the schema descriptor for confirmations field.
-	depositDescConfirmations := depositFields[10].Descriptor()
+	depositDescConfirmations := depositFields[9].Descriptor()
 	// deposit.DefaultConfirmations holds the default value on creation for the confirmations field.
 	deposit.DefaultConfirmations = depositDescConfirmations.Default.(int)
 	// depositDescVersion is the schema descriptor for version field.
-	depositDescVersion := depositFields[15].Descriptor()
+	depositDescVersion := depositFields[14].Descriptor()
 	// deposit.DefaultVersion holds the default value on creation for the version field.
 	deposit.DefaultVersion = depositDescVersion.Default.(int32)
 	// depositDescCreatedAt is the schema descriptor for created_at field.
-	depositDescCreatedAt := depositFields[16].Descriptor()
+	depositDescCreatedAt := depositFields[15].Descriptor()
 	// deposit.DefaultCreatedAt holds the default value on creation for the created_at field.
 	deposit.DefaultCreatedAt = depositDescCreatedAt.Default.(func() time.Time)
 	// depositDescUpdatedAt is the schema descriptor for updated_at field.
-	depositDescUpdatedAt := depositFields[17].Descriptor()
+	depositDescUpdatedAt := depositFields[16].Descriptor()
 	// deposit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	deposit.DefaultUpdatedAt = depositDescUpdatedAt.Default.(func() time.Time)
 	// deposit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -172,32 +164,28 @@ func init() {
 	withdrawalDescNetwork := withdrawalFields[6].Descriptor()
 	// withdrawal.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	withdrawal.NetworkValidator = withdrawalDescNetwork.Validators[0].(func(string) error)
-	// withdrawalDescAsset is the schema descriptor for asset field.
-	withdrawalDescAsset := withdrawalFields[7].Descriptor()
-	// withdrawal.AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	withdrawal.AssetValidator = withdrawalDescAsset.Validators[0].(func(string) error)
 	// withdrawalDescStatus is the schema descriptor for status field.
-	withdrawalDescStatus := withdrawalFields[9].Descriptor()
+	withdrawalDescStatus := withdrawalFields[8].Descriptor()
 	// withdrawal.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	withdrawal.StatusValidator = withdrawalDescStatus.Validators[0].(func(string) error)
 	// withdrawalDescConfirmations is the schema descriptor for confirmations field.
-	withdrawalDescConfirmations := withdrawalFields[10].Descriptor()
+	withdrawalDescConfirmations := withdrawalFields[9].Descriptor()
 	// withdrawal.DefaultConfirmations holds the default value on creation for the confirmations field.
 	withdrawal.DefaultConfirmations = withdrawalDescConfirmations.Default.(int)
 	// withdrawalDescRetryCount is the schema descriptor for retry_count field.
-	withdrawalDescRetryCount := withdrawalFields[12].Descriptor()
+	withdrawalDescRetryCount := withdrawalFields[11].Descriptor()
 	// withdrawal.DefaultRetryCount holds the default value on creation for the retry_count field.
 	withdrawal.DefaultRetryCount = withdrawalDescRetryCount.Default.(int)
 	// withdrawalDescVersion is the schema descriptor for version field.
-	withdrawalDescVersion := withdrawalFields[18].Descriptor()
+	withdrawalDescVersion := withdrawalFields[17].Descriptor()
 	// withdrawal.DefaultVersion holds the default value on creation for the version field.
 	withdrawal.DefaultVersion = withdrawalDescVersion.Default.(int32)
 	// withdrawalDescCreatedAt is the schema descriptor for created_at field.
-	withdrawalDescCreatedAt := withdrawalFields[19].Descriptor()
+	withdrawalDescCreatedAt := withdrawalFields[18].Descriptor()
 	// withdrawal.DefaultCreatedAt holds the default value on creation for the created_at field.
 	withdrawal.DefaultCreatedAt = withdrawalDescCreatedAt.Default.(func() time.Time)
 	// withdrawalDescUpdatedAt is the schema descriptor for updated_at field.
-	withdrawalDescUpdatedAt := withdrawalFields[20].Descriptor()
+	withdrawalDescUpdatedAt := withdrawalFields[19].Descriptor()
 	// withdrawal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	withdrawal.DefaultUpdatedAt = withdrawalDescUpdatedAt.Default.(func() time.Time)
 	// withdrawal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

@@ -16,7 +16,8 @@ func TestStubBroadcaster_Broadcast(t *testing.T) {
 
 	withdrawal := &domain.Withdrawal{
 		ID:           "test-id-123",
-		Asset:        domain.AssetBTC,
+		Currency:     domain.CurrencyBTC,
+		Network:      domain.NetworkBitcoin,
 		AmountAtomic: big.NewInt(100000),
 	}
 
@@ -64,7 +65,8 @@ func TestStubBroadcaster_RetryableErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			withdrawal := &domain.Withdrawal{
 				ID:                 "test-temp",
-				Asset:              domain.AssetBTC,
+				Currency:           domain.CurrencyBTC,
+				Network:            domain.NetworkBitcoin,
 				AmountAtomic:       big.NewInt(100000),
 				DestinationAddress: tt.address,
 			}
@@ -122,7 +124,8 @@ func TestStubBroadcaster_NonRetryableErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			withdrawal := &domain.Withdrawal{
 				ID:                 "test-perm",
-				Asset:              domain.AssetBTC,
+				Currency:           domain.CurrencyBTC,
+				Network:            domain.NetworkBitcoin,
 				AmountAtomic:       big.NewInt(100000),
 				DestinationAddress: tt.address,
 			}
@@ -201,9 +204,9 @@ func TestStubBroadcaster_MultipleWithdrawals(t *testing.T) {
 	ctx := context.Background()
 
 	withdrawals := []*domain.Withdrawal{
-		{ID: "tx-001", Asset: domain.AssetBTC, AmountAtomic: big.NewInt(100000)},
-		{ID: "tx-002", Asset: domain.AssetETH, AmountAtomic: big.NewInt(1000000)},
-		{ID: "tx-003", Asset: domain.AssetBTC, AmountAtomic: big.NewInt(50000)},
+		{ID: "tx-001", Currency: domain.CurrencyBTC, Network: domain.NetworkBitcoin, AmountAtomic: big.NewInt(100000)},
+		{ID: "tx-002", Currency: domain.CurrencyETH, Network: domain.NetworkEthereum, AmountAtomic: big.NewInt(1000000)},
+		{ID: "tx-003", Currency: domain.CurrencyBTC, Network: domain.NetworkBitcoin, AmountAtomic: big.NewInt(50000)},
 	}
 
 	hashes := make(map[string]bool)

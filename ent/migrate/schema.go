@@ -13,7 +13,6 @@ var (
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "currency", Type: field.TypeString, Size: 10},
 		{Name: "network", Type: field.TypeString, Size: 20},
-		{Name: "asset", Type: field.TypeString, Nullable: true, Size: 10},
 		{Name: "address", Type: field.TypeString, Size: 100},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "customer_id", Type: field.TypeString},
@@ -26,7 +25,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "addresses_customers_addresses",
-				Columns:    []*schema.Column{AddressesColumns[6]},
+				Columns:    []*schema.Column{AddressesColumns[5]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -35,12 +34,12 @@ var (
 			{
 				Name:    "address_currency_network_address",
 				Unique:  true,
-				Columns: []*schema.Column{AddressesColumns[1], AddressesColumns[2], AddressesColumns[4]},
+				Columns: []*schema.Column{AddressesColumns[1], AddressesColumns[2], AddressesColumns[3]},
 			},
 			{
 				Name:    "address_customer_id",
 				Unique:  false,
-				Columns: []*schema.Column{AddressesColumns[6]},
+				Columns: []*schema.Column{AddressesColumns[5]},
 			},
 		},
 	}
@@ -72,7 +71,6 @@ var (
 		{Name: "tx_hash", Type: field.TypeString, Nullable: true},
 		{Name: "currency", Type: field.TypeString, Size: 10},
 		{Name: "network", Type: field.TypeString, Size: 20},
-		{Name: "asset", Type: field.TypeString, Nullable: true, Size: 10},
 		{Name: "amount_atomic", Type: field.TypeString},
 		{Name: "status", Type: field.TypeString, Size: 20},
 		{Name: "confirmations", Type: field.TypeInt, Default: 0},
@@ -94,13 +92,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "deposits_addresses_deposits",
-				Columns:    []*schema.Column{DepositsColumns[16]},
+				Columns:    []*schema.Column{DepositsColumns[15]},
 				RefColumns: []*schema.Column{AddressesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "deposits_customers_deposits",
-				Columns:    []*schema.Column{DepositsColumns[17]},
+				Columns:    []*schema.Column{DepositsColumns[16]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -114,12 +112,12 @@ var (
 			{
 				Name:    "deposit_address_id",
 				Unique:  false,
-				Columns: []*schema.Column{DepositsColumns[16]},
+				Columns: []*schema.Column{DepositsColumns[15]},
 			},
 			{
 				Name:    "deposit_status",
 				Unique:  false,
-				Columns: []*schema.Column{DepositsColumns[7]},
+				Columns: []*schema.Column{DepositsColumns[6]},
 			},
 			{
 				Name:    "deposit_tx_hash",
@@ -129,12 +127,12 @@ var (
 			{
 				Name:    "deposit_customer_id",
 				Unique:  false,
-				Columns: []*schema.Column{DepositsColumns[17]},
+				Columns: []*schema.Column{DepositsColumns[16]},
 			},
 			{
 				Name:    "deposit_status_locked_until",
 				Unique:  false,
-				Columns: []*schema.Column{DepositsColumns[7], DepositsColumns[12]},
+				Columns: []*schema.Column{DepositsColumns[6], DepositsColumns[11]},
 			},
 		},
 	}
@@ -210,7 +208,6 @@ var (
 		{Name: "tx_hash", Type: field.TypeString, Nullable: true},
 		{Name: "currency", Type: field.TypeString, Size: 10},
 		{Name: "network", Type: field.TypeString, Size: 20},
-		{Name: "asset", Type: field.TypeString, Nullable: true, Size: 10},
 		{Name: "amount_atomic", Type: field.TypeString},
 		{Name: "status", Type: field.TypeString, Size: 20},
 		{Name: "confirmations", Type: field.TypeInt, Default: 0},
@@ -234,7 +231,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "withdrawals_customers_withdrawals",
-				Columns:    []*schema.Column{WithdrawalsColumns[20]},
+				Columns:    []*schema.Column{WithdrawalsColumns[19]},
 				RefColumns: []*schema.Column{CustomersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -248,7 +245,7 @@ var (
 			{
 				Name:    "withdrawal_status",
 				Unique:  false,
-				Columns: []*schema.Column{WithdrawalsColumns[8]},
+				Columns: []*schema.Column{WithdrawalsColumns[7]},
 			},
 			{
 				Name:    "withdrawal_tx_hash",
@@ -258,12 +255,12 @@ var (
 			{
 				Name:    "withdrawal_customer_id",
 				Unique:  false,
-				Columns: []*schema.Column{WithdrawalsColumns[20]},
+				Columns: []*schema.Column{WithdrawalsColumns[19]},
 			},
 			{
 				Name:    "withdrawal_status_locked_until",
 				Unique:  false,
-				Columns: []*schema.Column{WithdrawalsColumns[8], WithdrawalsColumns[16]},
+				Columns: []*schema.Column{WithdrawalsColumns[7], WithdrawalsColumns[15]},
 			},
 		},
 	}

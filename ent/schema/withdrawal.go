@@ -34,10 +34,6 @@ func (Withdrawal) Fields() []ent.Field {
 			MaxLen(10),
 		field.String("network").
 			MaxLen(20),
-		field.String("asset").
-			MaxLen(10).
-			Optional().
-			Comment("Deprecated: use currency + network"),
 		field.String("amount_atomic"),
 		field.String("status").
 			MaxLen(20),

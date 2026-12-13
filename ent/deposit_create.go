@@ -67,20 +67,6 @@ func (_c *DepositCreate) SetNetwork(v string) *DepositCreate {
 	return _c
 }
 
-// SetAsset sets the "asset" field.
-func (_c *DepositCreate) SetAsset(v string) *DepositCreate {
-	_c.mutation.SetAsset(v)
-	return _c
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_c *DepositCreate) SetNillableAsset(v *string) *DepositCreate {
-	if v != nil {
-		_c.SetAsset(*v)
-	}
-	return _c
-}
-
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_c *DepositCreate) SetAmountAtomic(v string) *DepositCreate {
 	_c.mutation.SetAmountAtomic(v)
@@ -312,11 +298,6 @@ func (_c *DepositCreate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Deposit.network": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Asset(); ok {
-		if err := deposit.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Deposit.asset": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.AmountAtomic(); !ok {
 		return &ValidationError{Name: "amount_atomic", err: errors.New(`ent: missing required field "Deposit.amount_atomic"`)}
 	}
@@ -399,10 +380,6 @@ func (_c *DepositCreate) createSpec() (*Deposit, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Network(); ok {
 		_spec.SetField(deposit.FieldNetwork, field.TypeString, value)
 		_node.Network = value
-	}
-	if value, ok := _c.mutation.Asset(); ok {
-		_spec.SetField(deposit.FieldAsset, field.TypeString, value)
-		_node.Asset = value
 	}
 	if value, ok := _c.mutation.AmountAtomic(); ok {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)

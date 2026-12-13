@@ -30,7 +30,6 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				TxHash:                stringPtr("hash-123"),
 				Currency:              domain.CurrencyBTC,
 				Network:               domain.NetworkBitcoin,
-				Asset:                 domain.AssetBTC,
 				AmountAtomic:          big.NewInt(1000000),
 				Confirmations:         3,
 				RequiredConfirmations: 6,
@@ -50,7 +49,8 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 					return d.CustomerID == "customer-1" &&
 						d.AddressID == "address-1" &&
 						d.ExternalTxID == "tx-123" &&
-						d.Asset == domain.AssetBTC &&
+						d.Currency == domain.CurrencyBTC &&
+						d.Network == domain.NetworkBitcoin &&
 						d.Status == domain.DepositStatusConfirming &&
 						d.Confirmations == 3
 				})).Return(nil)
@@ -62,7 +62,8 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 			expectError: false,
 			validateResult: func(t *testing.T, d *domain.Deposit) {
 				assert.Equal(t, "customer-1", d.CustomerID)
-				assert.Equal(t, domain.AssetBTC, d.Asset)
+				assert.Equal(t, domain.CurrencyBTC, d.Currency)
+				assert.Equal(t, domain.NetworkBitcoin, d.Network)
 				assert.Equal(t, domain.DepositStatusConfirming, d.Status)
 				assert.Equal(t, 3, d.Confirmations)
 			},
@@ -75,7 +76,6 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				ExternalTxID:          "tx-123",
 				Currency:              domain.CurrencyBTC,
 				Network:               domain.NetworkBitcoin,
-				Asset:                 domain.AssetBTC,
 				AmountAtomic:          big.NewInt(1000000),
 				Confirmations:         5,
 				RequiredConfirmations: 6,
@@ -117,7 +117,6 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				ExternalTxID:          "tx-123",
 				Currency:              domain.CurrencyBTC,
 				Network:               domain.NetworkBitcoin,
-				Asset:                 domain.AssetBTC,
 				AmountAtomic:          big.NewInt(0),
 				Confirmations:         3,
 				RequiredConfirmations: 6,
@@ -135,7 +134,6 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				ExternalTxID:          "tx-123",
 				Currency:              domain.CurrencyBTC,
 				Network:               domain.NetworkBitcoin,
-				Asset:                 domain.AssetBTC,
 				AmountAtomic:          big.NewInt(1000000),
 				Confirmations:         6,
 				RequiredConfirmations: 6,

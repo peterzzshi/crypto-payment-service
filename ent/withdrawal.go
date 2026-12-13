@@ -31,8 +31,6 @@ type Withdrawal struct {
 	Currency string `json:"currency,omitempty"`
 	// Network holds the value of the "network" field.
 	Network string `json:"network,omitempty"`
-	// Deprecated: use currency + network
-	Asset string `json:"asset,omitempty"`
 	// AmountAtomic holds the value of the "amount_atomic" field.
 	AmountAtomic string `json:"amount_atomic,omitempty"`
 	// Status holds the value of the "status" field.
@@ -105,7 +103,7 @@ func (*Withdrawal) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case withdrawal.FieldConfirmations, withdrawal.FieldRequiredConfirmations, withdrawal.FieldRetryCount, withdrawal.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case withdrawal.FieldID, withdrawal.FieldCustomerID, withdrawal.FieldIdempotencyKey, withdrawal.FieldDestinationAddress, withdrawal.FieldTxHash, withdrawal.FieldCurrency, withdrawal.FieldNetwork, withdrawal.FieldAsset, withdrawal.FieldAmountAtomic, withdrawal.FieldStatus, withdrawal.FieldFailureReason, withdrawal.FieldLockedBy:
+		case withdrawal.FieldID, withdrawal.FieldCustomerID, withdrawal.FieldIdempotencyKey, withdrawal.FieldDestinationAddress, withdrawal.FieldTxHash, withdrawal.FieldCurrency, withdrawal.FieldNetwork, withdrawal.FieldAmountAtomic, withdrawal.FieldStatus, withdrawal.FieldFailureReason, withdrawal.FieldLockedBy:
 			values[i] = new(sql.NullString)
 		case withdrawal.FieldNextRetryAt, withdrawal.FieldLockedUntil, withdrawal.FieldCreatedAt, withdrawal.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -166,12 +164,6 @@ func (_m *Withdrawal) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field network", values[i])
 			} else if value.Valid {
 				_m.Network = value.String
-			}
-		case withdrawal.FieldAsset:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field asset", values[i])
-			} else if value.Valid {
-				_m.Asset = value.String
 			}
 		case withdrawal.FieldAmountAtomic:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -322,9 +314,6 @@ func (_m *Withdrawal) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("network=")
 	builder.WriteString(_m.Network)
-	builder.WriteString(", ")
-	builder.WriteString("asset=")
-	builder.WriteString(_m.Asset)
 	builder.WriteString(", ")
 	builder.WriteString("amount_atomic=")
 	builder.WriteString(_m.AmountAtomic)

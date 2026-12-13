@@ -56,26 +56,6 @@ func (_u *AddressUpdate) SetNillableNetwork(v *string) *AddressUpdate {
 	return _u
 }
 
-// SetAsset sets the "asset" field.
-func (_u *AddressUpdate) SetAsset(v string) *AddressUpdate {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *AddressUpdate) SetNillableAsset(v *string) *AddressUpdate {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *AddressUpdate) ClearAsset() *AddressUpdate {
-	_u.mutation.ClearAsset()
-	return _u
-}
-
 // SetAddress sets the "address" field.
 func (_u *AddressUpdate) SetAddress(v string) *AddressUpdate {
 	_u.mutation.SetAddress(v)
@@ -170,11 +150,6 @@ func (_u *AddressUpdate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Address.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := address.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Address.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Address(); ok {
 		if err := address.AddressValidator(v); err != nil {
 			return &ValidationError{Name: "address", err: fmt.Errorf(`ent: validator failed for field "Address.address": %w`, err)}
@@ -203,12 +178,6 @@ func (_u *AddressUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(address.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(address.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(address.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.Address(); ok {
 		_spec.SetField(address.FieldAddress, field.TypeString, value)
@@ -303,26 +272,6 @@ func (_u *AddressUpdateOne) SetNillableNetwork(v *string) *AddressUpdateOne {
 	if v != nil {
 		_u.SetNetwork(*v)
 	}
-	return _u
-}
-
-// SetAsset sets the "asset" field.
-func (_u *AddressUpdateOne) SetAsset(v string) *AddressUpdateOne {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *AddressUpdateOne) SetNillableAsset(v *string) *AddressUpdateOne {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *AddressUpdateOne) ClearAsset() *AddressUpdateOne {
-	_u.mutation.ClearAsset()
 	return _u
 }
 
@@ -433,11 +382,6 @@ func (_u *AddressUpdateOne) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Address.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := address.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Address.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Address(); ok {
 		if err := address.AddressValidator(v); err != nil {
 			return &ValidationError{Name: "address", err: fmt.Errorf(`ent: validator failed for field "Address.address": %w`, err)}
@@ -483,12 +427,6 @@ func (_u *AddressUpdateOne) sqlSave(ctx context.Context) (_node *Address, err er
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(address.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(address.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(address.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.Address(); ok {
 		_spec.SetField(address.FieldAddress, field.TypeString, value)

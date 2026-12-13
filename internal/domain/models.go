@@ -13,7 +13,6 @@ type Deposit struct {
 	TxHash                *string
 	Currency              Currency
 	Network               Network
-	Asset                 Asset // Deprecated: use Currency + Network
 	AmountAtomic          *big.Int
 	Status                DepositStatus
 	Confirmations         int
@@ -34,7 +33,6 @@ type Withdrawal struct {
 	TxHash                *string
 	Currency              Currency
 	Network               Network
-	Asset                 Asset // Deprecated: use Currency + Network
 	AmountAtomic          *big.Int
 	Status                WithdrawalStatus
 	Confirmations         int
@@ -77,7 +75,6 @@ type IncomingDeposit struct {
 	TxHash                *string        `validate:"omitempty"`
 	Currency              Currency       `validate:"required"`
 	Network               Network        `validate:"required"`
-	Asset                 Asset          `validate:"omitempty"` // Deprecated: use Currency + Network
 	AmountAtomic          *big.Int       `validate:"required"`
 	Confirmations         int            `validate:"gte=0"`
 	RequiredConfirmations int            `validate:"required,gt=0"`
@@ -89,7 +86,6 @@ type Address struct {
 	CustomerID string
 	Currency   Currency
 	Network    Network
-	Asset      Asset // Deprecated: use Currency + Network
 	Address    string
 	CreatedAt  time.Time
 }
@@ -106,7 +102,6 @@ type HotWallet struct {
 	ID        string
 	Currency  Currency
 	Network   Network
-	Asset     Asset // Deprecated: use Currency + Network
 	NextNonce int64
 	Version   int32
 	CreatedAt time.Time

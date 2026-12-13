@@ -44,10 +44,6 @@ func (repo *WithdrawalRepo) Create(ctx context.Context, w *domain.Withdrawal) er
 		SetTransactionMetadata(w.TransactionMetadata).
 		SetVersion(w.Version)
 
-	if w.Asset != "" {
-		builder = builder.SetAsset(string(w.Asset))
-	}
-
 	row, err := builder.Save(ctx)
 
 	if err != nil {
@@ -252,7 +248,6 @@ func mapWithdrawal(row *ent.Withdrawal) (*domain.Withdrawal, error) {
 		TxHash:                row.TxHash,
 		Currency:              domain.Currency(row.Currency),
 		Network:               domain.Network(row.Network),
-		Asset:                 domain.Asset(row.Asset),
 		AmountAtomic:          amount,
 		Status:                domain.WithdrawalStatus(row.Status),
 		Confirmations:         row.Confirmations,

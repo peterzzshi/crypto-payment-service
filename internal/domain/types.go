@@ -26,20 +26,12 @@ type SupportedPair struct {
 	Network  Network
 }
 
-// Asset is deprecated — use Currency + Network instead. It remains only as a
-// persisted column; new code must not branch on it.
-type Asset string
-
-const (
-	AssetBTC Asset = "BTC"
-	AssetETH Asset = "ETH"
-)
-
 // Canonical audit event types: <aggregate>.<verb> (ADR-0003).
 const (
 	EventDepositCreated             = "deposit.created"
 	EventDepositConfirmationUpdated = "deposit.confirmation_updated"
 	EventDepositStatusChanged       = "deposit.status_changed"
+	EventDepositReversed            = "deposit.reversed"
 
 	EventWithdrawalCreated             = "withdrawal.created"
 	EventWithdrawalApproved            = "withdrawal.approved"
@@ -57,6 +49,9 @@ const (
 	DepositStatusConfirming DepositStatus = "CONFIRMING"
 	DepositStatusCompleted  DepositStatus = "COMPLETED"
 	DepositStatusFailed     DepositStatus = "FAILED"
+	// DepositStatusReversed indicates a previously COMPLETED deposit was reorged
+	// out of the canonical chain. Requires ledger balance adjustment.
+	DepositStatusReversed DepositStatus = "REVERSED"
 )
 
 type WithdrawalStatus string
@@ -66,6 +61,9 @@ const (
 	// WithdrawalStatusApproved indicates the withdrawal has been approved and is
 	// ready to be claimed by a worker for broadcast.
 	WithdrawalStatusApproved WithdrawalStatus = "APPROVED"
+	// WithdrawalStatusApprovedPendingSecondReview indicates a high-risk withdrawal
+	// has received first approval and requires a second distinct approver (Phase 9b).
+	WithdrawalStatusApprovedPendingSecondReview WithdrawalStatus = "APPROVED_PENDING_SECOND_REVIEW"
 	// WithdrawalStatusRejected indicates the withdrawal was rejected and will not
 	// be processed.
 	WithdrawalStatusRejected WithdrawalStatus = "REJECTED"

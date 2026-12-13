@@ -20,8 +20,6 @@ const (
 	FieldCurrency = "currency"
 	// FieldNetwork holds the string denoting the network field in the database.
 	FieldNetwork = "network"
-	// FieldAsset holds the string denoting the asset field in the database.
-	FieldAsset = "asset"
 	// FieldAddress holds the string denoting the address field in the database.
 	FieldAddress = "address"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -54,7 +52,6 @@ var Columns = []string{
 	FieldCustomerID,
 	FieldCurrency,
 	FieldNetwork,
-	FieldAsset,
 	FieldAddress,
 	FieldCreatedAt,
 }
@@ -74,8 +71,6 @@ var (
 	CurrencyValidator func(string) error
 	// NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	NetworkValidator func(string) error
-	// AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	AssetValidator func(string) error
 	// AddressValidator is a validator for the "address" field. It is called by the builders before save.
 	AddressValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -105,11 +100,6 @@ func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 // ByNetwork orders the results by the network field.
 func ByNetwork(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNetwork, opts...).ToFunc()
-}
-
-// ByAsset orders the results by the asset field.
-func ByAsset(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAsset, opts...).ToFunc()
 }
 
 // ByAddress orders the results by the address field.

@@ -224,11 +224,11 @@ func (s *WithdrawalService) Cancel(ctx context.Context, withdrawalID, actorID st
 		return domain.NotFoundError{Resource: "withdrawal"}
 	}
 
-	if withdrawal.Status != domain.WithdrawalStatusPending && withdrawal.Status != domain.WithdrawalStatusApproved {
+	if withdrawal.Status != domain.WithdrawalStatusPending && withdrawal.Status != domain.WithdrawalStatusApproved && withdrawal.Status != domain.WithdrawalStatusApprovedPendingSecondReview {
 		log.Warn(fmt.Sprintf("cannot cancel withdrawal in %s status", withdrawal.Status))
 		return domain.ValidationError{
 			Field:   "status",
-			Message: fmt.Sprintf("only PENDING or APPROVED withdrawals can be cancelled, current status: %s", withdrawal.Status),
+			Message: fmt.Sprintf("only PENDING, APPROVED, or APPROVED_PENDING_SECOND_REVIEW withdrawals can be cancelled, current status: %s", withdrawal.Status),
 		}
 	}
 
@@ -260,6 +260,10 @@ func (s *WithdrawalService) Cancel(ctx context.Context, withdrawalID, actorID st
 // Approver (internal operator or risk service) and is recorded in the audit
 // event. Separation of duties: the Approver can never be the Customer who
 // owns the withdrawal.
+//
+// For high-risk withdrawals (Phase 9b): first approval moves to
+// APPROVED_PENDING_SECOND_REVIEW; a second distinct approver is required to
+// advance to APPROVED.
 func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID string) error {
 	log := zap.L().With(
 		zap.String("withdrawal_id", withdrawalID),
@@ -286,36 +290,125 @@ func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID s
 		return domain.AuthorizationError{Reason: "approver must not be the withdrawal owner"}
 	}
 
-	if withdrawal.Status != domain.WithdrawalStatusPending {
-		log.Warn(fmt.Sprintf("cannot approve withdrawal in %s status", withdrawal.Status))
-		return domain.ValidationError{
-			Field:   "status",
-			Message: fmt.Sprintf("only PENDING withdrawals can be approved, current status: %s", withdrawal.Status),
-		}
-	}
+	// Phase 9b: Two-approver logic for high-risk withdrawals
+	if withdrawal.Status == domain.WithdrawalStatusPending {
+		// First approval
+		riskLevel := getRiskLevel(withdrawal)
+		fromStatus := withdrawal.Status
 
-	fromStatus := withdrawal.Status
-	withdrawal.Status = domain.WithdrawalStatusApproved
-	err = s.withTx(ctx, func(ctx context.Context) error {
-		withdrawals, events := s.reposFor(ctx)
-		if err := withdrawals.Save(ctx, withdrawal); err != nil {
+		if riskLevel == "HIGH" {
+			// High-risk requires two approvers
+			withdrawal.Status = domain.WithdrawalStatusApprovedPendingSecondReview
+			if withdrawal.TransactionMetadata == nil {
+				withdrawal.TransactionMetadata = make(map[string]any)
+			}
+			withdrawal.TransactionMetadata["first_approver_id"] = actorID
+
+			err = s.withTx(ctx, func(ctx context.Context) error {
+				withdrawals, events := s.reposFor(ctx)
+				if err := withdrawals.Save(ctx, withdrawal); err != nil {
+					return err
+				}
+				return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
+					map[string]any{"actor_id": actorID, "actor_role": "approver", "approval_stage": "first"})
+			})
+			if err != nil {
+				var lockErr domain.OptimisticLockError
+				if errors.As(err, &lockErr) {
+					log.Warn("optimistic lock conflict approving withdrawal", zap.Error(err))
+				} else {
+					log.Error("failed to update withdrawal status", zap.Error(err))
+				}
+				return err
+			}
+
+			log.Info("withdrawal approved (first approval, awaiting second)", zap.String("risk_level", riskLevel))
+			return nil
+		}
+
+		// Low/Medium risk - single approval goes straight to APPROVED
+		withdrawal.Status = domain.WithdrawalStatusApproved
+		err = s.withTx(ctx, func(ctx context.Context) error {
+			withdrawals, events := s.reposFor(ctx)
+			if err := withdrawals.Save(ctx, withdrawal); err != nil {
+				return err
+			}
+			return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
+				map[string]any{"actor_id": actorID, "actor_role": "approver"})
+		})
+		if err != nil {
+			var lockErr domain.OptimisticLockError
+			if errors.As(err, &lockErr) {
+				log.Warn("optimistic lock conflict approving withdrawal", zap.Error(err))
+			} else {
+				log.Error("failed to update withdrawal status", zap.Error(err))
+			}
 			return err
 		}
-		return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
-			map[string]any{"actor_id": actorID, "actor_role": "approver"})
-	})
-	if err != nil {
-		var lockErr domain.OptimisticLockError
-		if errors.As(err, &lockErr) {
-			log.Warn("optimistic lock conflict approving withdrawal", zap.Error(err))
-		} else {
-			log.Error("failed to update withdrawal status", zap.Error(err))
-		}
-		return err
+
+		log.Info("withdrawal approved successfully")
+		return nil
 	}
 
-	log.Info("withdrawal approved successfully")
-	return nil
+	if withdrawal.Status == domain.WithdrawalStatusApprovedPendingSecondReview {
+		// Second approval
+		firstApproverID, ok := withdrawal.TransactionMetadata["first_approver_id"].(string)
+		if !ok || firstApproverID == "" {
+			log.Error("first_approver_id missing from metadata")
+			return domain.ValidationError{
+				Field:   "metadata",
+				Message: "first approver not found in withdrawal metadata",
+			}
+		}
+
+		if firstApproverID == actorID {
+			log.Warn("second approver must be different from first approver")
+			return domain.AuthorizationError{Reason: "second approver must be different from first approver"}
+		}
+
+		fromStatus := withdrawal.Status
+		withdrawal.Status = domain.WithdrawalStatusApproved
+		withdrawal.TransactionMetadata["second_approver_id"] = actorID
+
+		err = s.withTx(ctx, func(ctx context.Context) error {
+			withdrawals, events := s.reposFor(ctx)
+			if err := withdrawals.Save(ctx, withdrawal); err != nil {
+				return err
+			}
+			return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
+				map[string]any{"actor_id": actorID, "actor_role": "approver", "approval_stage": "second", "first_approver_id": firstApproverID})
+		})
+		if err != nil {
+			var lockErr domain.OptimisticLockError
+			if errors.As(err, &lockErr) {
+				log.Warn("optimistic lock conflict approving withdrawal", zap.Error(err))
+			} else {
+				log.Error("failed to update withdrawal status", zap.Error(err))
+			}
+			return err
+		}
+
+		log.Info("withdrawal approved successfully (second approval)", zap.String("first_approver", firstApproverID))
+		return nil
+	}
+
+	log.Warn(fmt.Sprintf("cannot approve withdrawal in %s status", withdrawal.Status))
+	return domain.ValidationError{
+		Field:   "status",
+		Message: fmt.Sprintf("only PENDING or APPROVED_PENDING_SECOND_REVIEW withdrawals can be approved, current status: %s", withdrawal.Status),
+	}
+}
+
+// getRiskLevel extracts the risk level from withdrawal metadata
+func getRiskLevel(w *domain.Withdrawal) string {
+	if w.TransactionMetadata == nil {
+		return "LOW"
+	}
+	level, ok := w.TransactionMetadata["risk_level"].(string)
+	if !ok {
+		return "LOW"
+	}
+	return level
 }
 
 // Reject marks a PENDING withdrawal as terminally rejected, with the same
@@ -595,7 +688,12 @@ func IsValidWithdrawalTransition(from, to domain.WithdrawalStatus) bool {
 
 	case domain.WithdrawalStatusPending:
 		return to == domain.WithdrawalStatusApproved ||
+			to == domain.WithdrawalStatusApprovedPendingSecondReview ||
 			to == domain.WithdrawalStatusRejected ||
+			to == domain.WithdrawalStatusCancelled
+
+	case domain.WithdrawalStatusApprovedPendingSecondReview:
+		return to == domain.WithdrawalStatusApproved ||
 			to == domain.WithdrawalStatusCancelled
 
 	case domain.WithdrawalStatusApproved:

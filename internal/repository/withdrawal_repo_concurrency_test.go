@@ -60,7 +60,6 @@ func TestClaimByStatus_ConcurrentRace(t *testing.T) {
 			DestinationAddress:    "0xDEST",
 			Currency:              "ETH",
 			Network:               "ethereum",
-			Asset:                 domain.AssetETH,
 			AmountAtomic:          big.NewInt(1000000),
 			Status:                domain.WithdrawalStatusApproved,
 			RequiredConfirmations: 12,

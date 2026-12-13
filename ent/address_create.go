@@ -40,20 +40,6 @@ func (_c *AddressCreate) SetNetwork(v string) *AddressCreate {
 	return _c
 }
 
-// SetAsset sets the "asset" field.
-func (_c *AddressCreate) SetAsset(v string) *AddressCreate {
-	_c.mutation.SetAsset(v)
-	return _c
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_c *AddressCreate) SetNillableAsset(v *string) *AddressCreate {
-	if v != nil {
-		_c.SetAsset(*v)
-	}
-	return _c
-}
-
 // SetAddress sets the "address" field.
 func (_c *AddressCreate) SetAddress(v string) *AddressCreate {
 	_c.mutation.SetAddress(v)
@@ -174,11 +160,6 @@ func (_c *AddressCreate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Address.network": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Asset(); ok {
-		if err := address.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Address.asset": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.Address(); !ok {
 		return &ValidationError{Name: "address", err: errors.New(`ent: missing required field "Address.address"`)}
 	}
@@ -235,10 +216,6 @@ func (_c *AddressCreate) createSpec() (*Address, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Network(); ok {
 		_spec.SetField(address.FieldNetwork, field.TypeString, value)
 		_node.Network = value
-	}
-	if value, ok := _c.mutation.Asset(); ok {
-		_spec.SetField(address.FieldAsset, field.TypeString, value)
-		_node.Asset = value
 	}
 	if value, ok := _c.mutation.Address(); ok {
 		_spec.SetField(address.FieldAddress, field.TypeString, value)

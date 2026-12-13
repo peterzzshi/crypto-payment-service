@@ -24,8 +24,6 @@ type Address struct {
 	Currency string `json:"currency,omitempty"`
 	// Network holds the value of the "network" field.
 	Network string `json:"network,omitempty"`
-	// Deprecated: use currency + network
-	Asset string `json:"asset,omitempty"`
 	// Address holds the value of the "address" field.
 	Address string `json:"address,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -72,7 +70,7 @@ func (*Address) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case address.FieldID, address.FieldCustomerID, address.FieldCurrency, address.FieldNetwork, address.FieldAsset, address.FieldAddress:
+		case address.FieldID, address.FieldCustomerID, address.FieldCurrency, address.FieldNetwork, address.FieldAddress:
 			values[i] = new(sql.NullString)
 		case address.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -114,12 +112,6 @@ func (_m *Address) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field network", values[i])
 			} else if value.Valid {
 				_m.Network = value.String
-			}
-		case address.FieldAsset:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field asset", values[i])
-			} else if value.Valid {
-				_m.Asset = value.String
 			}
 		case address.FieldAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -187,9 +179,6 @@ func (_m *Address) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("network=")
 	builder.WriteString(_m.Network)
-	builder.WriteString(", ")
-	builder.WriteString("asset=")
-	builder.WriteString(_m.Asset)
 	builder.WriteString(", ")
 	builder.WriteString("address=")
 	builder.WriteString(_m.Address)

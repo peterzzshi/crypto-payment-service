@@ -26,8 +26,6 @@ const (
 	FieldCurrency = "currency"
 	// FieldNetwork holds the string denoting the network field in the database.
 	FieldNetwork = "network"
-	// FieldAsset holds the string denoting the asset field in the database.
-	FieldAsset = "asset"
 	// FieldAmountAtomic holds the string denoting the amount_atomic field in the database.
 	FieldAmountAtomic = "amount_atomic"
 	// FieldStatus holds the string denoting the status field in the database.
@@ -85,7 +83,6 @@ var Columns = []string{
 	FieldTxHash,
 	FieldCurrency,
 	FieldNetwork,
-	FieldAsset,
 	FieldAmountAtomic,
 	FieldStatus,
 	FieldConfirmations,
@@ -116,8 +113,6 @@ var (
 	CurrencyValidator func(string) error
 	// NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	NetworkValidator func(string) error
-	// AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	AssetValidator func(string) error
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(string) error
 	// DefaultConfirmations holds the default value on creation for the "confirmations" field.
@@ -172,11 +167,6 @@ func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 // ByNetwork orders the results by the network field.
 func ByNetwork(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNetwork, opts...).ToFunc()
-}
-
-// ByAsset orders the results by the asset field.
-func ByAsset(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAsset, opts...).ToFunc()
 }
 
 // ByAmountAtomic orders the results by the amount_atomic field.

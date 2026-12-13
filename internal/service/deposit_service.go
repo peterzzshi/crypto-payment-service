@@ -63,7 +63,8 @@ func (s *DepositService) UpsertIncoming(ctx context.Context, request domain.Inco
 	log = log.With(
 		zap.String("customer_id", request.CustomerID),
 		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("asset", string(request.Asset)),
+		zap.String("currency", string(request.Currency)),
+		zap.String("network", string(request.Network)),
 		zap.Int("confirmations", request.Confirmations),
 	)
 
@@ -89,7 +90,8 @@ func (s *DepositService) createDeposit(ctx context.Context, request domain.Incom
 	log := zap.L().With(
 		zap.String("customer_id", request.CustomerID),
 		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("asset", string(request.Asset)),
+		zap.String("currency", string(request.Currency)),
+		zap.String("network", string(request.Network)),
 	)
 
 	deposit := &domain.Deposit{
@@ -99,7 +101,6 @@ func (s *DepositService) createDeposit(ctx context.Context, request domain.Incom
 		TxHash:                request.TxHash,
 		Currency:              request.Currency,
 		Network:               request.Network,
-		Asset:                 request.Asset,
 		AmountAtomic:          new(big.Int).Set(request.AmountAtomic),
 		Status:                nextDepositStatus(request.Confirmations, request.RequiredConfirmations),
 		Confirmations:         request.Confirmations,
@@ -139,7 +140,8 @@ func (s *DepositService) updateDeposit(ctx context.Context, existing *domain.Dep
 	log := zap.L().With(
 		zap.String("customer_id", request.CustomerID),
 		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("asset", string(request.Asset)),
+		zap.String("currency", string(request.Currency)),
+		zap.String("network", string(request.Network)),
 	)
 
 	updated, ok, err := s.applyIncomingUpdate(ctx, existing, request)
@@ -294,8 +296,12 @@ func IsValidDepositTransition(from, to domain.DepositStatus) bool {
 	}
 
 	switch from {
-	case domain.DepositStatusCompleted, domain.DepositStatusFailed:
+	case domain.DepositStatusFailed, domain.DepositStatusReversed:
 		return false
+
+	case domain.DepositStatusCompleted:
+		// Only reversal allowed from COMPLETED (reorg scenario)
+		return to == domain.DepositStatusReversed
 
 	case domain.DepositStatusPending:
 		return to == domain.DepositStatusConfirming ||

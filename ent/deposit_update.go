@@ -106,26 +106,6 @@ func (_u *DepositUpdate) SetNillableNetwork(v *string) *DepositUpdate {
 	return _u
 }
 
-// SetAsset sets the "asset" field.
-func (_u *DepositUpdate) SetAsset(v string) *DepositUpdate {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *DepositUpdate) SetNillableAsset(v *string) *DepositUpdate {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *DepositUpdate) ClearAsset() *DepositUpdate {
-	_u.mutation.ClearAsset()
-	return _u
-}
-
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_u *DepositUpdate) SetAmountAtomic(v string) *DepositUpdate {
 	_u.mutation.SetAmountAtomic(v)
@@ -375,11 +355,6 @@ func (_u *DepositUpdate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Deposit.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := deposit.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Deposit.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := deposit.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Deposit.status": %w`, err)}
@@ -420,12 +395,6 @@ func (_u *DepositUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(deposit.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(deposit.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(deposit.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)
@@ -639,26 +608,6 @@ func (_u *DepositUpdateOne) SetNillableNetwork(v *string) *DepositUpdateOne {
 	if v != nil {
 		_u.SetNetwork(*v)
 	}
-	return _u
-}
-
-// SetAsset sets the "asset" field.
-func (_u *DepositUpdateOne) SetAsset(v string) *DepositUpdateOne {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *DepositUpdateOne) SetNillableAsset(v *string) *DepositUpdateOne {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *DepositUpdateOne) ClearAsset() *DepositUpdateOne {
-	_u.mutation.ClearAsset()
 	return _u
 }
 
@@ -924,11 +873,6 @@ func (_u *DepositUpdateOne) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Deposit.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := deposit.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Deposit.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := deposit.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Deposit.status": %w`, err)}
@@ -986,12 +930,6 @@ func (_u *DepositUpdateOne) sqlSave(ctx context.Context) (_node *Deposit, err er
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(deposit.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(deposit.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(deposit.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)

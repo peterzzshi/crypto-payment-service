@@ -80,11 +80,6 @@ func Network(v string) predicate.Address {
 	return predicate.Address(sql.FieldEQ(FieldNetwork, v))
 }
 
-// Asset applies equality check predicate on the "asset" field. It's identical to AssetEQ.
-func Asset(v string) predicate.Address {
-	return predicate.Address(sql.FieldEQ(FieldAsset, v))
-}
-
 // Address applies equality check predicate on the "address" field. It's identical to AddressEQ.
 func Address(v string) predicate.Address {
 	return predicate.Address(sql.FieldEQ(FieldAddress, v))
@@ -288,81 +283,6 @@ func NetworkEqualFold(v string) predicate.Address {
 // NetworkContainsFold applies the ContainsFold predicate on the "network" field.
 func NetworkContainsFold(v string) predicate.Address {
 	return predicate.Address(sql.FieldContainsFold(FieldNetwork, v))
-}
-
-// AssetEQ applies the EQ predicate on the "asset" field.
-func AssetEQ(v string) predicate.Address {
-	return predicate.Address(sql.FieldEQ(FieldAsset, v))
-}
-
-// AssetNEQ applies the NEQ predicate on the "asset" field.
-func AssetNEQ(v string) predicate.Address {
-	return predicate.Address(sql.FieldNEQ(FieldAsset, v))
-}
-
-// AssetIn applies the In predicate on the "asset" field.
-func AssetIn(vs ...string) predicate.Address {
-	return predicate.Address(sql.FieldIn(FieldAsset, vs...))
-}
-
-// AssetNotIn applies the NotIn predicate on the "asset" field.
-func AssetNotIn(vs ...string) predicate.Address {
-	return predicate.Address(sql.FieldNotIn(FieldAsset, vs...))
-}
-
-// AssetGT applies the GT predicate on the "asset" field.
-func AssetGT(v string) predicate.Address {
-	return predicate.Address(sql.FieldGT(FieldAsset, v))
-}
-
-// AssetGTE applies the GTE predicate on the "asset" field.
-func AssetGTE(v string) predicate.Address {
-	return predicate.Address(sql.FieldGTE(FieldAsset, v))
-}
-
-// AssetLT applies the LT predicate on the "asset" field.
-func AssetLT(v string) predicate.Address {
-	return predicate.Address(sql.FieldLT(FieldAsset, v))
-}
-
-// AssetLTE applies the LTE predicate on the "asset" field.
-func AssetLTE(v string) predicate.Address {
-	return predicate.Address(sql.FieldLTE(FieldAsset, v))
-}
-
-// AssetContains applies the Contains predicate on the "asset" field.
-func AssetContains(v string) predicate.Address {
-	return predicate.Address(sql.FieldContains(FieldAsset, v))
-}
-
-// AssetHasPrefix applies the HasPrefix predicate on the "asset" field.
-func AssetHasPrefix(v string) predicate.Address {
-	return predicate.Address(sql.FieldHasPrefix(FieldAsset, v))
-}
-
-// AssetHasSuffix applies the HasSuffix predicate on the "asset" field.
-func AssetHasSuffix(v string) predicate.Address {
-	return predicate.Address(sql.FieldHasSuffix(FieldAsset, v))
-}
-
-// AssetIsNil applies the IsNil predicate on the "asset" field.
-func AssetIsNil() predicate.Address {
-	return predicate.Address(sql.FieldIsNull(FieldAsset))
-}
-
-// AssetNotNil applies the NotNil predicate on the "asset" field.
-func AssetNotNil() predicate.Address {
-	return predicate.Address(sql.FieldNotNull(FieldAsset))
-}
-
-// AssetEqualFold applies the EqualFold predicate on the "asset" field.
-func AssetEqualFold(v string) predicate.Address {
-	return predicate.Address(sql.FieldEqualFold(FieldAsset, v))
-}
-
-// AssetContainsFold applies the ContainsFold predicate on the "asset" field.
-func AssetContainsFold(v string) predicate.Address {
-	return predicate.Address(sql.FieldContainsFold(FieldAsset, v))
 }
 
 // AddressEQ applies the EQ predicate on the "address" field.

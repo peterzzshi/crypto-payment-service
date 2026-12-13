@@ -105,26 +105,6 @@ func (_u *WithdrawalUpdate) SetNillableNetwork(v *string) *WithdrawalUpdate {
 	return _u
 }
 
-// SetAsset sets the "asset" field.
-func (_u *WithdrawalUpdate) SetAsset(v string) *WithdrawalUpdate {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *WithdrawalUpdate) SetNillableAsset(v *string) *WithdrawalUpdate {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *WithdrawalUpdate) ClearAsset() *WithdrawalUpdate {
-	_u.mutation.ClearAsset()
-	return _u
-}
-
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_u *WithdrawalUpdate) SetAmountAtomic(v string) *WithdrawalUpdate {
 	_u.mutation.SetAmountAtomic(v)
@@ -424,11 +404,6 @@ func (_u *WithdrawalUpdate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := withdrawal.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := withdrawal.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.status": %w`, err)}
@@ -469,12 +444,6 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(withdrawal.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(withdrawal.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(withdrawal.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)
@@ -677,26 +646,6 @@ func (_u *WithdrawalUpdateOne) SetNillableNetwork(v *string) *WithdrawalUpdateOn
 	if v != nil {
 		_u.SetNetwork(*v)
 	}
-	return _u
-}
-
-// SetAsset sets the "asset" field.
-func (_u *WithdrawalUpdateOne) SetAsset(v string) *WithdrawalUpdateOne {
-	_u.mutation.SetAsset(v)
-	return _u
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *WithdrawalUpdateOne) SetNillableAsset(v *string) *WithdrawalUpdateOne {
-	if v != nil {
-		_u.SetAsset(*v)
-	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *WithdrawalUpdateOne) ClearAsset() *WithdrawalUpdateOne {
-	_u.mutation.ClearAsset()
 	return _u
 }
 
@@ -1012,11 +961,6 @@ func (_u *WithdrawalUpdateOne) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := withdrawal.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.asset": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := withdrawal.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.status": %w`, err)}
@@ -1074,12 +1018,6 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	}
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(withdrawal.FieldNetwork, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(withdrawal.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(withdrawal.FieldAsset, field.TypeString)
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)
