@@ -72,9 +72,9 @@ func (r *AssetRegistry) IsSupported(currency Currency, network Network) bool {
 // DefaultRegistry returns the production asset configuration
 func DefaultRegistry() *AssetRegistry {
 	// Token contract addresses
-	usdtEthContract := "0xdAC17F958D2ee523a2206206994597C13D831ec7"   // USDT on Ethereum (ERC-20)
-	usdtTronContract := "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"         // USDT on Tron (TRC-20)
-	usdtBscContract := "0x55d398326f99059fF775485246999027B3197955"    // USDT on BSC (BEP-20)
+	usdtEthContract := "0xdAC17F958D2ee523a2206206994597C13D831ec7" // USDT on Ethereum (ERC-20)
+	usdtTronContract := "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"        // USDT on Tron (TRC-20)
+	usdtBscContract := "0x55d398326f99059fF775485246999027B3197955" // USDT on BSC (BEP-20)
 
 	return NewAssetRegistry([]*AssetConfig{
 		{
@@ -84,8 +84,8 @@ func DefaultRegistry() *AssetRegistry {
 			ContractAddress:       nil,
 			ConfirmationTiers: []ConfirmationTier{
 				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 3},
-				{Name: "medium", MinAmountAtomic: big.NewInt(100_000_000), RequiredConfirmations: 6},      // 1 BTC
-				{Name: "high", MinAmountAtomic: big.NewInt(1_000_000_000), RequiredConfirmations: 12},     // 10 BTC
+				{Name: "medium", MinAmountAtomic: big.NewInt(100_000_000), RequiredConfirmations: 6},  // 1 BTC
+				{Name: "high", MinAmountAtomic: big.NewInt(1_000_000_000), RequiredConfirmations: 12}, // 10 BTC
 			},
 		},
 		{
@@ -95,8 +95,8 @@ func DefaultRegistry() *AssetRegistry {
 			ContractAddress:       nil,
 			ConfirmationTiers: []ConfirmationTier{
 				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 6},
-				{Name: "medium", MinAmountAtomic: new(big.Int).Mul(big.NewInt(10), big.NewInt(1e18)), RequiredConfirmations: 12},   // 10 ETH
-				{Name: "high", MinAmountAtomic: new(big.Int).Mul(big.NewInt(100), big.NewInt(1e18)), RequiredConfirmations: 20},   // 100 ETH
+				{Name: "medium", MinAmountAtomic: new(big.Int).Mul(big.NewInt(10), big.NewInt(1e18)), RequiredConfirmations: 12}, // 10 ETH
+				{Name: "high", MinAmountAtomic: new(big.Int).Mul(big.NewInt(100), big.NewInt(1e18)), RequiredConfirmations: 20},  // 100 ETH
 			},
 		},
 		{
@@ -106,8 +106,8 @@ func DefaultRegistry() *AssetRegistry {
 			ContractAddress:       nil,
 			ConfirmationTiers: []ConfirmationTier{
 				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 8},
-				{Name: "medium", MinAmountAtomic: new(big.Int).Mul(big.NewInt(50), big.NewInt(1e18)), RequiredConfirmations: 15},   // 50 BNB
-				{Name: "high", MinAmountAtomic: new(big.Int).Mul(big.NewInt(500), big.NewInt(1e18)), RequiredConfirmations: 25},   // 500 BNB
+				{Name: "medium", MinAmountAtomic: new(big.Int).Mul(big.NewInt(50), big.NewInt(1e18)), RequiredConfirmations: 15}, // 50 BNB
+				{Name: "high", MinAmountAtomic: new(big.Int).Mul(big.NewInt(500), big.NewInt(1e18)), RequiredConfirmations: 25},  // 500 BNB
 			},
 		},
 		{
@@ -116,9 +116,9 @@ func DefaultRegistry() *AssetRegistry {
 			RequiredConfirmations: 12,
 			ContractAddress:       &usdtEthContract,
 			ConfirmationTiers: []ConfirmationTier{
-				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 6},                    // < $10k
-				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 12},    // $10k - $100k
-				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 20},     // $100k+
+				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 6},                 // < $10k
+				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 12}, // $10k - $100k
+				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 20},  // $100k+
 			},
 		},
 		{
@@ -127,9 +127,9 @@ func DefaultRegistry() *AssetRegistry {
 			RequiredConfirmations: 19,
 			ContractAddress:       &usdtTronContract,
 			ConfirmationTiers: []ConfirmationTier{
-				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 10},                   // < $10k
-				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 19},    // $10k - $100k
-				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 27},     // $100k+
+				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 10},                // < $10k
+				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 19}, // $10k - $100k
+				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 27},  // $100k+
 			},
 		},
 		{
@@ -138,9 +138,9 @@ func DefaultRegistry() *AssetRegistry {
 			RequiredConfirmations: 15,
 			ContractAddress:       &usdtBscContract,
 			ConfirmationTiers: []ConfirmationTier{
-				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 8},                    // < $10k
-				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 15},    // $10k - $100k
-				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 25},     // $100k+
+				{Name: "low", MinAmountAtomic: big.NewInt(0), RequiredConfirmations: 8},                 // < $10k
+				{Name: "medium", MinAmountAtomic: big.NewInt(10_000_000000), RequiredConfirmations: 15}, // $10k - $100k
+				{Name: "high", MinAmountAtomic: big.NewInt(100_000_000000), RequiredConfirmations: 25},  // $100k+
 			},
 		},
 	})

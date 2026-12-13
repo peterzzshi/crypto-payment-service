@@ -76,27 +76,6 @@ func (_u *HotWalletUpdate) ClearAsset() *HotWalletUpdate {
 	return _u
 }
 
-// SetNextNonce sets the "next_nonce" field.
-func (_u *HotWalletUpdate) SetNextNonce(v int64) *HotWalletUpdate {
-	_u.mutation.ResetNextNonce()
-	_u.mutation.SetNextNonce(v)
-	return _u
-}
-
-// SetNillableNextNonce sets the "next_nonce" field if the given value is not nil.
-func (_u *HotWalletUpdate) SetNillableNextNonce(v *int64) *HotWalletUpdate {
-	if v != nil {
-		_u.SetNextNonce(*v)
-	}
-	return _u
-}
-
-// AddNextNonce adds value to the "next_nonce" field.
-func (_u *HotWalletUpdate) AddNextNonce(v int64) *HotWalletUpdate {
-	_u.mutation.AddNextNonce(v)
-	return _u
-}
-
 // SetVersion sets the "version" field.
 func (_u *HotWalletUpdate) SetVersion(v int32) *HotWalletUpdate {
 	_u.mutation.ResetVersion()
@@ -209,12 +188,6 @@ func (_u *HotWalletUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.AssetCleared() {
 		_spec.ClearField(hotwallet.FieldAsset, field.TypeString)
 	}
-	if value, ok := _u.mutation.NextNonce(); ok {
-		_spec.SetField(hotwallet.FieldNextNonce, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedNextNonce(); ok {
-		_spec.AddField(hotwallet.FieldNextNonce, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)
 	}
@@ -289,27 +262,6 @@ func (_u *HotWalletUpdateOne) SetNillableAsset(v *string) *HotWalletUpdateOne {
 // ClearAsset clears the value of the "asset" field.
 func (_u *HotWalletUpdateOne) ClearAsset() *HotWalletUpdateOne {
 	_u.mutation.ClearAsset()
-	return _u
-}
-
-// SetNextNonce sets the "next_nonce" field.
-func (_u *HotWalletUpdateOne) SetNextNonce(v int64) *HotWalletUpdateOne {
-	_u.mutation.ResetNextNonce()
-	_u.mutation.SetNextNonce(v)
-	return _u
-}
-
-// SetNillableNextNonce sets the "next_nonce" field if the given value is not nil.
-func (_u *HotWalletUpdateOne) SetNillableNextNonce(v *int64) *HotWalletUpdateOne {
-	if v != nil {
-		_u.SetNextNonce(*v)
-	}
-	return _u
-}
-
-// AddNextNonce adds value to the "next_nonce" field.
-func (_u *HotWalletUpdateOne) AddNextNonce(v int64) *HotWalletUpdateOne {
-	_u.mutation.AddNextNonce(v)
 	return _u
 }
 
@@ -454,12 +406,6 @@ func (_u *HotWalletUpdateOne) sqlSave(ctx context.Context) (_node *HotWallet, er
 	}
 	if _u.mutation.AssetCleared() {
 		_spec.ClearField(hotwallet.FieldAsset, field.TypeString)
-	}
-	if value, ok := _u.mutation.NextNonce(); ok {
-		_spec.SetField(hotwallet.FieldNextNonce, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedNextNonce(); ok {
-		_spec.AddField(hotwallet.FieldNextNonce, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)

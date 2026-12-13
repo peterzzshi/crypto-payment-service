@@ -20,7 +20,7 @@ func ValidateEIP55Checksum(address string) error {
 			hasUpper = true
 		} else if c >= 'a' && c <= 'f' {
 			hasLower = true
-		} else if !((c >= '0' && c <= '9')) {
+		} else if !(c >= '0' && c <= '9') {
 			return fmt.Errorf("invalid hex character: %c", c)
 		}
 	}

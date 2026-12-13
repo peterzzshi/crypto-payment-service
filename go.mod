@@ -1,14 +1,13 @@
 module crypto-payment-service
 
-go 1.26.4
-
-require github.com/jackc/pgx/v5 v5.8.0
+go 1.27
 
 require (
 	ariga.io/atlas v1.3.0
 	entgo.io/ent v0.14.6
 	github.com/go-playground/validator/v10 v10.30.1
 	github.com/google/uuid v1.6.0
+	github.com/jackc/pgx/v5 v5.8.0
 	github.com/lib/pq v1.12.3
 	github.com/stretchr/testify v1.11.1
 	go.uber.org/zap v1.28.0

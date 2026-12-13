@@ -28,8 +28,6 @@ func (HotWallet) Fields() []ent.Field {
 			MaxLen(10).
 			Optional().
 			Comment("Deprecated: use currency + network"),
-		field.Int64("next_nonce").
-			Default(0),
 		field.Int32("version").
 			Default(1),
 		field.Time("created_at").

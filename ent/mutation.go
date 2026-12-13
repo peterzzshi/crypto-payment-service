@@ -3861,8 +3861,6 @@ type HotWalletMutation struct {
 	currency      *string
 	network       *string
 	asset         *string
-	next_nonce    *int64
-	addnext_nonce *int64
 	version       *int32
 	addversion    *int32
 	created_at    *time.Time
@@ -4098,62 +4096,6 @@ func (m *HotWalletMutation) ResetAsset() {
 	delete(m.clearedFields, hotwallet.FieldAsset)
 }
 
-// SetNextNonce sets the "next_nonce" field.
-func (m *HotWalletMutation) SetNextNonce(i int64) {
-	m.next_nonce = &i
-	m.addnext_nonce = nil
-}
-
-// NextNonce returns the value of the "next_nonce" field in the mutation.
-func (m *HotWalletMutation) NextNonce() (r int64, exists bool) {
-	v := m.next_nonce
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNextNonce returns the old "next_nonce" field's value of the HotWallet entity.
-// If the HotWallet object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HotWalletMutation) OldNextNonce(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNextNonce is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNextNonce requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNextNonce: %w", err)
-	}
-	return oldValue.NextNonce, nil
-}
-
-// AddNextNonce adds i to the "next_nonce" field.
-func (m *HotWalletMutation) AddNextNonce(i int64) {
-	if m.addnext_nonce != nil {
-		*m.addnext_nonce += i
-	} else {
-		m.addnext_nonce = &i
-	}
-}
-
-// AddedNextNonce returns the value that was added to the "next_nonce" field in this mutation.
-func (m *HotWalletMutation) AddedNextNonce() (r int64, exists bool) {
-	v := m.addnext_nonce
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetNextNonce resets all changes to the "next_nonce" field.
-func (m *HotWalletMutation) ResetNextNonce() {
-	m.next_nonce = nil
-	m.addnext_nonce = nil
-}
-
 // SetVersion sets the "version" field.
 func (m *HotWalletMutation) SetVersion(i int32) {
 	m.version = &i
@@ -4316,7 +4258,7 @@ func (m *HotWalletMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HotWalletMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 6)
 	if m.currency != nil {
 		fields = append(fields, hotwallet.FieldCurrency)
 	}
@@ -4325,9 +4267,6 @@ func (m *HotWalletMutation) Fields() []string {
 	}
 	if m.asset != nil {
 		fields = append(fields, hotwallet.FieldAsset)
-	}
-	if m.next_nonce != nil {
-		fields = append(fields, hotwallet.FieldNextNonce)
 	}
 	if m.version != nil {
 		fields = append(fields, hotwallet.FieldVersion)
@@ -4352,8 +4291,6 @@ func (m *HotWalletMutation) Field(name string) (ent.Value, bool) {
 		return m.Network()
 	case hotwallet.FieldAsset:
 		return m.Asset()
-	case hotwallet.FieldNextNonce:
-		return m.NextNonce()
 	case hotwallet.FieldVersion:
 		return m.Version()
 	case hotwallet.FieldCreatedAt:
@@ -4375,8 +4312,6 @@ func (m *HotWalletMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldNetwork(ctx)
 	case hotwallet.FieldAsset:
 		return m.OldAsset(ctx)
-	case hotwallet.FieldNextNonce:
-		return m.OldNextNonce(ctx)
 	case hotwallet.FieldVersion:
 		return m.OldVersion(ctx)
 	case hotwallet.FieldCreatedAt:
@@ -4413,13 +4348,6 @@ func (m *HotWalletMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAsset(v)
 		return nil
-	case hotwallet.FieldNextNonce:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNextNonce(v)
-		return nil
 	case hotwallet.FieldVersion:
 		v, ok := value.(int32)
 		if !ok {
@@ -4449,9 +4377,6 @@ func (m *HotWalletMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *HotWalletMutation) AddedFields() []string {
 	var fields []string
-	if m.addnext_nonce != nil {
-		fields = append(fields, hotwallet.FieldNextNonce)
-	}
 	if m.addversion != nil {
 		fields = append(fields, hotwallet.FieldVersion)
 	}
@@ -4463,8 +4388,6 @@ func (m *HotWalletMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *HotWalletMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case hotwallet.FieldNextNonce:
-		return m.AddedNextNonce()
 	case hotwallet.FieldVersion:
 		return m.AddedVersion()
 	}
@@ -4476,13 +4399,6 @@ func (m *HotWalletMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *HotWalletMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case hotwallet.FieldNextNonce:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddNextNonce(v)
-		return nil
 	case hotwallet.FieldVersion:
 		v, ok := value.(int32)
 		if !ok {
@@ -4534,9 +4450,6 @@ func (m *HotWalletMutation) ResetField(name string) error {
 		return nil
 	case hotwallet.FieldAsset:
 		m.ResetAsset()
-		return nil
-	case hotwallet.FieldNextNonce:
-		m.ResetNextNonce()
 		return nil
 	case hotwallet.FieldVersion:
 		m.ResetVersion()

@@ -23,8 +23,6 @@ type HotWallet struct {
 	Network string `json:"network,omitempty"`
 	// Deprecated: use currency + network
 	Asset string `json:"asset,omitempty"`
-	// NextNonce holds the value of the "next_nonce" field.
-	NextNonce int64 `json:"next_nonce,omitempty"`
 	// Version holds the value of the "version" field.
 	Version int32 `json:"version,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -39,7 +37,7 @@ func (*HotWallet) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case hotwallet.FieldNextNonce, hotwallet.FieldVersion:
+		case hotwallet.FieldVersion:
 			values[i] = new(sql.NullInt64)
 		case hotwallet.FieldID, hotwallet.FieldCurrency, hotwallet.FieldNetwork, hotwallet.FieldAsset:
 			values[i] = new(sql.NullString)
@@ -83,12 +81,6 @@ func (_m *HotWallet) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field asset", values[i])
 			} else if value.Valid {
 				_m.Asset = value.String
-			}
-		case hotwallet.FieldNextNonce:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field next_nonce", values[i])
-			} else if value.Valid {
-				_m.NextNonce = value.Int64
 			}
 		case hotwallet.FieldVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -152,9 +144,6 @@ func (_m *HotWallet) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("asset=")
 	builder.WriteString(_m.Asset)
-	builder.WriteString(", ")
-	builder.WriteString("next_nonce=")
-	builder.WriteString(fmt.Sprintf("%v", _m.NextNonce))
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))

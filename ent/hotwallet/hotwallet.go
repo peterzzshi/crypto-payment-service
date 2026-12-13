@@ -19,8 +19,6 @@ const (
 	FieldNetwork = "network"
 	// FieldAsset holds the string denoting the asset field in the database.
 	FieldAsset = "asset"
-	// FieldNextNonce holds the string denoting the next_nonce field in the database.
-	FieldNextNonce = "next_nonce"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -37,7 +35,6 @@ var Columns = []string{
 	FieldCurrency,
 	FieldNetwork,
 	FieldAsset,
-	FieldNextNonce,
 	FieldVersion,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -60,8 +57,6 @@ var (
 	NetworkValidator func(string) error
 	// AssetValidator is a validator for the "asset" field. It is called by the builders before save.
 	AssetValidator func(string) error
-	// DefaultNextNonce holds the default value on creation for the "next_nonce" field.
-	DefaultNextNonce int64
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion int32
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -95,11 +90,6 @@ func ByNetwork(opts ...sql.OrderTermOption) OrderOption {
 // ByAsset orders the results by the asset field.
 func ByAsset(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAsset, opts...).ToFunc()
-}
-
-// ByNextNonce orders the results by the next_nonce field.
-func ByNextNonce(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldNextNonce, opts...).ToFunc()
 }
 
 // ByVersion orders the results by the version field.

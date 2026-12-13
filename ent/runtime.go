@@ -144,20 +144,16 @@ func init() {
 	hotwalletDescAsset := hotwalletFields[3].Descriptor()
 	// hotwallet.AssetValidator is a validator for the "asset" field. It is called by the builders before save.
 	hotwallet.AssetValidator = hotwalletDescAsset.Validators[0].(func(string) error)
-	// hotwalletDescNextNonce is the schema descriptor for next_nonce field.
-	hotwalletDescNextNonce := hotwalletFields[4].Descriptor()
-	// hotwallet.DefaultNextNonce holds the default value on creation for the next_nonce field.
-	hotwallet.DefaultNextNonce = hotwalletDescNextNonce.Default.(int64)
 	// hotwalletDescVersion is the schema descriptor for version field.
-	hotwalletDescVersion := hotwalletFields[5].Descriptor()
+	hotwalletDescVersion := hotwalletFields[4].Descriptor()
 	// hotwallet.DefaultVersion holds the default value on creation for the version field.
 	hotwallet.DefaultVersion = hotwalletDescVersion.Default.(int32)
 	// hotwalletDescCreatedAt is the schema descriptor for created_at field.
-	hotwalletDescCreatedAt := hotwalletFields[6].Descriptor()
+	hotwalletDescCreatedAt := hotwalletFields[5].Descriptor()
 	// hotwallet.DefaultCreatedAt holds the default value on creation for the created_at field.
 	hotwallet.DefaultCreatedAt = hotwalletDescCreatedAt.Default.(func() time.Time)
 	// hotwalletDescUpdatedAt is the schema descriptor for updated_at field.
-	hotwalletDescUpdatedAt := hotwalletFields[7].Descriptor()
+	hotwalletDescUpdatedAt := hotwalletFields[6].Descriptor()
 	// hotwallet.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	hotwallet.DefaultUpdatedAt = hotwalletDescUpdatedAt.Default.(func() time.Time)
 	// hotwallet.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

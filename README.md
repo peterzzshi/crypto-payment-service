@@ -1,109 +1,55 @@
 # Crypto Payment Service
 
-A crypto deposit and withdrawal layer for BTC, ETH, BNB, and USDT that hides custody-provider and network-specific
-details behind adapters. The demo does not implement fiat rails or balance tracking.
+Deposit and withdrawal infrastructure for BTC, ETH, BNB, and USDT across multiple networks (Ethereum, Tron, BSC). Handles custody provider integration, risk-based approval workflows, and concurrent transaction processing.
 
-**Portfolio demo** of crypto-payment architecture (custody-shaped webhook ingestion, multi-asset modeling, worker
-concurrency).
+## Architecture
 
-## Features
+- **Multi-asset model**: Currency/Network separation (e.g., USDT on Ethereum vs Tron)
+- **Risk-based controls**: Withdrawal scoring by amount tier, velocity, and destination history
+- **Approval workflow**: Separation of duties enforcement with atomic state transitions
+- **Concurrent processing**: Database-level claim patterns (optimistic locking, leases) with PostgreSQL contention tests
+- **Atomic audit trail**: Transaction-event coupling (ADR-0003) with risk metadata
 
-- **Deposit/Withdrawal Model**: Separate `deposits` and `withdrawals` tables with `currency`+`network` fields for BTC,
-  ETH, BNB, and USDT on Ethereum, Tron, and BSC, using integer atomic units. Repository mapping gaps are tracked in the
-  roadmap.
-- **Custody Adapter**: A pluggable BitGo-shaped adapter at `/webhooks/bitgo` normalizes demo payloads, validates
-  addresses, and selects configured confirmation thresholds
-- **Asset Registry**: Centralized configuration for (Currency, Network) pairs with risk-based confirmation tiers
-- **Webhook Ingestion**: The service models idempotent deposit creation/update by external transaction ID; current
-  currency/network persistence gaps are tracked in the roadmap
-- **Withdrawal Worker**: Background processor simulates withdrawal broadcast through a stub and tracks confirmations
-- **State Machine**: Approval-aware lifecycle (`PENDING → APPROVED → BROADCASTING → CONFIRMING → COMPLETED`, or
-  `PENDING → REJECTED/CANCELLED`)
-- **Comprehensive Errors**: Explicit error types for validation, broadcast failures, and resource issues
+See [docs/architecture.md](docs/architecture.md) for state machines and component details.
 
-## Quick Start
+## Key Design Decisions
 
-### Prerequisites
+- **Atomic units**: Integer arithmetic (satoshis, wei, token base units) eliminates floating-point errors
+- **Idempotency**: `external_tx_id` (deposits) and `idempotency_key` (withdrawals) with unique constraints
+- **Concurrency correctness**: Two claim strategies matched to work cost (ADR-0002):
+  - State-transition claim for irreversible broadcast (APPROVED → BROADCASTING)
+  - Self-expiring leases for idempotent confirmation polling
+- **Risk scoring**: Configurable thresholds per (Currency, Network) stored in `transaction_metadata` JSONB
+- **Custody delegation**: BitGo manages nonces; this service orchestrates approval and confirmation tracking
+- **Asset registry**: Risk-based confirmation tiers (3/6/12 for BTC small/medium/large amounts)
 
-- Go 1.21+
-- Docker (for PostgreSQL)
-
-### Run the Application
+## Run Locally
 
 ```bash
-# Start database
+# Start PostgreSQL
 docker-compose up -d db
 
-# Run webhook server (applies migrations + seeds test data)
+# Run server (applies migrations, seeds test data)
 export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/crypto_payment_service?sslmode=disable
 go run cmd/webhook-server/main.go
 # Server listening on :8080
+
+# Run tests
+go test ./...
 
 # Cleanup
 docker-compose down
 ```
 
-## Running Tests
-
-```bash
-# Unit tests
-go test ./...
-
-# With coverage
-go test -coverprofile=coverage.out ./...
-go tool cover -html=coverage.out
-```
-
-## Documentation
-
-- **[Architecture](docs/architecture.md)** - Component overview and adding new assets
-- **[Data Model](docs/data-model.md)** - Schema decisions (atomic units, concurrency, indexes)
-- **[Roadmap](docs/roadmap.md)** - Phase breakdown and implementation status
-
 ## Project Structure
 
 ```
-cmd/
-├── webhook-server/     # HTTP server for provider webhooks
-├── withdrawal-worker/  # Standalone worker for withdrawals + confirmations
-└── migrate/            # Database migrations
-
 internal/
-├── adapter/            # Chain adapters (btc/, eth/) and custody adapters (bitgo/)
-├── service/            # Business logic (deposits, withdrawals)
-├── repository/         # Database access (ent ORM)
-├── webhook/            # Webhook handlers with HMAC validation
-├── worker/             # Background workers
-├── broadcast/          # Transaction broadcasting interface
-└── domain/             # Types, errors, config
+├── service/      # State machines (deposits, withdrawals, approval workflow)
+├── risk/         # Risk scoring (amount, velocity, destination checks)
+├── repository/   # ent ORM with optimistic locking
+├── worker/       # Concurrent batch processing with bounded fan-out
+├── adapter/      # Custody provider integration (BitGo)
+├── webhook/      # Idempotent ingestion handlers
+└── domain/       # Asset registry, error types, configuration
 ```
-
-## Adding New Assets
-
-See [docs/architecture.md](docs/architecture.md) for custody adapter vs chain adapter approach.
-
-## Key Design Decisions
-
-- **Currency/Network Model**: Separate `currency` (BTC, ETH, USDT) from `network` (bitcoin, ethereum, tron) to support
-  multi-network assets
-- **Asset Registry**: Config-driven (Currency, Network) pairs with risk-based confirmation tiers by amount
-- **Atomic Units**: BTC (satoshis), ETH (wei), and token base units - no floating-point errors
-- **Idempotent Webhooks**: `external_tx_id` ensures duplicate deliveries update existing records
-- **Explicit Errors**: No sentinel errors or codes - each failure type is a distinct error struct
-- **Worker Pattern**: Background processor handles withdrawal broadcasting and confirmation tracking
-- **JSONB Flexibility**: Chain-specific metadata stored in `transaction_metadata` for future extensibility
-- **ent ORM**: Schema-as-code with generated typed client and versioned migrations via Atlas
-- **Balance Validation**: Not implemented - intended to be delegated to a separate ledger service (UTXO-aware for BTC,
-  account model for account-based networks)
-- **Custody Integration**: Webhook payloads and withdrawal broadcasting are demo doubles, not a verified live BitGo
-  integration
-
-## Observability
-
-Structured JSON logging with per-request IDs in HTTP handlers. Logs include category (webhook/worker/api), entity IDs,
-and operation context.
-
----
-
-**Note**: Uses sample data and a stub broadcaster. The BitGo webhook shape is illustrative and has not been verified
-against live BitGo payloads.

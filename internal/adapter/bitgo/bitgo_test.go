@@ -133,8 +133,8 @@ func TestBitGoAdapter_NormaliseIncomingTransaction(t *testing.T) {
 			},
 		},
 		{
-			name: "invalid JSON",
-			payload: `{invalid json}`,
+			name:        "invalid JSON",
+			payload:     `{invalid json}`,
 			expectError: true,
 		},
 		{

@@ -185,7 +185,6 @@ var (
 		{Name: "currency", Type: field.TypeString, Size: 10},
 		{Name: "network", Type: field.TypeString, Size: 20},
 		{Name: "asset", Type: field.TypeString, Nullable: true, Size: 10},
-		{Name: "next_nonce", Type: field.TypeInt64, Default: 0},
 		{Name: "version", Type: field.TypeInt32, Default: 1},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},

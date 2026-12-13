@@ -46,20 +46,6 @@ func (_c *HotWalletCreate) SetNillableAsset(v *string) *HotWalletCreate {
 	return _c
 }
 
-// SetNextNonce sets the "next_nonce" field.
-func (_c *HotWalletCreate) SetNextNonce(v int64) *HotWalletCreate {
-	_c.mutation.SetNextNonce(v)
-	return _c
-}
-
-// SetNillableNextNonce sets the "next_nonce" field if the given value is not nil.
-func (_c *HotWalletCreate) SetNillableNextNonce(v *int64) *HotWalletCreate {
-	if v != nil {
-		_c.SetNextNonce(*v)
-	}
-	return _c
-}
-
 // SetVersion sets the "version" field.
 func (_c *HotWalletCreate) SetVersion(v int32) *HotWalletCreate {
 	_c.mutation.SetVersion(v)
@@ -151,10 +137,6 @@ func (_c *HotWalletCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *HotWalletCreate) defaults() {
-	if _, ok := _c.mutation.NextNonce(); !ok {
-		v := hotwallet.DefaultNextNonce
-		_c.mutation.SetNextNonce(v)
-	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := hotwallet.DefaultVersion
 		_c.mutation.SetVersion(v)
@@ -195,9 +177,6 @@ func (_c *HotWalletCreate) check() error {
 		if err := hotwallet.AssetValidator(v); err != nil {
 			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "HotWallet.asset": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.NextNonce(); !ok {
-		return &ValidationError{Name: "next_nonce", err: errors.New(`ent: missing required field "HotWallet.next_nonce"`)}
 	}
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "HotWallet.version"`)}
@@ -254,10 +233,6 @@ func (_c *HotWalletCreate) createSpec() (*HotWallet, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Asset(); ok {
 		_spec.SetField(hotwallet.FieldAsset, field.TypeString, value)
 		_node.Asset = value
-	}
-	if value, ok := _c.mutation.NextNonce(); ok {
-		_spec.SetField(hotwallet.FieldNextNonce, field.TypeInt64, value)
-		_node.NextNonce = value
 	}
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)

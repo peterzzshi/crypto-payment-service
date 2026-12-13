@@ -79,11 +79,6 @@ func Asset(v string) predicate.HotWallet {
 	return predicate.HotWallet(sql.FieldEQ(FieldAsset, v))
 }
 
-// NextNonce applies equality check predicate on the "next_nonce" field. It's identical to NextNonceEQ.
-func NextNonce(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldEQ(FieldNextNonce, v))
-}
-
 // Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
 func Version(v int32) predicate.HotWallet {
 	return predicate.HotWallet(sql.FieldEQ(FieldVersion, v))
@@ -302,46 +297,6 @@ func AssetEqualFold(v string) predicate.HotWallet {
 // AssetContainsFold applies the ContainsFold predicate on the "asset" field.
 func AssetContainsFold(v string) predicate.HotWallet {
 	return predicate.HotWallet(sql.FieldContainsFold(FieldAsset, v))
-}
-
-// NextNonceEQ applies the EQ predicate on the "next_nonce" field.
-func NextNonceEQ(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldEQ(FieldNextNonce, v))
-}
-
-// NextNonceNEQ applies the NEQ predicate on the "next_nonce" field.
-func NextNonceNEQ(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldNEQ(FieldNextNonce, v))
-}
-
-// NextNonceIn applies the In predicate on the "next_nonce" field.
-func NextNonceIn(vs ...int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldIn(FieldNextNonce, vs...))
-}
-
-// NextNonceNotIn applies the NotIn predicate on the "next_nonce" field.
-func NextNonceNotIn(vs ...int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldNotIn(FieldNextNonce, vs...))
-}
-
-// NextNonceGT applies the GT predicate on the "next_nonce" field.
-func NextNonceGT(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldGT(FieldNextNonce, v))
-}
-
-// NextNonceGTE applies the GTE predicate on the "next_nonce" field.
-func NextNonceGTE(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldGTE(FieldNextNonce, v))
-}
-
-// NextNonceLT applies the LT predicate on the "next_nonce" field.
-func NextNonceLT(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldLT(FieldNextNonce, v))
-}
-
-// NextNonceLTE applies the LTE predicate on the "next_nonce" field.
-func NextNonceLTE(v int64) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldLTE(FieldNextNonce, v))
 }
 
 // VersionEQ applies the EQ predicate on the "version" field.

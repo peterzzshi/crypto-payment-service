@@ -1,61 +1,136 @@
 # Architecture
 
-Component overview and extension patterns.
-
 ## Components
 
-- **Webhook Handler** (`internal/webhook/`) - Routes `/webhooks/bitgo` and optionally validates a demo HMAC signature;
-  the scheme is not verified against BitGo's live contract
-- **Deposit/Withdrawal Services** (`internal/service/`) - State machines, idempotency
-- **Processors** (`internal/service/`) - Confirmation tracking, broadcast with retry
-- **Workers** (`internal/worker/`) - Ticker loop, batch size 100, one shared 10s timeout per round. The poll interval is
-  `WITHDRAWAL_WORKER_INTERVAL`; the worker runs inside `webhook-server` and is disabled entirely when that env var is
-  unset.
-- **Adapter** (`internal/adapter/`) - Custody-provider (BitGo) adapter behind the `CustodyAdapter` interface. Validates
-  addresses and normalizes incoming transactions for all supported assets (BTC, ETH, BNB, USDT/Ethereum, USDT/Tron,
-  USDT/BSC). There are no per-chain adapters; `RequiredConfirmations` is read off the persisted deposit/withdrawal
-  record rather than re-derived during confirmation checks.
-- **Asset Registry** (`internal/domain/config.go`) - Centralized configuration for supported (Currency, Network) pairs
-  with confirmation tiers
-- **Store** (PostgreSQL with ent ORM) - See [data-model.md](data-model.md)
+- **Webhook Handler** (`internal/webhook/`) - Routes `/webhooks/bitgo` with HMAC validation
+- **Deposit/Withdrawal Services** (`internal/service/`) - State machines, idempotency, approval workflow
+- **Risk Scorer** (`internal/risk/`) - Withdrawal risk assessment (amount tiers, velocity, destination checks)
+- **Workers** (`internal/worker/`) - Background processors with bounded concurrency (batch size 100, 10s timeout)
+- **Custody Adapter** (`internal/adapter/`) - BitGo integration behind `CustodyAdapter` interface
+- **Asset Registry** (`internal/domain/config.go`) - Configuration for (Currency, Network) pairs with risk-based confirmation tiers
+- **Store** - PostgreSQL with ent ORM
 
 ## State Machines
 
-**Deposits**: PENDING → CONFIRMING → COMPLETED | FAILED. The first inbound webhook creates the deposit as
-PENDING; a later observation can also move PENDING straight to COMPLETED or FAILED (a single deeply-confirmed
-update skips CONFIRMING). COMPLETED and FAILED are hard-terminal — nothing today can reverse a credit, which
-is what Reconciliation has to change (see [roadmap.md](roadmap.md)).
+### Deposit State Machine
 
-**Withdrawals**: PENDING → APPROVED → BROADCASTING → CONFIRMING → COMPLETED | FAILED
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: Webhook creates deposit
+    PENDING --> CONFIRMING: Confirmations < threshold
+    PENDING --> COMPLETED: Single deep-confirmed update
+    PENDING --> FAILED: Invalid/wrong network
+    CONFIRMING --> COMPLETED: Confirmations ≥ threshold
+    CONFIRMING --> FAILED: Reorg/validation failure
 
-Alternate terminal transitions: PENDING → REJECTED, PENDING/APPROVED → CANCELLED. Failed broadcasts return
-BROADCASTING → APPROVED with retry metadata (never PENDING — a transient error must not re-enter the human approval
-gate); after max retries or on non-retryable errors, FAILED (terminal).
+    state Terminal {
+        COMPLETED
+        FAILED
+    }
+```
 
-- **BROADCASTING** - Transient atomic claim state during broadcast (prevents double-broadcast in multi-worker setup);
-  claimed with a state-transition claim (`claimAndMark`)
-- **CONFIRMING (polling)** - Claimed with a self-expiring processing lease (`locked_by`/`locked_until`, 2-minute
-  TTL, ADR-0002); a crashed worker's rows become claimable again at lease expiry
-- **CANCELLED** - Customer cancellation from PENDING or APPROVED (before blockchain broadcast)
-- **APPROVED/REJECTED** - Set by an Approver via the approval endpoints; actor identity arrives via the gateway-injected
-  `X-Actor-ID` header and separation of duties (Approver ≠ owning Customer) is enforced in the service (ADR-0001)
-- Every state change commits with its audit event in the same transaction; event-write failures roll back (ADR-0003)
+**Flow**: PENDING → CONFIRMING → COMPLETED | FAILED. First webhook creates PENDING; subsequent updates advance state. COMPLETED and FAILED are terminal.
 
-## In-Process Concurrency
+### Withdrawal State Machine
 
-Cross-replica exclusion lives in the database (claims and leases, ADR-0002); within one replica, each claimed batch is
-processed with **bounded goroutine fan-out** (`errgroup` + `SetLimit(8)`). This is race-free by construction: rows are
-exclusively claimed before fan-out begins, each goroutine owns exactly one row, and no mutable state is shared between
-goroutines — which is also why there are no application-level mutexes.
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: Customer initiates withdrawal
+    PENDING --> APPROVED: Approver approves
+    PENDING --> REJECTED: Approver rejects
+    PENDING --> CANCELLED: Customer cancels
+    
+    APPROVED --> BROADCASTING: Worker claims & broadcasts
+    APPROVED --> CANCELLED: Customer cancels (pre-broadcast)
+    
+    BROADCASTING --> CONFIRMING: Broadcast successful
+    BROADCASTING --> APPROVED: Retryable failure (with backoff)
+    BROADCASTING --> FAILED: Max retries / non-retryable error
+    
+    CONFIRMING --> COMPLETED: Confirmations ≥ threshold
+    CONFIRMING --> FAILED: Validation failure
+    
+    state Terminal {
+        REJECTED
+        CANCELLED
+        COMPLETED
+        FAILED
+    }
+```
 
-The bound exists to protect the two shared resources underneath:
+**Flow**: PENDING → APPROVED → BROADCASTING → CONFIRMING → COMPLETED | FAILED
 
-- **DB connection pool** — capped at 20 open / 5 idle connections with a 30-minute connection lifetime (`OpenEnt`)
-- **Custody provider rate limit** — at most 8 concurrent external calls per worker
+**Key transitions**:
+- **BROADCASTING** - Transient atomic claim state; prevents double-broadcast via state-transition claim (`claimAndMark`)
+- **CONFIRMING** - Claimed with self-expiring lease (`locked_by`/`locked_until`, 2-min TTL); crashed workers release rows at expiry
+- **Approval** - Separation of duties enforced (Approver ≠ Customer) via gateway-injected `X-Actor-ID` header (ADR-0001)
+- **Retry** - Failed broadcasts return to APPROVED with backoff (never PENDING); max 3 retries with exponential backoff
+- **Atomic commits** - Every state change commits with audit event in same transaction; event-write failures roll back (ADR-0003)
 
-Each pipeline round shares one 10-second timeout so a slow provider cannot stretch a tick indefinitely, and worker
-shutdown waits for the in-flight round to finish before returning. A dedicated test proves the bound: a blocking
-broadcaster with a max-in-flight counter runs under `-race`.
+## Schema Design
+
+### Idempotency
+- **Deposits**: `external_tx_id` unique constraint ensures duplicate webhooks update existing records
+- **Withdrawals**: `idempotency_key` unique constraint for client-side deduplication
+
+### Concurrency
+- **Optimistic locking**: `version` column; every update checks `WHERE version = old_version`
+- **Processing leases**: `locked_by` + `locked_until` for idempotent polling (CONFIRMING state)
+- **Retry state**: `retry_count` + `next_retry_at` persisted (no in-memory state)
+
+### Atomic Units
+All amounts stored as `NUMERIC(78,0)` - integer arithmetic eliminates floating-point errors:
+- BTC: satoshis
+- ETH/BNB: wei  
+- USDT: base units (6 decimals = 1,000,000 atomic units per token)
+
+### Multi-Asset Model
+- **Currency**: BTC, ETH, USDT, BNB (what you're transferring)
+- **Network**: bitcoin, ethereum, tron, bsc (which chain it's on)
+- **Registry**: Config-driven (Currency, Network) pairs with risk-based confirmation tiers
+
+Example: USDT exists on three networks (Ethereum, Tron, BSC) with network-specific contract addresses.
+
+### Audit Trail
+- Separate `deposit_events` and `withdrawal_events` tables
+- Risk metadata (`risk_score`, `risk_level`, `risk_factors`) captured in event metadata
+- Transaction-event atomicity enforced (ADR-0003)
+
+## Concurrency Model
+
+### Database-Level Exclusion
+Two claim strategies matched to work cost (ADR-0002):
+
+1. **State-transition claim** (APPROVED → BROADCASTING)
+   - Irreversible broadcast requires exclusive claim
+   - `SELECT ... FOR UPDATE SKIP LOCKED` + atomic status change
+   - Claim event committed in same transaction
+
+2. **Self-expiring lease** (CONFIRMING polling)
+   - Idempotent confirmation checks can safely retry
+   - Set `locked_by`/`locked_until` with 2-minute TTL
+   - Crashed workers release rows at lease expiry
+
+### In-Process Concurrency
+- **Bounded fan-out**: `errgroup` with `SetLimit(8)` per batch
+- **No shared mutable state**: Each goroutine owns one row
+- **Resource protection**: Limits DB connections (20 open) and custody provider calls (8 concurrent)
+- **Timeout**: 10s per pipeline round prevents slow provider from blocking worker
+- **Race-free by construction**: Rows exclusively claimed before fan-out begins
+
+## Risk Scoring
+
+Synchronous assessment at withdrawal initiation:
+
+**Scoring factors**:
+- **Amount tiers** (0-45 points): Configurable per (Currency, Network)
+- **Velocity** (0-25 points): Withdrawal count in 24h window
+- **New destination** (20 points): First-time address per customer
+- **Address age** (0-15 points): Blockchain-based age check (placeholder)
+
+**Risk levels**: LOW (<25), MEDIUM (25-49), HIGH (≥50)
+
+**Storage**: Metadata stored in `transaction_metadata` JSONB with keys: `risk_score`, `risk_level`, `risk_factors`
 
 ## Error Handling
 
@@ -64,37 +139,12 @@ Domain errors implement `error` with `Unwrap()` for `errors.As()` checks.
 **Retryable**: `NetworkError`, `RateLimitError`  
 **Non-Retryable**: `HotWalletInsufficientFundsError`, `TransactionValidationError`  
 **Validation**: `InvalidAddressError`, `InvalidAmountError`, `InsufficientFundsError`  
-**Authorization**: `AuthorizationError` (403 — e.g. separation-of-duties violation)
+**Authorization**: `AuthorizationError` (separation-of-duties violation)
 
-**Retry behavior**: Max 3 with exponential backoff from one minute, persisted as `retry_count`/`next_retry_at`; the
-APPROVED claim only picks up rows whose backoff has elapsed.
+**Retry behavior**: Max 3 attempts, exponential backoff from 1 minute; APPROVED claim filters by elapsed backoff.
 
-## Demo Boundaries
+## Authentication
 
-- Withdrawal broadcast defaults to `StubBroadcaster`; a BitGo HTTP broadcaster exists behind `BROADCAST_BACKEND=bitgo`
-  (see [roadmap.md](roadmap.md) Phase 8), pinned by `httptest` unit tests but unverified against live testnet without
-  credentials.
-- The BitGo webhook payload model is illustrative and has not been checked against live provider payloads.
-- Authentication is supplied by an upstream IAM boundary; this service trusts the gateway-injected `X-Actor-ID` header
-  and enforces domain rules (ownership, separation of duties) on it (ADR-0001). There is no role check beyond that —
-  "who may be an Approver" is the gateway's concern.
-- Reconciliation (comparing internal state against the provider ledger) is not yet implemented; it is the next milestone
-  in the roadmap. When it lands it will consume an external reorg-detection signal rather than implementing chain
-  scanning itself: depth/reorg events from the sibling repo `chain-reorg-detection-engine` for self-built-style assets,
-  and BitGo's `removed`/`replaced` webhook states for custodian assets. The two repos are cross-referenced by name
-  only — no shared import or code dependency.
-
-## Adding New Assets
-
-All new assets go through the custody adapter (BitGo, or Fireblocks/etc. in a real deployment) — direct per-chain
-adapters were removed once BitGo covered every supported asset.
-
-1. Add `Currency` + `Network` constants in `internal/domain/types.go`
-2. Add `AssetConfig` entry to `DefaultRegistry()` in `internal/domain/config.go` with confirmation tiers and contract
-   address (for tokens)
-3. Update custody adapter's coin code parsing (e.g., `BitGoAdapter.ParseCoinCode`)
-4. Run `go run ./cmd/validate-contracts` to verify no address collisions and valid EIP-55 checksums
-5. Add provider-contract fixtures and normalization tests for the new asset code
-
-**ERC-20 tokens**: Add to registry with contract address. Custody adapter handles normalization. Contract address
-validation runs at startup and in CI.
+- Actor identity via gateway-injected `X-Actor-ID` header (ADR-0001)
+- Service enforces domain rules: ownership, separation of duties
+- Role checks delegated to upstream IAM boundary

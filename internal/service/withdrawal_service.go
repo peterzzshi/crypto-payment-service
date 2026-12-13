@@ -9,8 +9,10 @@ import (
 
 	"crypto-payment-service/internal/domain"
 	"crypto-payment-service/internal/repository"
+	"crypto-payment-service/internal/risk"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
 
@@ -19,6 +21,7 @@ type WithdrawalService struct {
 	events      repository.WithdrawalEventRepository
 	txManager   repository.TxManager
 	validate    *validator.Validate
+	riskScorer  risk.RiskScorer
 }
 
 type WithdrawalRequest struct {
@@ -36,7 +39,13 @@ func NewWithdrawalService(withdrawals repository.WithdrawalRepository, events re
 		withdrawals: withdrawals,
 		events:      events,
 		validate:    validator.New(),
+		riskScorer:  nil, // Optional: set via WithRiskScorer
 	}
+}
+
+func (s *WithdrawalService) WithRiskScorer(scorer risk.RiskScorer) *WithdrawalService {
+	s.riskScorer = scorer
+	return s
 }
 
 func (s *WithdrawalService) WithTxManager(txManager repository.TxManager) *WithdrawalService {
@@ -99,6 +108,47 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 		}
 	}
 
+	// Phase 9a: Risk scoring
+	var riskMetadata map[string]any
+	if s.riskScorer != nil {
+		customerUUID, err := uuid.Parse(request.CustomerID)
+		if err != nil {
+			log.Error("invalid customer ID format", zap.Error(err))
+			return nil, domain.ValidationError{
+				Field:   "customer_id",
+				Message: "must be a valid UUID",
+			}
+		}
+
+		amountInt64 := request.AmountAtomic.Int64()
+		riskReq := risk.WithdrawalRequest{
+			CustomerID:            customerUUID,
+			Amount:                amountInt64,
+			Currency:              string(request.Currency),
+			Network:               string(request.Network),
+			DestinationAddress:    request.DestinationAddress,
+			RequiredConfirmations: request.RequiredConfirmations,
+		}
+
+		riskScore, err := s.riskScorer.Score(ctx, riskReq)
+		if err != nil {
+			log.Error("risk scoring failed", zap.Error(err))
+			return nil, fmt.Errorf("risk assessment failed: %w", err)
+		}
+
+		log.Info("risk assessment completed",
+			zap.String("risk_level", string(riskScore.Level)),
+			zap.Int("risk_score", riskScore.Score),
+			zap.Strings("risk_factors", riskScore.Factors),
+		)
+
+		riskMetadata = map[string]any{
+			"risk_level":   string(riskScore.Level),
+			"risk_score":   riskScore.Score,
+			"risk_factors": riskScore.Factors,
+		}
+	}
+
 	withdrawal := &domain.Withdrawal{
 		CustomerID:            request.CustomerID,
 		IdempotencyKey:        request.IdempotencyKey,
@@ -109,6 +159,7 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 		Status:                domain.WithdrawalStatusPending,
 		Confirmations:         0,
 		RequiredConfirmations: request.RequiredConfirmations,
+		TransactionMetadata:   riskMetadata,
 	}
 
 	err = s.withTx(ctx, func(ctx context.Context) error {
@@ -116,8 +167,14 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 		if err := withdrawals.Create(ctx, withdrawal); err != nil {
 			return err
 		}
-		return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalCreated, withdrawal, nil, &withdrawal.Status,
-			map[string]any{"idempotency_key": withdrawal.IdempotencyKey})
+		// Phase 9c: Include risk metadata in audit event
+		eventMetadata := map[string]any{"idempotency_key": withdrawal.IdempotencyKey}
+		if riskMetadata != nil {
+			for k, v := range riskMetadata {
+				eventMetadata[k] = v
+			}
+		}
+		return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalCreated, withdrawal, nil, &withdrawal.Status, eventMetadata)
 	})
 	if err != nil {
 		// A concurrent request with the same idempotency key won the
