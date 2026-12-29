@@ -33,7 +33,7 @@ func TestWithdrawalService_Initiate(t *testing.T) {
 				RequiredConfirmations: 6,
 			},
 			setupMocks: func(wr *mockrepository.MockWithdrawalRepository, er *mockrepository.MockWithdrawalEventRepository, tm *mockrepository.MockTxManager) {
-				wr.EXPECT().GetByIdempotencyKey(mock.Anything, "idempotency-1").
+				wr.EXPECT().GetByIdempotencyKey(mock.Anything, "customer-1", "idempotency-1").
 					Return(nil, domain.NotFoundError{Resource: "withdrawal"})
 				tm.EXPECT().WithTx(mock.Anything, mock.AnythingOfType("func(context.Context) error")).
 					Run(func(ctx context.Context, fn func(context.Context) error) {
@@ -74,12 +74,16 @@ func TestWithdrawalService_Initiate(t *testing.T) {
 			},
 			setupMocks: func(wr *mockrepository.MockWithdrawalRepository, er *mockrepository.MockWithdrawalEventRepository, tm *mockrepository.MockTxManager) {
 				existing := &domain.Withdrawal{
-					ID:             "existing-id",
-					CustomerID:     "customer-1",
-					IdempotencyKey: "idempotency-1",
-					Status:         domain.WithdrawalStatusConfirming,
+					ID:                 "existing-id",
+					CustomerID:         "customer-1",
+					IdempotencyKey:     "idempotency-1",
+					Currency:           domain.CurrencyBTC,
+					Network:            domain.NetworkBitcoin,
+					AmountAtomic:       big.NewInt(1000000),
+					DestinationAddress: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+					Status:             domain.WithdrawalStatusConfirming,
 				}
-				wr.EXPECT().GetByIdempotencyKey(mock.Anything, "idempotency-1").
+				wr.EXPECT().GetByIdempotencyKey(mock.Anything, "customer-1", "idempotency-1").
 					Return(existing, nil)
 			},
 			expectError: false,

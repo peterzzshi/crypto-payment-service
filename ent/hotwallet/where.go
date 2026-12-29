@@ -74,9 +74,9 @@ func Network(v string) predicate.HotWallet {
 	return predicate.HotWallet(sql.FieldEQ(FieldNetwork, v))
 }
 
-// Asset applies equality check predicate on the "asset" field. It's identical to AssetEQ.
-func Asset(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldEQ(FieldAsset, v))
+// Address applies equality check predicate on the "address" field. It's identical to AddressEQ.
+func Address(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldEQ(FieldAddress, v))
 }
 
 // Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
@@ -224,79 +224,69 @@ func NetworkContainsFold(v string) predicate.HotWallet {
 	return predicate.HotWallet(sql.FieldContainsFold(FieldNetwork, v))
 }
 
-// AssetEQ applies the EQ predicate on the "asset" field.
-func AssetEQ(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldEQ(FieldAsset, v))
+// AddressEQ applies the EQ predicate on the "address" field.
+func AddressEQ(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldEQ(FieldAddress, v))
 }
 
-// AssetNEQ applies the NEQ predicate on the "asset" field.
-func AssetNEQ(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldNEQ(FieldAsset, v))
+// AddressNEQ applies the NEQ predicate on the "address" field.
+func AddressNEQ(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldNEQ(FieldAddress, v))
 }
 
-// AssetIn applies the In predicate on the "asset" field.
-func AssetIn(vs ...string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldIn(FieldAsset, vs...))
+// AddressIn applies the In predicate on the "address" field.
+func AddressIn(vs ...string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldIn(FieldAddress, vs...))
 }
 
-// AssetNotIn applies the NotIn predicate on the "asset" field.
-func AssetNotIn(vs ...string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldNotIn(FieldAsset, vs...))
+// AddressNotIn applies the NotIn predicate on the "address" field.
+func AddressNotIn(vs ...string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldNotIn(FieldAddress, vs...))
 }
 
-// AssetGT applies the GT predicate on the "asset" field.
-func AssetGT(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldGT(FieldAsset, v))
+// AddressGT applies the GT predicate on the "address" field.
+func AddressGT(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldGT(FieldAddress, v))
 }
 
-// AssetGTE applies the GTE predicate on the "asset" field.
-func AssetGTE(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldGTE(FieldAsset, v))
+// AddressGTE applies the GTE predicate on the "address" field.
+func AddressGTE(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldGTE(FieldAddress, v))
 }
 
-// AssetLT applies the LT predicate on the "asset" field.
-func AssetLT(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldLT(FieldAsset, v))
+// AddressLT applies the LT predicate on the "address" field.
+func AddressLT(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldLT(FieldAddress, v))
 }
 
-// AssetLTE applies the LTE predicate on the "asset" field.
-func AssetLTE(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldLTE(FieldAsset, v))
+// AddressLTE applies the LTE predicate on the "address" field.
+func AddressLTE(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldLTE(FieldAddress, v))
 }
 
-// AssetContains applies the Contains predicate on the "asset" field.
-func AssetContains(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldContains(FieldAsset, v))
+// AddressContains applies the Contains predicate on the "address" field.
+func AddressContains(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldContains(FieldAddress, v))
 }
 
-// AssetHasPrefix applies the HasPrefix predicate on the "asset" field.
-func AssetHasPrefix(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldHasPrefix(FieldAsset, v))
+// AddressHasPrefix applies the HasPrefix predicate on the "address" field.
+func AddressHasPrefix(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldHasPrefix(FieldAddress, v))
 }
 
-// AssetHasSuffix applies the HasSuffix predicate on the "asset" field.
-func AssetHasSuffix(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldHasSuffix(FieldAsset, v))
+// AddressHasSuffix applies the HasSuffix predicate on the "address" field.
+func AddressHasSuffix(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldHasSuffix(FieldAddress, v))
 }
 
-// AssetIsNil applies the IsNil predicate on the "asset" field.
-func AssetIsNil() predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldIsNull(FieldAsset))
+// AddressEqualFold applies the EqualFold predicate on the "address" field.
+func AddressEqualFold(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldEqualFold(FieldAddress, v))
 }
 
-// AssetNotNil applies the NotNil predicate on the "asset" field.
-func AssetNotNil() predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldNotNull(FieldAsset))
-}
-
-// AssetEqualFold applies the EqualFold predicate on the "asset" field.
-func AssetEqualFold(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldEqualFold(FieldAsset, v))
-}
-
-// AssetContainsFold applies the ContainsFold predicate on the "asset" field.
-func AssetContainsFold(v string) predicate.HotWallet {
-	return predicate.HotWallet(sql.FieldContainsFold(FieldAsset, v))
+// AddressContainsFold applies the ContainsFold predicate on the "address" field.
+func AddressContainsFold(v string) predicate.HotWallet {
+	return predicate.HotWallet(sql.FieldContainsFold(FieldAddress, v))
 }
 
 // VersionEQ applies the EQ predicate on the "version" field.

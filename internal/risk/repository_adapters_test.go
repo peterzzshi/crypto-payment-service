@@ -35,8 +35,8 @@ func (m *MockWithdrawalStatsRepository) CountRecentByCustomer(ctx context.Contex
 	return args.Int(0), args.Error(1)
 }
 
-func (m *MockWithdrawalStatsRepository) IsNewDestination(ctx context.Context, customerID uuid.UUID, address string) (bool, error) {
-	args := m.Called(ctx, customerID, address)
+func (m *MockWithdrawalStatsRepository) IsNewDestination(ctx context.Context, customerID uuid.UUID, address string, network string) (bool, error) {
+	args := m.Called(ctx, customerID, address, network)
 	return args.Bool(0), args.Error(1)
 }
 
@@ -168,10 +168,10 @@ func TestRepositoryBasedChecker_IsNewDestination(t *testing.T) {
 		mockStats := &MockWithdrawalStatsRepository{}
 		checker := NewRepositoryBasedChecker(mockStats, mockAddr, nil)
 
-		mockStats.On("IsNewDestination", ctx, customerID, "someAddress").
+		mockStats.On("IsNewDestination", ctx, customerID, "someAddress", mock.AnythingOfType("string")).
 			Return(true, nil)
 
-		isNew, err := checker.IsNewDestination(ctx, customerID, "someAddress")
+		isNew, err := checker.IsNewDestination(ctx, customerID, "someAddress", "bitcoin")
 
 		assert.NoError(t, err)
 		assert.True(t, isNew)

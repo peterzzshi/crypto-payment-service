@@ -132,10 +132,10 @@ func init() {
 	hotwalletDescNetwork := hotwalletFields[2].Descriptor()
 	// hotwallet.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	hotwallet.NetworkValidator = hotwalletDescNetwork.Validators[0].(func(string) error)
-	// hotwalletDescAsset is the schema descriptor for asset field.
-	hotwalletDescAsset := hotwalletFields[3].Descriptor()
-	// hotwallet.AssetValidator is a validator for the "asset" field. It is called by the builders before save.
-	hotwallet.AssetValidator = hotwalletDescAsset.Validators[0].(func(string) error)
+	// hotwalletDescAddress is the schema descriptor for address field.
+	hotwalletDescAddress := hotwalletFields[3].Descriptor()
+	// hotwallet.AddressValidator is a validator for the "address" field. It is called by the builders before save.
+	hotwallet.AddressValidator = hotwalletDescAddress.Validators[0].(func(string) error)
 	// hotwalletDescVersion is the schema descriptor for version field.
 	hotwalletDescVersion := hotwalletFields[4].Descriptor()
 	// hotwallet.DefaultVersion holds the default value on creation for the version field.

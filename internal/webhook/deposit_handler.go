@@ -62,12 +62,23 @@ func (h *DepositHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if h.Secret != "" {
-		if !verifyHMAC(body, h.Secret, r.Header.Get("X-Signature")) {
-			log.Warn("invalid webhook signature")
-			http.Error(w, "invalid signature", http.StatusUnauthorized)
-			return
-		}
+	if h.Secret == "" {
+		log.Warn("webhook secret not configured, rejecting request")
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	// BitGo uses X-Signature-SHA256 header for webhook signatures
+	signature := r.Header.Get("X-Signature-SHA256")
+	if signature == "" {
+		// Fallback to X-Signature for compatibility
+		signature = r.Header.Get("X-Signature")
+	}
+
+	if !verifyHMAC(body, h.Secret, signature) {
+		log.Warn("invalid webhook signature")
+		http.Error(w, "invalid signature", http.StatusUnauthorized)
+		return
 	}
 
 	deposit, err := ingestor.Process(r.Context(), body)

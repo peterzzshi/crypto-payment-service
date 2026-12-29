@@ -79,17 +79,24 @@ func (repo *DepositRepo) Save(ctx context.Context, d *domain.Deposit) error {
 		return domain.ValidationError{Field: "amount_atomic", Message: "required"}
 	}
 
-	updated, err := repo.client.Deposit.UpdateOneID(d.ID).
+	builder := repo.client.Deposit.UpdateOneID(d.ID).
 		Where(deposit.Version(d.Version)).
 		SetVersion(d.Version + 1).
 		SetNillableTxHash(d.TxHash).
 		SetStatus(string(d.Status)).
 		SetConfirmations(d.Confirmations).
 		SetRequiredConfirmations(d.RequiredConfirmations).
-		SetTransactionMetadata(d.TransactionMetadata).
-		ClearLockedBy().
-		ClearLockedUntil().
-		Save(ctx)
+		SetTransactionMetadata(d.TransactionMetadata)
+
+	// Only the lease holder may release the lease. Clearing unconditionally
+	// would let a stale result or webhook free a row another worker now owns (#20).
+	if d.LockedBy != nil && d.LockedUntil != nil {
+		builder = builder.
+			SetLockedBy(*d.LockedBy).
+			SetLockedUntil(*d.LockedUntil)
+	}
+
+	updated, err := builder.Save(ctx)
 
 	if ent.IsNotFound(err) {
 		return domain.OptimisticLockError{Resource: "deposit", ID: d.ID}

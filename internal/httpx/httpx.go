@@ -26,6 +26,11 @@ func StatusFromError(err error) int {
 		errors.As(err, new(domain.ValidationError)),
 		errors.As(err, new(domain.WebhookBadPayloadError)):
 		return http.StatusBadRequest
+	case errors.As(err, new(domain.ConflictError)):
+		return http.StatusConflict
+	case errors.As(err, new(domain.OptimisticLockError)):
+		// The write lost a concurrent update; the caller may retry.
+		return http.StatusConflict
 	case errors.As(err, new(domain.InsufficientFundsError)):
 		return http.StatusPaymentRequired
 	default:

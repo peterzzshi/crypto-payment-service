@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"math/big"
 	"net/http"
 	"strings"
 
@@ -23,6 +24,28 @@ const ActorIDHeader = "X-Actor-ID"
 
 type rejectRequest struct {
 	RejectionNote string `json:"rejection_note,omitempty"`
+}
+
+type initiateRequest struct {
+	CustomerID            string `json:"customer_id"`
+	Currency              string `json:"currency"`
+	Network               string `json:"network"`
+	AmountAtomic          string `json:"amount_atomic"`
+	DestinationAddress    string `json:"destination_address"`
+	IdempotencyKey        string `json:"idempotency_key"`
+	RequiredConfirmations int    `json:"required_confirmations"`
+}
+
+type withdrawalResponse struct {
+	WithdrawalID          string `json:"withdrawal_id"`
+	CustomerID            string `json:"customer_id"`
+	Currency              string `json:"currency"`
+	Network               string `json:"network"`
+	AmountAtomic          string `json:"amount_atomic"`
+	DestinationAddress    string `json:"destination_address"`
+	Status                string `json:"status"`
+	RequiredConfirmations int    `json:"required_confirmations"`
+	CreatedAt             string `json:"created_at"`
 }
 
 type statusResponse struct {
@@ -57,6 +80,7 @@ func (h *WithdrawalHandler) actions() []withdrawalAction {
 		// Approve/Reject are operator-facing: the actor is an Approver
 		// (internal operator or risk service), never the owning customer —
 		// enforced by the service.
+		// Note: Status may be APPROVED or APPROVED_PENDING_SECOND_REVIEW depending on risk level
 		{"/approve", "APPROVED", func(ctx context.Context, id, actor string, _ *http.Request) error {
 			return h.service.Approve(ctx, id, actor)
 		}},
@@ -73,6 +97,17 @@ func (h *WithdrawalHandler) actions() []withdrawalAction {
 }
 
 func (h *WithdrawalHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Handle POST /withdrawals (create)
+	if r.URL.Path == "/withdrawals" || r.URL.Path == "/withdrawals/" {
+		if r.Method == http.MethodPost {
+			h.handleInitiate(w, r)
+			return
+		}
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Handle POST /withdrawals/{id}/action
 	path := strings.TrimPrefix(r.URL.Path, "/withdrawals/")
 	for _, action := range h.actions() {
 		withdrawalID, found := strings.CutSuffix(path, action.suffix)
@@ -135,4 +170,53 @@ func requestLog(r *http.Request, withdrawalID string) *zap.Logger {
 		zap.String("remote", r.RemoteAddr),
 		zap.String("withdrawal_id", withdrawalID),
 	)
+}
+
+func (h *WithdrawalHandler) handleInitiate(w http.ResponseWriter, r *http.Request) {
+	log := requestLog(r, "").With(zap.String("action", "initiate"))
+
+	var body initiateRequest
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		log.Error("invalid request body", zap.Error(err))
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
+		return
+	}
+
+	// Parse amount
+	amountAtomic := new(big.Int)
+	if _, ok := amountAtomic.SetString(body.AmountAtomic, 10); !ok {
+		log.Error("invalid amount_atomic format")
+		http.Error(w, "amount_atomic must be a valid integer string", http.StatusBadRequest)
+		return
+	}
+
+	req := service.WithdrawalRequest{
+		CustomerID:            body.CustomerID,
+		Currency:              domain.Currency(body.Currency),
+		Network:               domain.Network(body.Network),
+		AmountAtomic:          amountAtomic,
+		DestinationAddress:    body.DestinationAddress,
+		IdempotencyKey:        body.IdempotencyKey,
+		RequiredConfirmations: body.RequiredConfirmations,
+	}
+
+	withdrawal, err := h.service.Initiate(r.Context(), req)
+	if err != nil {
+		log.Error("withdrawal initiation failed", zap.Error(err))
+		httpx.WriteError(w, err)
+		return
+	}
+
+	log.With(zap.String("withdrawal_id", withdrawal.ID)).Info("withdrawal initiated successfully")
+	httpx.WriteJSON(w, log, http.StatusCreated, withdrawalResponse{
+		WithdrawalID:          withdrawal.ID,
+		CustomerID:            withdrawal.CustomerID,
+		Currency:              string(withdrawal.Currency),
+		Network:               string(withdrawal.Network),
+		AmountAtomic:          withdrawal.AmountAtomic.String(),
+		DestinationAddress:    withdrawal.DestinationAddress,
+		Status:                string(withdrawal.Status),
+		RequiredConfirmations: withdrawal.RequiredConfirmations,
+		CreatedAt:             withdrawal.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+	})
 }

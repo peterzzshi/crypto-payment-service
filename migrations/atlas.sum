@@ -1,5 +1,2 @@
-h1:FwVbv7ko879mCYN/jNvZ2pzwpYqpwKLtMlH61JD0OG0=
-0001_init.sql h1:NRbxh4J8dhOY8B5SXgeNAzsbmuxddo2wj8ChmLYya5A=
-0002_add_currency_network.sql h1:sxBz+3LXuTAANZcj8jhoDCRvh8LBzVLStrvsLpj/QJc=
-0002_drop_hot_wallet_next_nonce.sql h1:M0oLUbtKeHjJyBn5S35bPQO8py9OCZ9MFftKIkishMQ=
-0003_add_processing_leases.sql h1:QBPovu2WKaPpvtrOMwgGdxdgMm1lazItrsmXt0lgVHQ=
+h1:R4VSPy/ukQAva2LmUj2jSikK2DiFMc4K90Efp4UXNA4=
+0001_baseline.sql h1:aaC2X9AIqcyhPCTWR1ArRXu/G2yfqlA2eNiFnNg+I2A=

@@ -3,6 +3,7 @@ package risk
 import (
 	"context"
 	"fmt"
+	"math/big"
 	"time"
 
 	"github.com/google/uuid"
@@ -23,8 +24,8 @@ type WithdrawalCounter interface {
 
 // AddressChecker provides address metadata for risk assessment
 type AddressChecker interface {
-	// IsNewDestination returns true if this is the first withdrawal to this address for the customer
-	IsNewDestination(ctx context.Context, customerID uuid.UUID, address string) (bool, error)
+	// IsNewDestination returns true if this is the first withdrawal to this address for the customer on this network
+	IsNewDestination(ctx context.Context, customerID uuid.UUID, network, address string) (bool, error)
 
 	// GetAddressAge returns the age of an address (time since first on-chain activity)
 	// Returns nil if age cannot be determined
@@ -66,7 +67,7 @@ func (s *DefaultScorer) Score(ctx context.Context, req WithdrawalRequest) (*Scor
 	}
 
 	// 3. New destination scoring
-	isNew, err := s.addressChecker.IsNewDestination(ctx, req.CustomerID, req.DestinationAddress)
+	isNew, err := s.addressChecker.IsNewDestination(ctx, req.CustomerID, req.Network, req.DestinationAddress)
 	if err != nil {
 		return nil, fmt.Errorf("destination check failed: %w", err)
 	}
@@ -101,9 +102,10 @@ func (s *DefaultScorer) scoreAmount(req WithdrawalRequest) int {
 	// Thresholds should be sorted ascending
 	// Example: [1000000, 10000000, 100000000] (1 USDT, 10 USDT, 100 USDT in atomic units)
 	for i := len(thresholds) - 1; i >= 0; i-- {
-		if req.Amount >= thresholds[i] {
+		if req.Amount.Cmp(thresholds[i]) >= 0 {
 			// Higher tier = more risk
-			return (i + 1) * 15 // 15, 30, 45 for 3 tiers
+			// Adjusted: 20, 40, 60 for 3 tiers (makes HIGH tier at 50 reachable)
+			return (i + 1) * 20
 		}
 	}
 
@@ -118,7 +120,7 @@ func (s *DefaultScorer) getAmountFactor(req WithdrawalRequest) string {
 	}
 
 	for i := len(thresholds) - 1; i >= 0; i-- {
-		if req.Amount >= thresholds[i] {
+		if req.Amount.Cmp(thresholds[i]) >= 0 {
 			return fmt.Sprintf("amount_tier_%d", i+1)
 		}
 	}
@@ -154,4 +156,76 @@ func (s *DefaultScorer) calculateLevel(score int) RiskLevel {
 		return RiskLevelMedium
 	}
 	return RiskLevelLow
+}
+
+// DefaultScorerConfig returns a reasonable default configuration for risk scoring
+func DefaultScorerConfig() Config {
+	return Config{
+		AmountThresholds: DefaultAmountThresholds(),
+		VelocityWindow:   24 * time.Hour,
+		VelocityLimitLow: 3,  // 3+ withdrawals in 24h = medium risk
+		VelocityLimitMed: 10, // 10+ withdrawals in 24h = high risk
+		NewAddressThreshold: 7 * 24 * time.Hour, // Addresses < 7 days old are risky
+	}
+}
+
+// DefaultAmountThresholds returns default amount tiers for common currencies
+func DefaultAmountThresholds() map[string]map[string][]*big.Int {
+	// Example thresholds (adjust for production)
+	eth1 := new(big.Int)
+	eth1.SetString("1000000000000000000", 10) // 1 ETH
+	eth10 := new(big.Int)
+	eth10.SetString("10000000000000000000", 10) // 10 ETH
+	eth100 := new(big.Int)
+	eth100.SetString("100000000000000000000", 10) // 100 ETH
+
+	// BNB uses 18 decimals (same as ETH)
+	bnb1 := new(big.Int)
+	bnb1.SetString("1000000000000000000", 10) // 1 BNB
+	bnb10 := new(big.Int)
+	bnb10.SetString("10000000000000000000", 10) // 10 BNB
+	bnb100 := new(big.Int)
+	bnb100.SetString("100000000000000000000", 10) // 100 BNB
+
+	return map[string]map[string][]*big.Int{
+		"BTC": {
+			"bitcoin": {
+				new(big.Int).SetInt64(10000000),   // 0.1 BTC
+				new(big.Int).SetInt64(100000000),  // 1 BTC
+				new(big.Int).SetInt64(1000000000), // 10 BTC
+			},
+		},
+		"ETH": {
+			"ethereum": {
+				eth1,
+				eth10,
+				eth100,
+			},
+		},
+		"BNB": {
+			"bsc": {
+				bnb1,
+				bnb10,
+				bnb100,
+			},
+		},
+		"USDT": {
+			"ethereum": {
+				new(big.Int).SetInt64(1000000),   // 1 USDT (6 decimals)
+				new(big.Int).SetInt64(10000000),  // 10 USDT
+				new(big.Int).SetInt64(100000000), // 100 USDT
+			},
+			"tron": {
+				new(big.Int).SetInt64(1000000),   // 1 USDT (6 decimals)
+				new(big.Int).SetInt64(10000000),  // 10 USDT
+				new(big.Int).SetInt64(100000000), // 100 USDT
+			},
+			// BSC USDT also uses 6 decimals
+			"bsc": {
+				new(big.Int).SetInt64(1000000),   // 1 USDT (6 decimals)
+				new(big.Int).SetInt64(10000000),  // 10 USDT
+				new(big.Int).SetInt64(100000000), // 100 USDT
+			},
+		},
+	}
 }

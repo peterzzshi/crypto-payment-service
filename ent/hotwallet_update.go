@@ -56,23 +56,17 @@ func (_u *HotWalletUpdate) SetNillableNetwork(v *string) *HotWalletUpdate {
 	return _u
 }
 
-// SetAsset sets the "asset" field.
-func (_u *HotWalletUpdate) SetAsset(v string) *HotWalletUpdate {
-	_u.mutation.SetAsset(v)
+// SetAddress sets the "address" field.
+func (_u *HotWalletUpdate) SetAddress(v string) *HotWalletUpdate {
+	_u.mutation.SetAddress(v)
 	return _u
 }
 
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *HotWalletUpdate) SetNillableAsset(v *string) *HotWalletUpdate {
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *HotWalletUpdate) SetNillableAddress(v *string) *HotWalletUpdate {
 	if v != nil {
-		_u.SetAsset(*v)
+		_u.SetAddress(*v)
 	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *HotWalletUpdate) ClearAsset() *HotWalletUpdate {
-	_u.mutation.ClearAsset()
 	return _u
 }
 
@@ -156,9 +150,9 @@ func (_u *HotWalletUpdate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "HotWallet.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := hotwallet.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "HotWallet.asset": %w`, err)}
+	if v, ok := _u.mutation.Address(); ok {
+		if err := hotwallet.AddressValidator(v); err != nil {
+			return &ValidationError{Name: "address", err: fmt.Errorf(`ent: validator failed for field "HotWallet.address": %w`, err)}
 		}
 	}
 	return nil
@@ -182,11 +176,8 @@ func (_u *HotWalletUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(hotwallet.FieldNetwork, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(hotwallet.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(hotwallet.FieldAsset, field.TypeString)
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(hotwallet.FieldAddress, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)
@@ -245,23 +236,17 @@ func (_u *HotWalletUpdateOne) SetNillableNetwork(v *string) *HotWalletUpdateOne 
 	return _u
 }
 
-// SetAsset sets the "asset" field.
-func (_u *HotWalletUpdateOne) SetAsset(v string) *HotWalletUpdateOne {
-	_u.mutation.SetAsset(v)
+// SetAddress sets the "address" field.
+func (_u *HotWalletUpdateOne) SetAddress(v string) *HotWalletUpdateOne {
+	_u.mutation.SetAddress(v)
 	return _u
 }
 
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_u *HotWalletUpdateOne) SetNillableAsset(v *string) *HotWalletUpdateOne {
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *HotWalletUpdateOne) SetNillableAddress(v *string) *HotWalletUpdateOne {
 	if v != nil {
-		_u.SetAsset(*v)
+		_u.SetAddress(*v)
 	}
-	return _u
-}
-
-// ClearAsset clears the value of the "asset" field.
-func (_u *HotWalletUpdateOne) ClearAsset() *HotWalletUpdateOne {
-	_u.mutation.ClearAsset()
 	return _u
 }
 
@@ -358,9 +343,9 @@ func (_u *HotWalletUpdateOne) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "HotWallet.network": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Asset(); ok {
-		if err := hotwallet.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "HotWallet.asset": %w`, err)}
+	if v, ok := _u.mutation.Address(); ok {
+		if err := hotwallet.AddressValidator(v); err != nil {
+			return &ValidationError{Name: "address", err: fmt.Errorf(`ent: validator failed for field "HotWallet.address": %w`, err)}
 		}
 	}
 	return nil
@@ -401,11 +386,8 @@ func (_u *HotWalletUpdateOne) sqlSave(ctx context.Context) (_node *HotWallet, er
 	if value, ok := _u.mutation.Network(); ok {
 		_spec.SetField(hotwallet.FieldNetwork, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Asset(); ok {
-		_spec.SetField(hotwallet.FieldAsset, field.TypeString, value)
-	}
-	if _u.mutation.AssetCleared() {
-		_spec.ClearField(hotwallet.FieldAsset, field.TypeString)
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(hotwallet.FieldAddress, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)

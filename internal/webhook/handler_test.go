@@ -2,6 +2,9 @@ package webhook
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -26,9 +29,20 @@ func (s *stubDepositIngestor) Process(_ context.Context, _ []byte) (*domain.Depo
 
 func TestDepositHandlerOK(t *testing.T) {
 	btcIngestor := &stubDepositIngestor{}
-	handler := &DepositHandler{Adapters: map[string]DepositIngestor{"btc": btcIngestor}}
+	handler := &DepositHandler{
+		Adapters: map[string]DepositIngestor{"btc": btcIngestor},
+		Secret:   "test-secret",
+	}
 
-	request := httptest.NewRequest(http.MethodPost, "/webhooks/btc", strings.NewReader("{}"))
+	body := "{}"
+	request := httptest.NewRequest(http.MethodPost, "/webhooks/btc", strings.NewReader(body))
+
+	// Add valid HMAC signature
+	h := hmac.New(sha256.New, []byte("test-secret"))
+	h.Write([]byte(body))
+	sig := hex.EncodeToString(h.Sum(nil))
+	request.Header.Set("X-Signature", sig)
+
 	recorder := httptest.NewRecorder()
 
 	handler.ServeHTTP(recorder, request)
@@ -53,8 +67,20 @@ func TestDepositHandlerNotFound(t *testing.T) {
 
 func TestDepositHandlerBadPayload(t *testing.T) {
 	badIngestor := &stubDepositIngestor{err: domain.WebhookBadPayloadError{Err: errors.New("bad payload")}}
-	handler := &DepositHandler{Adapters: map[string]DepositIngestor{"btc": badIngestor}}
-	request := httptest.NewRequest(http.MethodPost, "/webhooks/btc", strings.NewReader("{"))
+	handler := &DepositHandler{
+		Adapters: map[string]DepositIngestor{"btc": badIngestor},
+		Secret:   "test-secret",
+	}
+
+	body := "{"
+	request := httptest.NewRequest(http.MethodPost, "/webhooks/btc", strings.NewReader(body))
+
+	// Add valid HMAC signature
+	h := hmac.New(sha256.New, []byte("test-secret"))
+	h.Write([]byte(body))
+	sig := hex.EncodeToString(h.Sum(nil))
+	request.Header.Set("X-Signature", sig)
+
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, request)
 	if recorder.Code != http.StatusBadRequest {

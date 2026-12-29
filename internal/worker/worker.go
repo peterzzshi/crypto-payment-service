@@ -74,7 +74,18 @@ func NewPipeline(
 			return withdrawalRepo.LeaseClaimByStatus(ctx, domain.WithdrawalStatusConfirming, limit, workerID, leaseTTL)
 		},
 		claimConfirmingDeposits: func(ctx context.Context, limit int) ([]*domain.Deposit, error) {
-			return depositRepo.LeaseClaimByStatus(ctx, domain.DepositStatusConfirming, limit, workerID, leaseTTL)
+			// #14: PENDING deposits need confirmation polling too — a webhook
+			// that fires at 0 confs creates a PENDING row, and without further
+			// webhooks only the worker can drive it forward.
+			pending, err := depositRepo.LeaseClaimByStatus(ctx, domain.DepositStatusPending, limit/2, workerID, leaseTTL)
+			if err != nil {
+				return nil, err
+			}
+			confirming, err := depositRepo.LeaseClaimByStatus(ctx, domain.DepositStatusConfirming, limit/2, workerID, leaseTTL)
+			if err != nil {
+				return nil, err
+			}
+			return append(pending, confirming...), nil
 		},
 		broadcastApprovedWithdrawals: withdrawalProcessor.BroadcastApproved,
 		processConfirmingWithdrawals: withdrawalProcessor.ProcessConfirming,

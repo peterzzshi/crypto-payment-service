@@ -102,7 +102,7 @@ type HotWallet struct {
 	ID        string
 	Currency  Currency
 	Network   Network
-	NextNonce int64
+	Address   string
 	Version   int32
 	CreatedAt time.Time
 	UpdatedAt time.Time

@@ -3711,7 +3711,7 @@ type HotWalletMutation struct {
 	id            *string
 	currency      *string
 	network       *string
-	asset         *string
+	address       *string
 	version       *int32
 	addversion    *int32
 	created_at    *time.Time
@@ -3898,53 +3898,40 @@ func (m *HotWalletMutation) ResetNetwork() {
 	m.network = nil
 }
 
-// SetAsset sets the "asset" field.
-func (m *HotWalletMutation) SetAsset(s string) {
-	m.asset = &s
+// SetAddress sets the "address" field.
+func (m *HotWalletMutation) SetAddress(s string) {
+	m.address = &s
 }
 
-// Asset returns the value of the "asset" field in the mutation.
-func (m *HotWalletMutation) Asset() (r string, exists bool) {
-	v := m.asset
+// Address returns the value of the "address" field in the mutation.
+func (m *HotWalletMutation) Address() (r string, exists bool) {
+	v := m.address
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldAsset returns the old "asset" field's value of the HotWallet entity.
+// OldAddress returns the old "address" field's value of the HotWallet entity.
 // If the HotWallet object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HotWalletMutation) OldAsset(ctx context.Context) (v string, err error) {
+func (m *HotWalletMutation) OldAddress(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAsset is only allowed on UpdateOne operations")
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAsset requires an ID field in the mutation")
+		return v, errors.New("OldAddress requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAsset: %w", err)
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
 	}
-	return oldValue.Asset, nil
+	return oldValue.Address, nil
 }
 
-// ClearAsset clears the value of the "asset" field.
-func (m *HotWalletMutation) ClearAsset() {
-	m.asset = nil
-	m.clearedFields[hotwallet.FieldAsset] = struct{}{}
-}
-
-// AssetCleared returns if the "asset" field was cleared in this mutation.
-func (m *HotWalletMutation) AssetCleared() bool {
-	_, ok := m.clearedFields[hotwallet.FieldAsset]
-	return ok
-}
-
-// ResetAsset resets all changes to the "asset" field.
-func (m *HotWalletMutation) ResetAsset() {
-	m.asset = nil
-	delete(m.clearedFields, hotwallet.FieldAsset)
+// ResetAddress resets all changes to the "address" field.
+func (m *HotWalletMutation) ResetAddress() {
+	m.address = nil
 }
 
 // SetVersion sets the "version" field.
@@ -4116,8 +4103,8 @@ func (m *HotWalletMutation) Fields() []string {
 	if m.network != nil {
 		fields = append(fields, hotwallet.FieldNetwork)
 	}
-	if m.asset != nil {
-		fields = append(fields, hotwallet.FieldAsset)
+	if m.address != nil {
+		fields = append(fields, hotwallet.FieldAddress)
 	}
 	if m.version != nil {
 		fields = append(fields, hotwallet.FieldVersion)
@@ -4140,8 +4127,8 @@ func (m *HotWalletMutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case hotwallet.FieldNetwork:
 		return m.Network()
-	case hotwallet.FieldAsset:
-		return m.Asset()
+	case hotwallet.FieldAddress:
+		return m.Address()
 	case hotwallet.FieldVersion:
 		return m.Version()
 	case hotwallet.FieldCreatedAt:
@@ -4161,8 +4148,8 @@ func (m *HotWalletMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCurrency(ctx)
 	case hotwallet.FieldNetwork:
 		return m.OldNetwork(ctx)
-	case hotwallet.FieldAsset:
-		return m.OldAsset(ctx)
+	case hotwallet.FieldAddress:
+		return m.OldAddress(ctx)
 	case hotwallet.FieldVersion:
 		return m.OldVersion(ctx)
 	case hotwallet.FieldCreatedAt:
@@ -4192,12 +4179,12 @@ func (m *HotWalletMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNetwork(v)
 		return nil
-	case hotwallet.FieldAsset:
+	case hotwallet.FieldAddress:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetAsset(v)
+		m.SetAddress(v)
 		return nil
 	case hotwallet.FieldVersion:
 		v, ok := value.(int32)
@@ -4264,11 +4251,7 @@ func (m *HotWalletMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *HotWalletMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(hotwallet.FieldAsset) {
-		fields = append(fields, hotwallet.FieldAsset)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -4281,11 +4264,6 @@ func (m *HotWalletMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *HotWalletMutation) ClearField(name string) error {
-	switch name {
-	case hotwallet.FieldAsset:
-		m.ClearAsset()
-		return nil
-	}
 	return fmt.Errorf("unknown HotWallet nullable field %s", name)
 }
 
@@ -4299,8 +4277,8 @@ func (m *HotWalletMutation) ResetField(name string) error {
 	case hotwallet.FieldNetwork:
 		m.ResetNetwork()
 		return nil
-	case hotwallet.FieldAsset:
-		m.ResetAsset()
+	case hotwallet.FieldAddress:
+		m.ResetAddress()
 		return nil
 	case hotwallet.FieldVersion:
 		m.ResetVersion()

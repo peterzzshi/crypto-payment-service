@@ -36,7 +36,7 @@ func (Withdrawal) Fields() []ent.Field {
 			MaxLen(20),
 		field.String("amount_atomic"),
 		field.String("status").
-			MaxLen(20),
+			MaxLen(50),
 		field.Int("confirmations").
 			Default(0),
 		field.Int("required_confirmations"),

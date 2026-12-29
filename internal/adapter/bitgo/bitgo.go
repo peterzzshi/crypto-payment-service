@@ -131,7 +131,10 @@ func (a *BitGoAdapter) ValidateAddress(currency domain.Currency, network domain.
 
 	switch network {
 	case domain.NetworkBitcoin:
-		if len(address) < 26 || len(address) > 35 {
+		// P2PKH/P2SH base58 addresses run 26-35 chars; native SegWit
+		// Bech32 addresses (bc1…) run 42-62 chars, and Taproot up to ~90
+		// with unusual lengths. Accept anything within the 26-90 envelope.
+		if len(address) < 26 || len(address) > 90 {
 			return domain.InvalidAddressError{Address: address, Reason: "invalid Bitcoin address length"}
 		}
 	case domain.NetworkEthereum, domain.NetworkBSC:

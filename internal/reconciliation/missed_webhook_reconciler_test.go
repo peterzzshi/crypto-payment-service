@@ -54,9 +54,9 @@ func TestMissedWebhookReconciler_DetectConfirmationDrift(t *testing.T) {
 		AmountAtomic:          big.NewInt(100000000),
 	}
 
-	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusPending, 100, "reconciler", 2*time.Minute).
+	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusPending, 100, "test-reconciler", 2*time.Minute).
 		Return([]*domain.Deposit{}, nil)
-	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusConfirming, 100, "reconciler", 2*time.Minute).
+	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusConfirming, 100, "test-reconciler", 2*time.Minute).
 		Return([]*domain.Deposit{deposit}, nil)
 
 	// BitGo shows more confirmations than we have
@@ -68,7 +68,7 @@ func TestMissedWebhookReconciler_DetectConfirmationDrift(t *testing.T) {
 	custody.On("GetDepositState", ctx, "tx_abc", domain.CurrencyBTC, domain.NetworkBitcoin).
 		Return(custodyState, nil)
 
-	discrepancies, err := reconciler.ReconcileDeposits(ctx, 100)
+	discrepancies, err := reconciler.ReconcileDeposits(ctx, 100, "test-reconciler")
 
 	assert.NoError(t, err)
 	assert.Len(t, discrepancies, 1)
@@ -104,8 +104,8 @@ func (m *MockWithdrawalRepository) GetByID(ctx context.Context, id string) (*dom
 	return args.Get(0).(*domain.Withdrawal), args.Error(1)
 }
 
-func (m *MockWithdrawalRepository) GetByIdempotencyKey(ctx context.Context, key string) (*domain.Withdrawal, error) {
-	args := m.Called(ctx, key)
+func (m *MockWithdrawalRepository) GetByIdempotencyKey(ctx context.Context, customerID string, key string) (*domain.Withdrawal, error) {
+	args := m.Called(ctx, customerID, key)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

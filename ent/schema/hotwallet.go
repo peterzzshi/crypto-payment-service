@@ -24,10 +24,8 @@ func (HotWallet) Fields() []ent.Field {
 			MaxLen(10),
 		field.String("network").
 			MaxLen(20),
-		field.String("asset").
-			MaxLen(10).
-			Optional().
-			Comment("Deprecated: use currency + network"),
+		field.String("address").
+			NotEmpty(),
 		field.Int32("version").
 			Default(1),
 		field.Time("created_at").

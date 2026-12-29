@@ -50,7 +50,14 @@ func pendingWithdrawal() *domain.Withdrawal {
 func TestWithdrawalService_Approve(t *testing.T) {
 	t.Run("approver approves a pending withdrawal", func(t *testing.T) {
 		service, m := newApprovalService(t)
-		m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(pendingWithdrawal(), nil)
+		// nil metadata → getRiskLevel returns HIGH → first approval goes to
+		// ApprovedPendingSecondReview, not directly to Approved (#03).
+		w := pendingWithdrawal()
+		w.TransactionMetadata = map[string]any{
+			"risk_level": "LOW",
+			"risk_score": 10,
+		}
+		m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(w, nil)
 		runTx(m.txManager)
 		m.withdrawals.EXPECT().Save(mock.Anything, mock.MatchedBy(func(w *domain.Withdrawal) bool {
 			return w.Status == domain.WithdrawalStatusApproved
@@ -90,7 +97,9 @@ func TestWithdrawalService_Approve(t *testing.T) {
 
 	t.Run("audit event failure rolls back the approval", func(t *testing.T) {
 		service, m := newApprovalService(t)
-		m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(pendingWithdrawal(), nil)
+		w := pendingWithdrawal()
+		w.TransactionMetadata = map[string]any{"risk_level": "LOW", "risk_score": 10}
+		m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(w, nil)
 		runTx(m.txManager)
 		m.withdrawals.EXPECT().Save(mock.Anything, mock.Anything).Return(nil)
 		m.events.EXPECT().Create(mock.Anything, mock.Anything).Return(errors.New("event store down"))
@@ -205,14 +214,15 @@ func TestWithdrawalService_Approve_TwoApprover(t *testing.T) {
 		assert.NoError(t, err)
 	})
 
-	t.Run("withdrawal without risk metadata defaults to low risk", func(t *testing.T) {
+	t.Run("withdrawal without risk metadata fails closed to two-approver flow", func(t *testing.T) {
 		service, m := newApprovalService(t)
 		w := pendingWithdrawal()
 		w.TransactionMetadata = nil
 		m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(w, nil)
 		runTx(m.txManager)
 		m.withdrawals.EXPECT().Save(mock.Anything, mock.MatchedBy(func(w *domain.Withdrawal) bool {
-			return w.Status == domain.WithdrawalStatusApproved
+			return w.Status == domain.WithdrawalStatusApprovedPendingSecondReview &&
+				w.TransactionMetadata["first_approver_id"] == "operator-7"
 		})).Return(nil)
 		m.events.EXPECT().Create(mock.Anything, mock.Anything).Return(nil)
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"reflect"
 	"time"
 
 	"crypto-payment-service/internal/domain"
@@ -108,12 +109,20 @@ func (s *DepositService) createDeposit(ctx context.Context, request domain.Incom
 		TransactionMetadata:   request.TransactionMetadata,
 	}
 
+	// #22: a deposit that is already final at ingest still owes its
+	// confirmation-observed and status-change events alongside created.
+	prevStatus := domain.DepositStatusPending
+	prevConfs := 0
+
 	err := s.withTx(ctx, func(ctx context.Context) error {
 		deposits, events := s.reposFor(ctx)
 		if err := deposits.Create(ctx, deposit); err != nil {
 			return err
 		}
-		return emitDepositCreated(ctx, events, deposit)
+		if err := emitDepositCreated(ctx, events, deposit); err != nil {
+			return err
+		}
+		return emitDepositEvents(ctx, events, deposit, prevStatus, prevConfs)
 	})
 	if err != nil {
 		// A concurrent ingest of the same external tx won the
@@ -178,7 +187,20 @@ func (s *DepositService) applyIncomingUpdate(ctx context.Context, existing *doma
 	prevStatus := existing.Status
 	prevConfirmations := existing.Confirmations
 
+	// #18: the first hash observed is the evidence of record. A second
+	// delivery carrying a different hash is a provider inconsistency, not a
+	// new fact to overwrite with.
 	if request.TxHash != nil {
+		if existing.TxHash != nil && *existing.TxHash != *request.TxHash {
+			log.Error("tx hash conflict on deposit ingest, rejecting update",
+				zap.String("existing_hash", *existing.TxHash),
+				zap.String("incoming_hash", *request.TxHash),
+				zap.String("deposit_id", existing.ID))
+			return nil, false, domain.ConflictError{
+				Resource: "deposit",
+				Message:  fmt.Sprintf("external tx %s reported conflicting hashes", existing.ExternalTxID),
+			}
+		}
 		updated.TxHash = request.TxHash
 	}
 	if request.TransactionMetadata != nil {
@@ -195,6 +217,17 @@ func (s *DepositService) applyIncomingUpdate(ctx context.Context, existing *doma
 	}
 
 	updated.Status = newStatus
+
+	// #28: a delivery that changes nothing is a no-op; skip the write and
+	// the version bump so replays are free and auditors see real changes only.
+	changed := updated.Status != prevStatus ||
+		updated.Confirmations != prevConfirmations ||
+		updated.TxHash != existing.TxHash ||
+		!reflect.DeepEqual(updated.TransactionMetadata, existing.TransactionMetadata) ||
+		updated.RequiredConfirmations != existing.RequiredConfirmations
+	if !changed {
+		return existing, false, nil
+	}
 
 	err := s.withTx(ctx, func(ctx context.Context) error {
 		deposits, events := s.reposFor(ctx)

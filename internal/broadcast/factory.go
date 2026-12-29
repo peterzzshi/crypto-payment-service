@@ -13,14 +13,15 @@ func NewStubBroadcaster() Broadcaster {
 	return StubBroadcaster{ConfirmationsValue: 12}
 }
 
-// MustNewBroadcasterFromEnv resolves the configured backend, falling back to
-// the stub when the configuration is invalid so a misconfigured deployment
-// never silently stops processing.
+// MustNewBroadcasterFromEnv resolves the configured backend and panics on
+// invalid configuration. A misconfigured deployment must fail loudly: falling
+// back to the stub would let a demo broadcaster "settle" real withdrawals with
+// fabricated confirmations.
 func MustNewBroadcasterFromEnv() Broadcaster {
 	b, err := NewBroadcasterFromEnv()
 	if err != nil {
-		zap.L().Warn("invalid broadcaster configuration, falling back to stub", zap.Error(err))
-		return NewStubBroadcaster()
+		zap.L().Error("invalid broadcaster configuration, refusing to start", zap.Error(err))
+		panic(err)
 	}
 	return b
 }

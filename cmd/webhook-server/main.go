@@ -16,6 +16,7 @@ import (
 	"crypto-payment-service/internal/domain"
 	"crypto-payment-service/internal/migrate"
 	"crypto-payment-service/internal/repository"
+	"crypto-payment-service/internal/risk"
 	"crypto-payment-service/internal/service"
 	"crypto-payment-service/internal/webhook"
 	"crypto-payment-service/internal/worker"
@@ -145,13 +146,22 @@ func setupApplication(cfg config) (*application, error) {
 	addressRepo := repository.NewAddressRepo(entClient)
 	depositEventRepo := repository.NewDepositEventRepo(entClient)
 	withdrawalEventRepo := repository.NewWithdrawalEventRepo(entClient)
+	withdrawalStatsRepo := repository.NewWithdrawalStatsRepo(entClient)
 
 	txManager := repository.NewEntTxManager(entClient)
+
+	// Risk scoring configuration
+	riskScorer := risk.NewDefaultScorer(
+		risk.DefaultScorerConfig(),
+		withdrawalStatsRepo,
+		withdrawalStatsRepo,
+	)
 
 	depositService := service.NewDepositService(depositRepo, depositEventRepo).
 		WithTxManager(txManager)
 	withdrawalService := service.NewWithdrawalService(withdrawalRepo, withdrawalEventRepo).
-		WithTxManager(txManager)
+		WithTxManager(txManager).
+		WithRiskScorer(riskScorer)
 
 	registry := domain.DefaultRegistry()
 	if err := domain.ValidateContractAddresses(registry); err != nil {
@@ -184,6 +194,10 @@ func (app *application) setupRoutes() http.Handler {
 	mux := http.NewServeMux()
 	// BitGo unified route (supports BTC, ETH, BNB, USDT/Ethereum, USDT/Tron, USDT/BSC)
 	mux.Handle("/webhooks/bitgo", app.webhookHandler)
+	// Register the collection route both with and without the trailing
+	// slash: the ServeMux only auto-redirects the bare form to the slashed
+	// one, so POST /withdrawals would otherwise never reach the handler.
+	mux.Handle("/withdrawals", app.withdrawalHandler)
 	mux.Handle("/withdrawals/", app.withdrawalHandler)
 	return mux
 }

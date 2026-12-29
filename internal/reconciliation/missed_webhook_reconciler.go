@@ -50,18 +50,18 @@ func NewMissedWebhookReconciler(
 	}
 }
 
-func (r *MissedWebhookReconciler) ReconcileDeposits(ctx context.Context, limit int) ([]domain.DepositDiscrepancy, error) {
-	log := zap.L().With(zap.String("reconciler", "missed_webhook"))
+func (r *MissedWebhookReconciler) ReconcileDeposits(ctx context.Context, limit int, workerID string) ([]domain.DepositDiscrepancy, error) {
+	log := zap.L().With(zap.String("reconciler", "missed_webhook"), zap.String("worker_id", workerID))
 
 	// Claim PENDING deposits
-	pendingDeposits, err := r.deposits.LeaseClaimByStatus(ctx, domain.DepositStatusPending, limit, "reconciler", 2*time.Minute)
+	pendingDeposits, err := r.deposits.LeaseClaimByStatus(ctx, domain.DepositStatusPending, limit, workerID, 2*time.Minute)
 	if err != nil {
 		log.Error("failed to claim pending deposits", zap.Error(err))
 		return nil, err
 	}
 
 	// Claim CONFIRMING deposits
-	confirmingDeposits, err := r.deposits.LeaseClaimByStatus(ctx, domain.DepositStatusConfirming, limit, "reconciler", 2*time.Minute)
+	confirmingDeposits, err := r.deposits.LeaseClaimByStatus(ctx, domain.DepositStatusConfirming, limit, workerID, 2*time.Minute)
 	if err != nil {
 		log.Error("failed to claim confirming deposits", zap.Error(err))
 		return nil, err
@@ -107,7 +107,9 @@ func (r *MissedWebhookReconciler) ReconcileDeposits(ctx context.Context, limit i
 				zap.Int("custody_confirmations", custodyState.Confirmations),
 			)
 
-			expectedStatus := deposit.Status
+			// #29: derive the expected status from the custody confirmation
+			// count, not from the stale local status we're reconciling away from.
+			expectedStatus := domain.DepositStatusConfirming
 			if custodyState.Confirmations >= deposit.RequiredConfirmations {
 				expectedStatus = domain.DepositStatusCompleted
 			}

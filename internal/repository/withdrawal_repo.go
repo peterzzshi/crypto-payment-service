@@ -27,7 +27,6 @@ func (repo *WithdrawalRepo) Create(ctx context.Context, w *domain.Withdrawal) er
 	}
 
 	builder := repo.client.Withdrawal.Create().
-		SetID(w.ID).
 		SetCustomerID(w.CustomerID).
 		SetIdempotencyKey(w.IdempotencyKey).
 		SetDestinationAddress(w.DestinationAddress).
@@ -43,6 +42,11 @@ func (repo *WithdrawalRepo) Create(ctx context.Context, w *domain.Withdrawal) er
 		SetNillableFailureReason(w.FailureReason).
 		SetTransactionMetadata(w.TransactionMetadata).
 		SetVersion(w.Version)
+
+	// Only set ID if provided; Ent will generate UUID if unset
+	if w.ID != "" {
+		builder = builder.SetID(w.ID)
+	}
 
 	row, err := builder.Save(ctx)
 
@@ -64,9 +68,12 @@ func (repo *WithdrawalRepo) GetByID(ctx context.Context, id string) (*domain.Wit
 	return mapWithdrawal(row)
 }
 
-func (repo *WithdrawalRepo) GetByIdempotencyKey(ctx context.Context, idempotencyKey string) (*domain.Withdrawal, error) {
+func (repo *WithdrawalRepo) GetByIdempotencyKey(ctx context.Context, customerID string, idempotencyKey string) (*domain.Withdrawal, error) {
 	row, err := repo.client.Withdrawal.Query().
-		Where(withdrawal.IdempotencyKey(idempotencyKey)).
+		Where(
+			withdrawal.CustomerID(customerID),
+			withdrawal.IdempotencyKey(idempotencyKey),
+		).
 		Only(ctx)
 	if err != nil {
 		return nil, translateWithdrawalError(err)
@@ -79,7 +86,7 @@ func (repo *WithdrawalRepo) Save(ctx context.Context, w *domain.Withdrawal) erro
 		return domain.ValidationError{Field: "amount_atomic", Message: "required"}
 	}
 
-	updated, err := repo.client.Withdrawal.UpdateOneID(w.ID).
+	builder := repo.client.Withdrawal.UpdateOneID(w.ID).
 		Where(withdrawal.Version(w.Version)).
 		SetVersion(w.Version + 1).
 		SetNillableTxHash(w.TxHash).
@@ -87,12 +94,28 @@ func (repo *WithdrawalRepo) Save(ctx context.Context, w *domain.Withdrawal) erro
 		SetConfirmations(w.Confirmations).
 		SetRequiredConfirmations(w.RequiredConfirmations).
 		SetRetryCount(w.RetryCount).
-		SetNillableNextRetryAt(w.NextRetryAt).
 		SetNillableFailureReason(w.FailureReason).
-		SetTransactionMetadata(w.TransactionMetadata).
-		ClearLockedBy().
-		ClearLockedUntil().
-		Save(ctx)
+		SetTransactionMetadata(w.TransactionMetadata)
+
+	// SetNillableNextRetryAt(nil) leaves the stored column untouched, so a
+	// successful retry would keep its stale backoff time (#23). Clear it
+	// explicitly whenever the domain object has none.
+	if w.NextRetryAt != nil {
+		builder = builder.SetNextRetryAt(*w.NextRetryAt)
+	} else {
+		builder = builder.ClearNextRetryAt()
+	}
+
+	// Only the lease holder may release the lease. Clearing the lock columns
+	// unconditionally would let a late webhook or worker result free a row
+	// that another worker has since claimed (#20).
+	if w.LockedBy != nil && w.LockedUntil != nil {
+		builder = builder.
+			SetLockedBy(*w.LockedBy).
+			SetLockedUntil(*w.LockedUntil)
+	}
+
+	updated, err := builder.Save(ctx)
 
 	if ent.IsNotFound(err) {
 		return domain.OptimisticLockError{Resource: "withdrawal", ID: w.ID}

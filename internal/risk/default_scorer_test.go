@@ -2,6 +2,7 @@ package risk
 
 import (
 	"context"
+	"math/big"
 	"testing"
 	"time"
 
@@ -25,8 +26,8 @@ type MockAddressChecker struct {
 	mock.Mock
 }
 
-func (m *MockAddressChecker) IsNewDestination(ctx context.Context, customerID uuid.UUID, address string) (bool, error) {
-	args := m.Called(ctx, customerID, address)
+func (m *MockAddressChecker) IsNewDestination(ctx context.Context, customerID uuid.UUID, network, address string) (bool, error) {
+	args := m.Called(ctx, customerID, network, address)
 	return args.Bool(0), args.Error(1)
 }
 
@@ -40,9 +41,9 @@ func (m *MockAddressChecker) GetAddressAge(ctx context.Context, network, address
 
 func TestDefaultScorer_Score_LowRisk(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000}, // 1k, 10k, 100k USDT (6 decimals)
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)}, // 1k, 10k, 100k USDT (6 decimals)
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -60,13 +61,13 @@ func TestDefaultScorer_Score_LowRisk(t *testing.T) {
 
 	// Low amount, low velocity, existing destination, old address
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(2, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xABCD").Return(false, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xABCD").Return(false, nil)
 	oldAge := 30 * 24 * time.Hour
 	checker.On("GetAddressAge", ctx, "ETHEREUM", "0xABCD").Return(&oldAge, nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                500000000, // 500 USDT
+		Amount:                big.NewInt(500000000), // 500 USDT
 		Currency:              "USDT",
 		Network:               "ETHEREUM",
 		DestinationAddress:    "0xABCD",
@@ -87,9 +88,9 @@ func TestDefaultScorer_Score_LowRisk(t *testing.T) {
 
 func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000},
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)},
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -106,13 +107,13 @@ func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 	ctx := context.Background()
 
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(2, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xABCD").Return(false, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xABCD").Return(false, nil)
 	oldAge := 30 * 24 * time.Hour
 	checker.On("GetAddressAge", ctx, "ETHEREUM", "0xABCD").Return(&oldAge, nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                150000000000, // 150k USDT - highest tier
+		Amount:                big.NewInt(150000000000), // 150k USDT - highest tier
 		Currency:              "USDT",
 		Network:               "ETHEREUM",
 		DestinationAddress:    "0xABCD",
@@ -123,8 +124,8 @@ func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.NotNil(t, result)
-	assert.Equal(t, RiskLevelMedium, result.Level) // 45 points = MEDIUM (< 50 threshold)
-	assert.Equal(t, 45, result.Score)              // Tier 3 = 45 points
+	assert.Equal(t, RiskLevelHigh, result.Level) // 60 points = HIGH (>= 50 threshold)
+	assert.Equal(t, 60, result.Score)            // Tier 3 = 60 points (changed from 45)
 	assert.Contains(t, result.Factors, "amount_tier_3")
 
 	counter.AssertExpectations(t)
@@ -133,9 +134,9 @@ func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 
 func TestDefaultScorer_Score_HighRisk_Velocity(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000},
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)},
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -153,13 +154,13 @@ func TestDefaultScorer_Score_HighRisk_Velocity(t *testing.T) {
 
 	// High velocity
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(12, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xABCD").Return(false, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xABCD").Return(false, nil)
 	oldAge := 30 * 24 * time.Hour
 	checker.On("GetAddressAge", ctx, "ETHEREUM", "0xABCD").Return(&oldAge, nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                500000000,
+		Amount:                big.NewInt(500000000),
 		Currency:              "USDT",
 		Network:               "ETHEREUM",
 		DestinationAddress:    "0xABCD",
@@ -180,9 +181,9 @@ func TestDefaultScorer_Score_HighRisk_Velocity(t *testing.T) {
 
 func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000},
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)},
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -198,15 +199,15 @@ func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 	customerID := uuid.New()
 	ctx := context.Background()
 
-	// Medium amount (15 pts) + medium velocity (10 pts) + new destination (20 pts) + young address (15 pts) = 60 pts = HIGH
+	// Medium amount (20 pts) + medium velocity (10 pts) + new destination (20 pts) + young address (15 pts) = 65 pts = HIGH
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(7, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xNEW").Return(true, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xNEW").Return(true, nil)
 	youngAge := 2 * 24 * time.Hour
 	checker.On("GetAddressAge", ctx, "ETHEREUM", "0xNEW").Return(&youngAge, nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                5000000000, // 5k USDT - tier 1
+		Amount:                big.NewInt(5000000000), // 5k USDT - tier 1
 		Currency:              "USDT",
 		Network:               "ETHEREUM",
 		DestinationAddress:    "0xNEW",
@@ -218,7 +219,7 @@ func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, result)
 	assert.Equal(t, RiskLevelHigh, result.Level)
-	assert.Equal(t, 60, result.Score)
+	assert.Equal(t, 65, result.Score) // Updated from 60 to 65 (20+10+20+15)
 	assert.Len(t, result.Factors, 4)
 	assert.Contains(t, result.Factors, "amount_tier_1")
 	assert.Contains(t, result.Factors, "medium_velocity_7_withdrawals")
@@ -239,9 +240,9 @@ func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 
 func TestDefaultScorer_Score_UnknownCurrency(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000},
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)},
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -258,13 +259,13 @@ func TestDefaultScorer_Score_UnknownCurrency(t *testing.T) {
 	ctx := context.Background()
 
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(2, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xABCD").Return(false, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xABCD").Return(false, nil)
 	checker.On("GetAddressAge", ctx, "BSC", "0xABCD").Return((*time.Duration)(nil), nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                999999999999, // Large amount but no threshold defined
-		Currency:              "BTC",        // Unknown currency
+		Amount:                big.NewInt(999999999999), // Large amount but no threshold defined
+		Currency:              "BTC",                    // Unknown currency
 		Network:               "BSC",
 		DestinationAddress:    "0xABCD",
 		RequiredConfirmations: 6,
@@ -284,9 +285,9 @@ func TestDefaultScorer_Score_UnknownCurrency(t *testing.T) {
 
 func TestDefaultScorer_Score_AddressAgeUnknown(t *testing.T) {
 	config := Config{
-		AmountThresholds: map[string]map[string][]int64{
+		AmountThresholds: map[string]map[string][]*big.Int{
 			"USDT": {
-				"ETHEREUM": {1000000000, 10000000000, 100000000000},
+				"ETHEREUM": {big.NewInt(1000000000), big.NewInt(10000000000), big.NewInt(100000000000)},
 			},
 		},
 		VelocityWindow:      24 * time.Hour,
@@ -303,13 +304,13 @@ func TestDefaultScorer_Score_AddressAgeUnknown(t *testing.T) {
 	ctx := context.Background()
 
 	counter.On("CountRecent", ctx, customerID, mock.Anything).Return(2, nil)
-	checker.On("IsNewDestination", ctx, customerID, "0xABCD").Return(true, nil)
+	checker.On("IsNewDestination", ctx, customerID, mock.Anything, "0xABCD").Return(true, nil)
 	// Address age unknown (nil) - no additional penalty
 	checker.On("GetAddressAge", ctx, "ETHEREUM", "0xABCD").Return((*time.Duration)(nil), nil)
 
 	req := WithdrawalRequest{
 		CustomerID:            customerID,
-		Amount:                500000000,
+		Amount:                big.NewInt(500000000),
 		Currency:              "USDT",
 		Network:               "ETHEREUM",
 		DestinationAddress:    "0xABCD",

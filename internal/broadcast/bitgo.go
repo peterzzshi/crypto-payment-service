@@ -74,8 +74,9 @@ func (b *BitGoBroadcaster) bitGoCoin(currency domain.Currency, network domain.Ne
 }
 
 type sendCoinsRequest struct {
-	Address string `json:"address"`
-	Amount  string `json:"amount"` // base units (satoshi/wei) as a decimal string
+	Address    string `json:"address"`
+	Amount     string `json:"amount"`     // base units (satoshi/wei) as a decimal string
+	SequenceId string `json:"sequenceId"` // idempotency key for duplicate prevention
 }
 
 type sendCoinsResponse struct {
@@ -104,8 +105,9 @@ func (b *BitGoBroadcaster) Broadcast(ctx context.Context, withdrawal *domain.Wit
 	}
 
 	body, err := json.Marshal(sendCoinsRequest{
-		Address: withdrawal.DestinationAddress,
-		Amount:  withdrawal.AmountAtomic.String(),
+		Address:    withdrawal.DestinationAddress,
+		Amount:     withdrawal.AmountAtomic.String(),
+		SequenceId: withdrawal.ID,
 	})
 	if err != nil {
 		return "", err

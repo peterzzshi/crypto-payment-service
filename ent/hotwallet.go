@@ -21,8 +21,8 @@ type HotWallet struct {
 	Currency string `json:"currency,omitempty"`
 	// Network holds the value of the "network" field.
 	Network string `json:"network,omitempty"`
-	// Deprecated: use currency + network
-	Asset string `json:"asset,omitempty"`
+	// Address holds the value of the "address" field.
+	Address string `json:"address,omitempty"`
 	// Version holds the value of the "version" field.
 	Version int32 `json:"version,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -39,7 +39,7 @@ func (*HotWallet) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case hotwallet.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case hotwallet.FieldID, hotwallet.FieldCurrency, hotwallet.FieldNetwork, hotwallet.FieldAsset:
+		case hotwallet.FieldID, hotwallet.FieldCurrency, hotwallet.FieldNetwork, hotwallet.FieldAddress:
 			values[i] = new(sql.NullString)
 		case hotwallet.FieldCreatedAt, hotwallet.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -76,11 +76,11 @@ func (_m *HotWallet) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Network = value.String
 			}
-		case hotwallet.FieldAsset:
+		case hotwallet.FieldAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field asset", values[i])
+				return fmt.Errorf("unexpected type %T for field address", values[i])
 			} else if value.Valid {
-				_m.Asset = value.String
+				_m.Address = value.String
 			}
 		case hotwallet.FieldVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -142,8 +142,8 @@ func (_m *HotWallet) String() string {
 	builder.WriteString("network=")
 	builder.WriteString(_m.Network)
 	builder.WriteString(", ")
-	builder.WriteString("asset=")
-	builder.WriteString(_m.Asset)
+	builder.WriteString("address=")
+	builder.WriteString(_m.Address)
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))

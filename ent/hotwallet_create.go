@@ -32,17 +32,9 @@ func (_c *HotWalletCreate) SetNetwork(v string) *HotWalletCreate {
 	return _c
 }
 
-// SetAsset sets the "asset" field.
-func (_c *HotWalletCreate) SetAsset(v string) *HotWalletCreate {
-	_c.mutation.SetAsset(v)
-	return _c
-}
-
-// SetNillableAsset sets the "asset" field if the given value is not nil.
-func (_c *HotWalletCreate) SetNillableAsset(v *string) *HotWalletCreate {
-	if v != nil {
-		_c.SetAsset(*v)
-	}
+// SetAddress sets the "address" field.
+func (_c *HotWalletCreate) SetAddress(v string) *HotWalletCreate {
+	_c.mutation.SetAddress(v)
 	return _c
 }
 
@@ -173,9 +165,12 @@ func (_c *HotWalletCreate) check() error {
 			return &ValidationError{Name: "network", err: fmt.Errorf(`ent: validator failed for field "HotWallet.network": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Asset(); ok {
-		if err := hotwallet.AssetValidator(v); err != nil {
-			return &ValidationError{Name: "asset", err: fmt.Errorf(`ent: validator failed for field "HotWallet.asset": %w`, err)}
+	if _, ok := _c.mutation.Address(); !ok {
+		return &ValidationError{Name: "address", err: errors.New(`ent: missing required field "HotWallet.address"`)}
+	}
+	if v, ok := _c.mutation.Address(); ok {
+		if err := hotwallet.AddressValidator(v); err != nil {
+			return &ValidationError{Name: "address", err: fmt.Errorf(`ent: validator failed for field "HotWallet.address": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Version(); !ok {
@@ -230,9 +225,9 @@ func (_c *HotWalletCreate) createSpec() (*HotWallet, *sqlgraph.CreateSpec) {
 		_spec.SetField(hotwallet.FieldNetwork, field.TypeString, value)
 		_node.Network = value
 	}
-	if value, ok := _c.mutation.Asset(); ok {
-		_spec.SetField(hotwallet.FieldAsset, field.TypeString, value)
-		_node.Asset = value
+	if value, ok := _c.mutation.Address(); ok {
+		_spec.SetField(hotwallet.FieldAddress, field.TypeString, value)
+		_node.Address = value
 	}
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(hotwallet.FieldVersion, field.TypeInt32, value)

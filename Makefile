@@ -1,4 +1,4 @@
-.PHONY: help test test-unit test-worker test-coverage test-all clean db-up db-down db-reset lint mocks
+.PHONY: help test test-unit test-worker test-coverage test-all clean db-up db-down db-restart lint mocks
 
 # Default target
 help:
@@ -10,7 +10,7 @@ help:
 	@echo "  make test-all          - Run all database-free tests with race detection"
 	@echo "  make db-up             - Start PostgreSQL container"
 	@echo "  make db-down           - Stop PostgreSQL container"
-	@echo "  make db-reset          - Reset database (down + up)"
+	@echo "  make db-restart        - Restart database (down + up)"
 	@echo "  make lint              - Run linters"
 	@echo "  make mocks             - Generate mocks using mockery"
 	@echo "  make clean             - Clean test artifacts"
@@ -55,8 +55,13 @@ db-down:
 	@echo "Stopping PostgreSQL..."
 	@docker-compose down
 
-db-reset: db-down db-up
-	@echo "Database reset complete"
+db-restart: db-down db-up
+	@echo "Database restart complete"
+
+db-clean:
+	@echo "Stopping and removing PostgreSQL with volumes..."
+	@docker-compose down -v
+	@echo "Database and volumes removed"
 
 # Linting
 lint:

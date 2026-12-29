@@ -30,9 +30,9 @@ func NewRepositoryBasedChecker(stats repository.WithdrawalStatsRepository, addre
 	}
 }
 
-// IsNewDestination returns true if this is the first withdrawal to this address for the customer
-func (c *RepositoryBasedChecker) IsNewDestination(ctx context.Context, customerID uuid.UUID, address string) (bool, error) {
-	return c.stats.IsNewDestination(ctx, customerID, address)
+// IsNewDestination returns true if this is the first withdrawal to this address for the customer on the given network
+func (c *RepositoryBasedChecker) IsNewDestination(ctx context.Context, customerID uuid.UUID, network, address string) (bool, error) {
+	return c.stats.IsNewDestination(ctx, customerID, network, address)
 }
 
 // GetAddressAge returns the age of an address based on when it was first seen in our system

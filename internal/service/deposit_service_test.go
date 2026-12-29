@@ -58,6 +58,14 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				er.EXPECT().Create(mock.Anything, mock.MatchedBy(func(e *domain.DepositEvent) bool {
 					return e.EventType == domain.EventDepositCreated
 				})).Return(nil)
+				// #22: confirmations=3 on create also emits a confirmation event
+				er.EXPECT().Create(mock.Anything, mock.MatchedBy(func(e *domain.DepositEvent) bool {
+					return e.EventType == domain.EventDepositConfirmationUpdated
+				})).Return(nil)
+				// #22: status transitions from zero-value (pending) to confirming also emits status_changed
+				er.EXPECT().Create(mock.Anything, mock.MatchedBy(func(e *domain.DepositEvent) bool {
+					return e.EventType == domain.EventDepositStatusChanged
+				})).Return(nil)
 			},
 			expectError: false,
 			validateResult: func(t *testing.T, d *domain.Deposit) {

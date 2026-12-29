@@ -32,7 +32,7 @@ type DepositRepository interface {
 type WithdrawalRepository interface {
 	Create(ctx context.Context, w *domain.Withdrawal) error
 	GetByID(ctx context.Context, id string) (*domain.Withdrawal, error)
-	GetByIdempotencyKey(ctx context.Context, idempotencyKey string) (*domain.Withdrawal, error)
+	GetByIdempotencyKey(ctx context.Context, customerID string, idempotencyKey string) (*domain.Withdrawal, error)
 	Save(ctx context.Context, w *domain.Withdrawal) error
 	// ClaimForBroadcast atomically moves up to limit APPROVED withdrawals —
 	// skipping those whose retry backoff has not elapsed — into BROADCASTING

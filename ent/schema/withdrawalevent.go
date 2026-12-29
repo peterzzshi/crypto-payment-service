@@ -27,11 +27,11 @@ func (WithdrawalEvent) Fields() []ent.Field {
 		field.String("event_type").
 			MaxLen(50),
 		field.String("from_status").
-			MaxLen(20).
+			MaxLen(50).
 			Optional().
 			Nillable(),
 		field.String("to_status").
-			MaxLen(20).
+			MaxLen(50).
 			Optional().
 			Nillable(),
 		field.JSON("metadata", map[string]any{}).

@@ -63,7 +63,11 @@ func TestHandler_Approve_RequiresActorHeader(t *testing.T) {
 func TestHandler_Approve_Success(t *testing.T) {
 	handler, m := newHandler(t)
 
-	m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(pendingWithdrawal(), nil)
+	// LOW risk metadata so the single approval lands on Approved; nil metadata
+	// fails closed to the two-approver flow (#03).
+	w := pendingWithdrawal()
+	w.TransactionMetadata = map[string]any{"risk_level": "LOW", "risk_score": 10}
+	m.withdrawals.EXPECT().GetByID(mock.Anything, "withdrawal-1").Return(w, nil)
 	runTx(m.txManager)
 	m.withdrawals.EXPECT().Save(mock.Anything, mock.MatchedBy(func(w *domain.Withdrawal) bool {
 		return w.Status == domain.WithdrawalStatusApproved

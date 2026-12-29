@@ -2,6 +2,7 @@ package risk
 
 import (
 	"context"
+	"math/big"
 	"time"
 
 	"github.com/google/uuid"
@@ -26,7 +27,7 @@ type Score struct {
 // WithdrawalRequest contains the data needed for risk scoring
 type WithdrawalRequest struct {
 	CustomerID            uuid.UUID
-	Amount                int64 // Atomic units
+	Amount                *big.Int // Atomic units as big.Int to avoid overflow
 	Currency              string
 	Network               string
 	DestinationAddress    string
@@ -42,7 +43,7 @@ type RiskScorer interface {
 // Config holds risk scoring configuration
 type Config struct {
 	// Amount thresholds in atomic units per currency/network
-	AmountThresholds map[string]map[string][]int64 // currency -> network -> tiers
+	AmountThresholds map[string]map[string][]*big.Int // currency -> network -> tiers
 
 	// Velocity limits
 	VelocityWindow   time.Duration // e.g., 24 hours

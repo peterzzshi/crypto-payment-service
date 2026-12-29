@@ -89,8 +89,24 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 
 	log.Info("initiating withdrawal")
 
-	existing, err := s.withdrawals.GetByIdempotencyKey(ctx, request.IdempotencyKey)
+	existing, err := s.withdrawals.GetByIdempotencyKey(ctx, request.CustomerID, request.IdempotencyKey)
 	if err == nil {
+		// #10: same key from a different customer is treated as not-found so
+		// the duplicate-key constraint fires naturally. Same customer + same
+		// key but different instructions is a client error (409), not a replay.
+		if existing.CustomerID != request.CustomerID {
+			// shouldn't happen given the scoped query, but be defensive
+		} else if existing.DestinationAddress != request.DestinationAddress ||
+			existing.Currency != request.Currency ||
+			existing.Network != request.Network ||
+			existing.AmountAtomic.Cmp(request.AmountAtomic) != 0 {
+			log.Warn("idempotency key reused with different withdrawal instructions",
+				zap.String("idempotency_key", request.IdempotencyKey))
+			return nil, domain.ConflictError{
+				Resource: "withdrawal",
+				Message:  "idempotency key already used with different withdrawal instructions",
+			}
+		}
 		log.Info("idempotent withdrawal request, returning existing withdrawal")
 		return existing, nil
 	}
@@ -120,10 +136,9 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 			}
 		}
 
-		amountInt64 := request.AmountAtomic.Int64()
 		riskReq := risk.WithdrawalRequest{
 			CustomerID:            customerUUID,
-			Amount:                amountInt64,
+			Amount:                request.AmountAtomic,
 			Currency:              string(request.Currency),
 			Network:               string(request.Network),
 			DestinationAddress:    request.DestinationAddress,
@@ -182,7 +197,7 @@ func (s *WithdrawalService) Initiate(ctx context.Context, request WithdrawalRequ
 		// winning row instead of surfacing a conflict to the caller.
 		var conflict domain.ConflictError
 		if errors.As(err, &conflict) {
-			existing, getErr := s.withdrawals.GetByIdempotencyKey(ctx, request.IdempotencyKey)
+			existing, getErr := s.withdrawals.GetByIdempotencyKey(ctx, request.CustomerID, request.IdempotencyKey)
 			if getErr == nil {
 				log.Info("idempotent withdrawal request (concurrent), returning existing withdrawal")
 				return existing, nil
@@ -236,6 +251,7 @@ func (s *WithdrawalService) Cancel(ctx context.Context, withdrawalID, actorID st
 	withdrawal.Status = domain.WithdrawalStatusCancelled
 	err = s.withTx(ctx, func(ctx context.Context) error {
 		withdrawals, events := s.reposFor(ctx)
+
 		if err := withdrawals.Save(ctx, withdrawal); err != nil {
 			return err
 		}
@@ -330,6 +346,7 @@ func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID s
 		withdrawal.Status = domain.WithdrawalStatusApproved
 		err = s.withTx(ctx, func(ctx context.Context) error {
 			withdrawals, events := s.reposFor(ctx)
+
 			if err := withdrawals.Save(ctx, withdrawal); err != nil {
 				return err
 			}
@@ -372,6 +389,7 @@ func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID s
 
 		err = s.withTx(ctx, func(ctx context.Context) error {
 			withdrawals, events := s.reposFor(ctx)
+
 			if err := withdrawals.Save(ctx, withdrawal); err != nil {
 				return err
 			}
@@ -399,16 +417,23 @@ func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID s
 	}
 }
 
-// getRiskLevel extracts the risk level from withdrawal metadata
+// getRiskLevel extracts the risk level from withdrawal metadata.
+// Returns "HIGH" for any missing or unrecognised value so that an unknown
+// risk assessment never bypasses the two-approver gate.
 func getRiskLevel(w *domain.Withdrawal) string {
 	if w.TransactionMetadata == nil {
-		return "LOW"
+		return "HIGH"
 	}
 	level, ok := w.TransactionMetadata["risk_level"].(string)
-	if !ok {
-		return "LOW"
+	if !ok || level == "" {
+		return "HIGH"
 	}
-	return level
+	switch level {
+	case "LOW", "MEDIUM", "HIGH":
+		return level
+	default:
+		return "HIGH"
+	}
 }
 
 // Reject marks a PENDING withdrawal as terminally rejected, with the same
@@ -439,11 +464,11 @@ func (s *WithdrawalService) Reject(ctx context.Context, withdrawalID, actorID, r
 		return domain.AuthorizationError{Reason: "rejector must not be the withdrawal owner"}
 	}
 
-	if withdrawal.Status != domain.WithdrawalStatusPending {
+	if withdrawal.Status != domain.WithdrawalStatusPending && withdrawal.Status != domain.WithdrawalStatusApprovedPendingSecondReview {
 		log.Warn(fmt.Sprintf("cannot reject withdrawal in %s status", withdrawal.Status))
 		return domain.ValidationError{
 			Field:   "status",
-			Message: fmt.Sprintf("only PENDING withdrawals can be rejected, current status: %s", withdrawal.Status),
+			Message: fmt.Sprintf("only PENDING or APPROVED_PENDING_SECOND_REVIEW withdrawals can be rejected, current status: %s", withdrawal.Status),
 		}
 	}
 
@@ -454,6 +479,7 @@ func (s *WithdrawalService) Reject(ctx context.Context, withdrawalID, actorID, r
 	}
 	err = s.withTx(ctx, func(ctx context.Context) error {
 		withdrawals, events := s.reposFor(ctx)
+
 		if err := withdrawals.Save(ctx, withdrawal); err != nil {
 			return err
 		}
@@ -489,6 +515,17 @@ func (s *WithdrawalService) ApplyBroadcastResult(ctx context.Context, withdrawal
 		zap.String("from_status", string(prevStatus)),
 		zap.String("to_status", string(withdrawal.Status)),
 	)
+
+	// The caller must have claimed the row via ClaimForBroadcast, which moves
+	// it to BROADCASTING. Accepting a result for any other persisted status
+	// would allow a stale or replayed result to overwrite a newer state.
+	if prevStatus != domain.WithdrawalStatusBroadcasting {
+		log.Error("ApplyBroadcastResult called with non-BROADCASTING prevStatus, refusing to persist")
+		return domain.ValidationError{
+			Field:   "status",
+			Message: fmt.Sprintf("broadcast result requires BROADCASTING as previous status, got %s", prevStatus),
+		}
+	}
 
 	if !IsValidWithdrawalTransition(prevStatus, withdrawal.Status) {
 		log.Error("invalid broadcast result transition, refusing to persist")
@@ -694,6 +731,7 @@ func IsValidWithdrawalTransition(from, to domain.WithdrawalStatus) bool {
 
 	case domain.WithdrawalStatusApprovedPendingSecondReview:
 		return to == domain.WithdrawalStatusApproved ||
+			to == domain.WithdrawalStatusRejected ||
 			to == domain.WithdrawalStatusCancelled
 
 	case domain.WithdrawalStatusApproved:
