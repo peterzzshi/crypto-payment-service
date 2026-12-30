@@ -23,10 +23,10 @@ func (repo *WithdrawalEventRepo) Create(ctx context.Context, event *domain.Withd
 		SetMetadata(event.Metadata)
 
 	if event.FromStatus != nil {
-		builder.SetFromStatus(string(*event.FromStatus))
+		builder = builder.SetFromStatus(string(*event.FromStatus))
 	}
 	if event.ToStatus != nil {
-		builder.SetToStatus(string(*event.ToStatus))
+		builder = builder.SetToStatus(string(*event.ToStatus))
 	}
 
 	row, err := builder.Save(ctx)

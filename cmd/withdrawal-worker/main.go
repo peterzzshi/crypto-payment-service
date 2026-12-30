@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"crypto-payment-service/internal/broadcast"
+	"crypto-payment-service/internal/domain"
 	"crypto-payment-service/internal/repository"
+	"crypto-payment-service/internal/risk"
 	"crypto-payment-service/internal/service"
 	"crypto-payment-service/internal/worker"
 
@@ -21,43 +23,73 @@ func main() {
 		base = zap.NewNop()
 	}
 	zap.ReplaceGlobals(base)
-	log := base.With(zap.String("category", "withdrawal_cli"))
+	log := base.With(zap.String("category", "withdrawal_worker"))
 
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		log.Error("DATABASE_URL environment variable is required")
+		log.Error("DATABASE_URL is required")
 		os.Exit(1)
 	}
 
-	log.Info("connecting to database")
 	entClient, err := repository.OpenEnt(dsn)
 	if err != nil {
 		log.Error("failed to open database", zap.Error(err))
 		os.Exit(1)
 	}
 
-	txManager := repository.NewEntTxManager(entClient)
 	depositRepo := repository.NewDepositRepo(entClient)
 	withdrawalRepo := repository.NewWithdrawalRepo(entClient)
-	depositService := service.NewDepositService(depositRepo, repository.NewDepositEventRepo(entClient)).
-		WithTxManager(txManager)
-	withdrawalService := service.NewWithdrawalService(withdrawalRepo, repository.NewWithdrawalEventRepo(entClient)).
-		WithTxManager(txManager)
+	addressRepo := repository.NewAddressRepo(entClient)
+	withdrawalStatsRepo := repository.NewWithdrawalStatsRepo(entClient)
+	txManager := repository.NewEntTxManager(entClient)
 
-	// The one-shot CLI drives the same pipeline as the long-running worker so
-	// claim semantics can never drift between the two entry points.
-	pipeline := worker.NewPipeline(
-		depositRepo,
-		withdrawalRepo,
-		depositService,
-		withdrawalService,
-		broadcast.MustNewBroadcasterFromEnv(),
-		worker.DefaultWorkerID(),
+	registry, err := domain.DefaultRegistry()
+	if err != nil {
+		log.Error("invalid asset registry", zap.Error(err))
+		os.Exit(1)
+	}
+
+	scorer, err := risk.NewDefaultScorer(
+		risk.DefaultScorerConfig(),
+		risk.NewRepositoryBasedCounter(withdrawalStatsRepo),
+		risk.NewRepositoryBasedChecker(withdrawalStatsRepo, addressRepo, nil),
 	)
+	if err != nil {
+		log.Error("failed to build risk scorer", zap.Error(err))
+		os.Exit(1)
+	}
+
+	depositService := service.NewDepositService(service.DepositServiceConfig{
+		Deposits:  depositRepo,
+		Events:    repository.NewDepositEventRepo(entClient),
+		TxManager: txManager,
+	})
+	withdrawalService := service.NewWithdrawalService(service.WithdrawalServiceConfig{
+		Withdrawals: withdrawalRepo,
+		Events:      repository.NewWithdrawalEventRepo(entClient),
+		TxManager:   txManager,
+		Registry:    registry,
+		RiskScorer:  scorer,
+	})
+
+	broadcaster, err := broadcast.NewBroadcasterFromEnv()
+	if err != nil {
+		log.Error("failed to build broadcaster", zap.Error(err))
+		os.Exit(1)
+	}
+
+	pipeline := worker.NewPipeline(worker.PipelineConfig{
+		DepositRepo:       depositRepo,
+		WithdrawalRepo:    withdrawalRepo,
+		DepositService:    depositService,
+		WithdrawalService: withdrawalService,
+		Broadcaster:       broadcaster,
+		WorkerID:          worker.DefaultWorkerID(),
+	})
 
 	ctx, cancel := context.WithTimeout(context.Background(), roundTimeout)
 	defer cancel()
 
 	pipeline.ProcessAll(ctx)
-	log.Info("withdrawal processing complete")
+	log.Info("processing round complete")
 }

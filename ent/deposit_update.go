@@ -44,20 +44,6 @@ func (_u *DepositUpdate) SetNillableAddressID(v *string) *DepositUpdate {
 	return _u
 }
 
-// SetExternalTxID sets the "external_tx_id" field.
-func (_u *DepositUpdate) SetExternalTxID(v string) *DepositUpdate {
-	_u.mutation.SetExternalTxID(v)
-	return _u
-}
-
-// SetNillableExternalTxID sets the "external_tx_id" field if the given value is not nil.
-func (_u *DepositUpdate) SetNillableExternalTxID(v *string) *DepositUpdate {
-	if v != nil {
-		_u.SetExternalTxID(*v)
-	}
-	return _u
-}
-
 // SetTxHash sets the "tx_hash" field.
 func (_u *DepositUpdate) SetTxHash(v string) *DepositUpdate {
 	_u.mutation.SetTxHash(v)
@@ -75,6 +61,26 @@ func (_u *DepositUpdate) SetNillableTxHash(v *string) *DepositUpdate {
 // ClearTxHash clears the value of the "tx_hash" field.
 func (_u *DepositUpdate) ClearTxHash() *DepositUpdate {
 	_u.mutation.ClearTxHash()
+	return _u
+}
+
+// SetProviderState sets the "provider_state" field.
+func (_u *DepositUpdate) SetProviderState(v string) *DepositUpdate {
+	_u.mutation.SetProviderState(v)
+	return _u
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableProviderState(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetProviderState(*v)
+	}
+	return _u
+}
+
+// ClearProviderState clears the value of the "provider_state" field.
+func (_u *DepositUpdate) ClearProviderState() *DepositUpdate {
+	_u.mutation.ClearProviderState()
 	return _u
 }
 
@@ -120,6 +126,26 @@ func (_u *DepositUpdate) SetNillableAmountAtomic(v *string) *DepositUpdate {
 	return _u
 }
 
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_u *DepositUpdate) SetNetworkFeeAtomic(v string) *DepositUpdate {
+	_u.mutation.SetNetworkFeeAtomic(v)
+	return _u
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableNetworkFeeAtomic(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetNetworkFeeAtomic(*v)
+	}
+	return _u
+}
+
+// ClearNetworkFeeAtomic clears the value of the "network_fee_atomic" field.
+func (_u *DepositUpdate) ClearNetworkFeeAtomic() *DepositUpdate {
+	_u.mutation.ClearNetworkFeeAtomic()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *DepositUpdate) SetStatus(v string) *DepositUpdate {
 	_u.mutation.SetStatus(v)
@@ -155,6 +181,12 @@ func (_u *DepositUpdate) AddConfirmations(v int) *DepositUpdate {
 	return _u
 }
 
+// ClearConfirmations clears the value of the "confirmations" field.
+func (_u *DepositUpdate) ClearConfirmations() *DepositUpdate {
+	_u.mutation.ClearConfirmations()
+	return _u
+}
+
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_u *DepositUpdate) SetRequiredConfirmations(v int) *DepositUpdate {
 	_u.mutation.ResetRequiredConfirmations()
@@ -173,6 +205,175 @@ func (_u *DepositUpdate) SetNillableRequiredConfirmations(v *int) *DepositUpdate
 // AddRequiredConfirmations adds value to the "required_confirmations" field.
 func (_u *DepositUpdate) AddRequiredConfirmations(v int) *DepositUpdate {
 	_u.mutation.AddRequiredConfirmations(v)
+	return _u
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_u *DepositUpdate) SetObservedAt(v time.Time) *DepositUpdate {
+	_u.mutation.SetObservedAt(v)
+	return _u
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableObservedAt(v *time.Time) *DepositUpdate {
+	if v != nil {
+		_u.SetObservedAt(*v)
+	}
+	return _u
+}
+
+// ClearObservedAt clears the value of the "observed_at" field.
+func (_u *DepositUpdate) ClearObservedAt() *DepositUpdate {
+	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetReviewRequired sets the "review_required" field.
+func (_u *DepositUpdate) SetReviewRequired(v bool) *DepositUpdate {
+	_u.mutation.SetReviewRequired(v)
+	return _u
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewRequired(v *bool) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewRequired(*v)
+	}
+	return _u
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_u *DepositUpdate) SetReviewReason(v string) *DepositUpdate {
+	_u.mutation.SetReviewReason(v)
+	return _u
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewReason(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewReason(*v)
+	}
+	return _u
+}
+
+// ClearReviewReason clears the value of the "review_reason" field.
+func (_u *DepositUpdate) ClearReviewReason() *DepositUpdate {
+	_u.mutation.ClearReviewReason()
+	return _u
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_u *DepositUpdate) SetReviewOpenedAt(v time.Time) *DepositUpdate {
+	_u.mutation.SetReviewOpenedAt(v)
+	return _u
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewOpenedAt(v *time.Time) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewOpenedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedAt clears the value of the "review_opened_at" field.
+func (_u *DepositUpdate) ClearReviewOpenedAt() *DepositUpdate {
+	_u.mutation.ClearReviewOpenedAt()
+	return _u
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_u *DepositUpdate) SetReviewResolvedAt(v time.Time) *DepositUpdate {
+	_u.mutation.SetReviewResolvedAt(v)
+	return _u
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewResolvedAt(v *time.Time) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewResolvedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedAt clears the value of the "review_resolved_at" field.
+func (_u *DepositUpdate) ClearReviewResolvedAt() *DepositUpdate {
+	_u.mutation.ClearReviewResolvedAt()
+	return _u
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_u *DepositUpdate) SetReviewOpenedBy(v string) *DepositUpdate {
+	_u.mutation.SetReviewOpenedBy(v)
+	return _u
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewOpenedBy(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewOpenedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedBy clears the value of the "review_opened_by" field.
+func (_u *DepositUpdate) ClearReviewOpenedBy() *DepositUpdate {
+	_u.mutation.ClearReviewOpenedBy()
+	return _u
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_u *DepositUpdate) SetReviewResolvedBy(v string) *DepositUpdate {
+	_u.mutation.SetReviewResolvedBy(v)
+	return _u
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableReviewResolvedBy(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetReviewResolvedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedBy clears the value of the "review_resolved_by" field.
+func (_u *DepositUpdate) ClearReviewResolvedBy() *DepositUpdate {
+	_u.mutation.ClearReviewResolvedBy()
+	return _u
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_u *DepositUpdate) SetPolicyVersion(v int) *DepositUpdate {
+	_u.mutation.ResetPolicyVersion()
+	_u.mutation.SetPolicyVersion(v)
+	return _u
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillablePolicyVersion(v *int) *DepositUpdate {
+	if v != nil {
+		_u.SetPolicyVersion(*v)
+	}
+	return _u
+}
+
+// AddPolicyVersion adds value to the "policy_version" field.
+func (_u *DepositUpdate) AddPolicyVersion(v int) *DepositUpdate {
+	_u.mutation.AddPolicyVersion(v)
+	return _u
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_u *DepositUpdate) SetSettlementTier(v string) *DepositUpdate {
+	_u.mutation.SetSettlementTier(v)
+	return _u
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableSettlementTier(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetSettlementTier(*v)
+	}
 	return _u
 }
 
@@ -225,6 +426,26 @@ func (_u *DepositUpdate) SetNillableLockedUntil(v *time.Time) *DepositUpdate {
 // ClearLockedUntil clears the value of the "locked_until" field.
 func (_u *DepositUpdate) ClearLockedUntil() *DepositUpdate {
 	_u.mutation.ClearLockedUntil()
+	return _u
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_u *DepositUpdate) SetLeaseID(v string) *DepositUpdate {
+	_u.mutation.SetLeaseID(v)
+	return _u
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_u *DepositUpdate) SetNillableLeaseID(v *string) *DepositUpdate {
+	if v != nil {
+		_u.SetLeaseID(*v)
+	}
+	return _u
+}
+
+// ClearLeaseID clears the value of the "lease_id" field.
+func (_u *DepositUpdate) ClearLeaseID() *DepositUpdate {
+	_u.mutation.ClearLeaseID()
 	return _u
 }
 
@@ -360,6 +581,11 @@ func (_u *DepositUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Deposit.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequiredConfirmations(); ok {
+		if err := deposit.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Deposit.required_confirmations": %w`, err)}
+		}
+	}
 	if _u.mutation.CustomerCleared() && len(_u.mutation.CustomerIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Deposit.customer"`)
 	}
@@ -381,14 +607,17 @@ func (_u *DepositUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.ExternalTxID(); ok {
-		_spec.SetField(deposit.FieldExternalTxID, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.TxHash(); ok {
 		_spec.SetField(deposit.FieldTxHash, field.TypeString, value)
 	}
 	if _u.mutation.TxHashCleared() {
 		_spec.ClearField(deposit.FieldTxHash, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderState(); ok {
+		_spec.SetField(deposit.FieldProviderState, field.TypeString, value)
+	}
+	if _u.mutation.ProviderStateCleared() {
+		_spec.ClearField(deposit.FieldProviderState, field.TypeString)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
 		_spec.SetField(deposit.FieldCurrency, field.TypeString, value)
@@ -399,6 +628,12 @@ func (_u *DepositUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(deposit.FieldNetworkFeeAtomic, field.TypeString, value)
+	}
+	if _u.mutation.NetworkFeeAtomicCleared() {
+		_spec.ClearField(deposit.FieldNetworkFeeAtomic, field.TypeString)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(deposit.FieldStatus, field.TypeString, value)
 	}
@@ -408,11 +643,62 @@ func (_u *DepositUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedConfirmations(); ok {
 		_spec.AddField(deposit.FieldConfirmations, field.TypeInt, value)
 	}
+	if _u.mutation.ConfirmationsCleared() {
+		_spec.ClearField(deposit.FieldConfirmations, field.TypeInt)
+	}
 	if value, ok := _u.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(deposit.FieldRequiredConfirmations, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedRequiredConfirmations(); ok {
 		_spec.AddField(deposit.FieldRequiredConfirmations, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.ObservedAt(); ok {
+		_spec.SetField(deposit.FieldObservedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ObservedAtCleared() {
+		_spec.ClearField(deposit.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewRequired(); ok {
+		_spec.SetField(deposit.FieldReviewRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ReviewReason(); ok {
+		_spec.SetField(deposit.FieldReviewReason, field.TypeString, value)
+	}
+	if _u.mutation.ReviewReasonCleared() {
+		_spec.ClearField(deposit.FieldReviewReason, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewOpenedAtCleared() {
+		_spec.ClearField(deposit.FieldReviewOpenedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewResolvedAtCleared() {
+		_spec.ClearField(deposit.FieldReviewResolvedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewOpenedByCleared() {
+		_spec.ClearField(deposit.FieldReviewOpenedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewResolvedByCleared() {
+		_spec.ClearField(deposit.FieldReviewResolvedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.PolicyVersion(); ok {
+		_spec.SetField(deposit.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPolicyVersion(); ok {
+		_spec.AddField(deposit.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SettlementTier(); ok {
+		_spec.SetField(deposit.FieldSettlementTier, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TransactionMetadata(); ok {
 		_spec.SetField(deposit.FieldTransactionMetadata, field.TypeJSON, value)
@@ -431,6 +717,12 @@ func (_u *DepositUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.LockedUntilCleared() {
 		_spec.ClearField(deposit.FieldLockedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LeaseID(); ok {
+		_spec.SetField(deposit.FieldLeaseID, field.TypeString, value)
+	}
+	if _u.mutation.LeaseIDCleared() {
+		_spec.ClearField(deposit.FieldLeaseID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(deposit.FieldVersion, field.TypeInt32, value)
@@ -549,20 +841,6 @@ func (_u *DepositUpdateOne) SetNillableAddressID(v *string) *DepositUpdateOne {
 	return _u
 }
 
-// SetExternalTxID sets the "external_tx_id" field.
-func (_u *DepositUpdateOne) SetExternalTxID(v string) *DepositUpdateOne {
-	_u.mutation.SetExternalTxID(v)
-	return _u
-}
-
-// SetNillableExternalTxID sets the "external_tx_id" field if the given value is not nil.
-func (_u *DepositUpdateOne) SetNillableExternalTxID(v *string) *DepositUpdateOne {
-	if v != nil {
-		_u.SetExternalTxID(*v)
-	}
-	return _u
-}
-
 // SetTxHash sets the "tx_hash" field.
 func (_u *DepositUpdateOne) SetTxHash(v string) *DepositUpdateOne {
 	_u.mutation.SetTxHash(v)
@@ -580,6 +858,26 @@ func (_u *DepositUpdateOne) SetNillableTxHash(v *string) *DepositUpdateOne {
 // ClearTxHash clears the value of the "tx_hash" field.
 func (_u *DepositUpdateOne) ClearTxHash() *DepositUpdateOne {
 	_u.mutation.ClearTxHash()
+	return _u
+}
+
+// SetProviderState sets the "provider_state" field.
+func (_u *DepositUpdateOne) SetProviderState(v string) *DepositUpdateOne {
+	_u.mutation.SetProviderState(v)
+	return _u
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableProviderState(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetProviderState(*v)
+	}
+	return _u
+}
+
+// ClearProviderState clears the value of the "provider_state" field.
+func (_u *DepositUpdateOne) ClearProviderState() *DepositUpdateOne {
+	_u.mutation.ClearProviderState()
 	return _u
 }
 
@@ -625,6 +923,26 @@ func (_u *DepositUpdateOne) SetNillableAmountAtomic(v *string) *DepositUpdateOne
 	return _u
 }
 
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_u *DepositUpdateOne) SetNetworkFeeAtomic(v string) *DepositUpdateOne {
+	_u.mutation.SetNetworkFeeAtomic(v)
+	return _u
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableNetworkFeeAtomic(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetNetworkFeeAtomic(*v)
+	}
+	return _u
+}
+
+// ClearNetworkFeeAtomic clears the value of the "network_fee_atomic" field.
+func (_u *DepositUpdateOne) ClearNetworkFeeAtomic() *DepositUpdateOne {
+	_u.mutation.ClearNetworkFeeAtomic()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *DepositUpdateOne) SetStatus(v string) *DepositUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -660,6 +978,12 @@ func (_u *DepositUpdateOne) AddConfirmations(v int) *DepositUpdateOne {
 	return _u
 }
 
+// ClearConfirmations clears the value of the "confirmations" field.
+func (_u *DepositUpdateOne) ClearConfirmations() *DepositUpdateOne {
+	_u.mutation.ClearConfirmations()
+	return _u
+}
+
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_u *DepositUpdateOne) SetRequiredConfirmations(v int) *DepositUpdateOne {
 	_u.mutation.ResetRequiredConfirmations()
@@ -678,6 +1002,175 @@ func (_u *DepositUpdateOne) SetNillableRequiredConfirmations(v *int) *DepositUpd
 // AddRequiredConfirmations adds value to the "required_confirmations" field.
 func (_u *DepositUpdateOne) AddRequiredConfirmations(v int) *DepositUpdateOne {
 	_u.mutation.AddRequiredConfirmations(v)
+	return _u
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_u *DepositUpdateOne) SetObservedAt(v time.Time) *DepositUpdateOne {
+	_u.mutation.SetObservedAt(v)
+	return _u
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableObservedAt(v *time.Time) *DepositUpdateOne {
+	if v != nil {
+		_u.SetObservedAt(*v)
+	}
+	return _u
+}
+
+// ClearObservedAt clears the value of the "observed_at" field.
+func (_u *DepositUpdateOne) ClearObservedAt() *DepositUpdateOne {
+	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetReviewRequired sets the "review_required" field.
+func (_u *DepositUpdateOne) SetReviewRequired(v bool) *DepositUpdateOne {
+	_u.mutation.SetReviewRequired(v)
+	return _u
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewRequired(v *bool) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewRequired(*v)
+	}
+	return _u
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_u *DepositUpdateOne) SetReviewReason(v string) *DepositUpdateOne {
+	_u.mutation.SetReviewReason(v)
+	return _u
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewReason(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewReason(*v)
+	}
+	return _u
+}
+
+// ClearReviewReason clears the value of the "review_reason" field.
+func (_u *DepositUpdateOne) ClearReviewReason() *DepositUpdateOne {
+	_u.mutation.ClearReviewReason()
+	return _u
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_u *DepositUpdateOne) SetReviewOpenedAt(v time.Time) *DepositUpdateOne {
+	_u.mutation.SetReviewOpenedAt(v)
+	return _u
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewOpenedAt(v *time.Time) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewOpenedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedAt clears the value of the "review_opened_at" field.
+func (_u *DepositUpdateOne) ClearReviewOpenedAt() *DepositUpdateOne {
+	_u.mutation.ClearReviewOpenedAt()
+	return _u
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_u *DepositUpdateOne) SetReviewResolvedAt(v time.Time) *DepositUpdateOne {
+	_u.mutation.SetReviewResolvedAt(v)
+	return _u
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewResolvedAt(v *time.Time) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewResolvedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedAt clears the value of the "review_resolved_at" field.
+func (_u *DepositUpdateOne) ClearReviewResolvedAt() *DepositUpdateOne {
+	_u.mutation.ClearReviewResolvedAt()
+	return _u
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_u *DepositUpdateOne) SetReviewOpenedBy(v string) *DepositUpdateOne {
+	_u.mutation.SetReviewOpenedBy(v)
+	return _u
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewOpenedBy(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewOpenedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedBy clears the value of the "review_opened_by" field.
+func (_u *DepositUpdateOne) ClearReviewOpenedBy() *DepositUpdateOne {
+	_u.mutation.ClearReviewOpenedBy()
+	return _u
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_u *DepositUpdateOne) SetReviewResolvedBy(v string) *DepositUpdateOne {
+	_u.mutation.SetReviewResolvedBy(v)
+	return _u
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableReviewResolvedBy(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetReviewResolvedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedBy clears the value of the "review_resolved_by" field.
+func (_u *DepositUpdateOne) ClearReviewResolvedBy() *DepositUpdateOne {
+	_u.mutation.ClearReviewResolvedBy()
+	return _u
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_u *DepositUpdateOne) SetPolicyVersion(v int) *DepositUpdateOne {
+	_u.mutation.ResetPolicyVersion()
+	_u.mutation.SetPolicyVersion(v)
+	return _u
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillablePolicyVersion(v *int) *DepositUpdateOne {
+	if v != nil {
+		_u.SetPolicyVersion(*v)
+	}
+	return _u
+}
+
+// AddPolicyVersion adds value to the "policy_version" field.
+func (_u *DepositUpdateOne) AddPolicyVersion(v int) *DepositUpdateOne {
+	_u.mutation.AddPolicyVersion(v)
+	return _u
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_u *DepositUpdateOne) SetSettlementTier(v string) *DepositUpdateOne {
+	_u.mutation.SetSettlementTier(v)
+	return _u
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableSettlementTier(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetSettlementTier(*v)
+	}
 	return _u
 }
 
@@ -730,6 +1223,26 @@ func (_u *DepositUpdateOne) SetNillableLockedUntil(v *time.Time) *DepositUpdateO
 // ClearLockedUntil clears the value of the "locked_until" field.
 func (_u *DepositUpdateOne) ClearLockedUntil() *DepositUpdateOne {
 	_u.mutation.ClearLockedUntil()
+	return _u
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_u *DepositUpdateOne) SetLeaseID(v string) *DepositUpdateOne {
+	_u.mutation.SetLeaseID(v)
+	return _u
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_u *DepositUpdateOne) SetNillableLeaseID(v *string) *DepositUpdateOne {
+	if v != nil {
+		_u.SetLeaseID(*v)
+	}
+	return _u
+}
+
+// ClearLeaseID clears the value of the "lease_id" field.
+func (_u *DepositUpdateOne) ClearLeaseID() *DepositUpdateOne {
+	_u.mutation.ClearLeaseID()
 	return _u
 }
 
@@ -878,6 +1391,11 @@ func (_u *DepositUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Deposit.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequiredConfirmations(); ok {
+		if err := deposit.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Deposit.required_confirmations": %w`, err)}
+		}
+	}
 	if _u.mutation.CustomerCleared() && len(_u.mutation.CustomerIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Deposit.customer"`)
 	}
@@ -916,14 +1434,17 @@ func (_u *DepositUpdateOne) sqlSave(ctx context.Context) (_node *Deposit, err er
 			}
 		}
 	}
-	if value, ok := _u.mutation.ExternalTxID(); ok {
-		_spec.SetField(deposit.FieldExternalTxID, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.TxHash(); ok {
 		_spec.SetField(deposit.FieldTxHash, field.TypeString, value)
 	}
 	if _u.mutation.TxHashCleared() {
 		_spec.ClearField(deposit.FieldTxHash, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderState(); ok {
+		_spec.SetField(deposit.FieldProviderState, field.TypeString, value)
+	}
+	if _u.mutation.ProviderStateCleared() {
+		_spec.ClearField(deposit.FieldProviderState, field.TypeString)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
 		_spec.SetField(deposit.FieldCurrency, field.TypeString, value)
@@ -934,6 +1455,12 @@ func (_u *DepositUpdateOne) sqlSave(ctx context.Context) (_node *Deposit, err er
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(deposit.FieldNetworkFeeAtomic, field.TypeString, value)
+	}
+	if _u.mutation.NetworkFeeAtomicCleared() {
+		_spec.ClearField(deposit.FieldNetworkFeeAtomic, field.TypeString)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(deposit.FieldStatus, field.TypeString, value)
 	}
@@ -943,11 +1470,62 @@ func (_u *DepositUpdateOne) sqlSave(ctx context.Context) (_node *Deposit, err er
 	if value, ok := _u.mutation.AddedConfirmations(); ok {
 		_spec.AddField(deposit.FieldConfirmations, field.TypeInt, value)
 	}
+	if _u.mutation.ConfirmationsCleared() {
+		_spec.ClearField(deposit.FieldConfirmations, field.TypeInt)
+	}
 	if value, ok := _u.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(deposit.FieldRequiredConfirmations, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedRequiredConfirmations(); ok {
 		_spec.AddField(deposit.FieldRequiredConfirmations, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.ObservedAt(); ok {
+		_spec.SetField(deposit.FieldObservedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ObservedAtCleared() {
+		_spec.ClearField(deposit.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewRequired(); ok {
+		_spec.SetField(deposit.FieldReviewRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ReviewReason(); ok {
+		_spec.SetField(deposit.FieldReviewReason, field.TypeString, value)
+	}
+	if _u.mutation.ReviewReasonCleared() {
+		_spec.ClearField(deposit.FieldReviewReason, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewOpenedAtCleared() {
+		_spec.ClearField(deposit.FieldReviewOpenedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewResolvedAtCleared() {
+		_spec.ClearField(deposit.FieldReviewResolvedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewOpenedByCleared() {
+		_spec.ClearField(deposit.FieldReviewOpenedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewResolvedByCleared() {
+		_spec.ClearField(deposit.FieldReviewResolvedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.PolicyVersion(); ok {
+		_spec.SetField(deposit.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPolicyVersion(); ok {
+		_spec.AddField(deposit.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SettlementTier(); ok {
+		_spec.SetField(deposit.FieldSettlementTier, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TransactionMetadata(); ok {
 		_spec.SetField(deposit.FieldTransactionMetadata, field.TypeJSON, value)
@@ -966,6 +1544,12 @@ func (_u *DepositUpdateOne) sqlSave(ctx context.Context) (_node *Deposit, err er
 	}
 	if _u.mutation.LockedUntilCleared() {
 		_spec.ClearField(deposit.FieldLockedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LeaseID(); ok {
+		_spec.SetField(deposit.FieldLeaseID, field.TypeString, value)
+	}
+	if _u.mutation.LeaseIDCleared() {
+		_spec.ClearField(deposit.FieldLeaseID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(deposit.FieldVersion, field.TypeInt32, value)

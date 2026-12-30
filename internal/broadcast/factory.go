@@ -31,14 +31,15 @@ func MustNewBroadcasterFromEnv() Broadcaster {
 //	BROADCAST_BACKEND  "stub" (default) | "bitgo"
 //	BITGO_API_TOKEN    required when backend=bitgo
 //	BITGO_WALLET_ID    required when backend=bitgo
-//	BITGO_API_BASE     optional; defaults to the testnet host when
-//	                   BITGO_TESTNET=true, else https://app.bitgo.com
-//	BITGO_TESTNET      "true" selects testnet coin codes (tbtc, teth)
-//	BITGO_COIN         optional; pins the coin code for confirmation polling
+//	BITGO_COIN         required when backend=bitgo (e.g. "teth" for testnet ETH)
+//	BITGO_API_BASE     optional; defaults to https://app.bitgo-test.com (testnet only)
 //
-// The stub remains the default: the BitGo path is written against the public
-// API docs but is unverified without testnet credentials, so nothing switches
+// The stub is the default. The BitGo path is written against the public API
+// docs but is unverified against testnet credentials, so nothing switches
 // over unless explicitly configured.
+//
+// Mainnet is not supported: BITGO_API_BASE must point to the testnet host.
+// A mainnet URL causes NewBroadcasterFromEnv to return an error.
 func NewBroadcasterFromEnv() (Broadcaster, error) {
 	backend := strings.ToLower(strings.TrimSpace(os.Getenv("BROADCAST_BACKEND")))
 	switch backend {
@@ -54,23 +55,27 @@ func NewBroadcasterFromEnv() (Broadcaster, error) {
 func newBitGoFromEnv() (Broadcaster, error) {
 	token := os.Getenv("BITGO_API_TOKEN")
 	walletID := os.Getenv("BITGO_WALLET_ID")
-	if token == "" || walletID == "" {
-		return nil, fmt.Errorf("BROADCAST_BACKEND=bitgo requires BITGO_API_TOKEN and BITGO_WALLET_ID")
+	coin := os.Getenv("BITGO_COIN")
+
+	if token == "" {
+		return nil, fmt.Errorf("BROADCAST_BACKEND=bitgo requires BITGO_API_TOKEN")
+	}
+	if walletID == "" {
+		return nil, fmt.Errorf("BROADCAST_BACKEND=bitgo requires BITGO_WALLET_ID")
+	}
+	if coin == "" {
+		return nil, fmt.Errorf("BROADCAST_BACKEND=bitgo requires BITGO_COIN (e.g. teth)")
 	}
 
-	testnet := strings.EqualFold(os.Getenv("BITGO_TESTNET"), "true")
 	apiBase := os.Getenv("BITGO_API_BASE")
 	if apiBase == "" {
-		if testnet {
-			apiBase = "https://app.bitgo-test.com"
-		} else {
-			apiBase = "https://app.bitgo.com"
-		}
+		apiBase = "https://app.bitgo-test.com"
 	}
 
-	b := NewBitGoBroadcaster(apiBase, token, walletID, testnet)
-	if coin := os.Getenv("BITGO_COIN"); coin != "" {
-		b.WithCoin(coin)
+	// Reject mainnet URLs: this service is testnet-only.
+	if strings.Contains(apiBase, "app.bitgo.com") && !strings.Contains(apiBase, "bitgo-test") {
+		return nil, fmt.Errorf("BITGO_API_BASE %q looks like mainnet; only testnet is supported", apiBase)
 	}
-	return b, nil
+
+	return NewBitGoBroadcaster(apiBase, token, walletID, coin), nil
 }

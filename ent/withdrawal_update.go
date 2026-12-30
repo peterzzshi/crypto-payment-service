@@ -13,6 +13,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 )
 
@@ -77,6 +78,66 @@ func (_u *WithdrawalUpdate) ClearTxHash() *WithdrawalUpdate {
 	return _u
 }
 
+// SetProviderTransferID sets the "provider_transfer_id" field.
+func (_u *WithdrawalUpdate) SetProviderTransferID(v string) *WithdrawalUpdate {
+	_u.mutation.SetProviderTransferID(v)
+	return _u
+}
+
+// SetNillableProviderTransferID sets the "provider_transfer_id" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableProviderTransferID(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetProviderTransferID(*v)
+	}
+	return _u
+}
+
+// ClearProviderTransferID clears the value of the "provider_transfer_id" field.
+func (_u *WithdrawalUpdate) ClearProviderTransferID() *WithdrawalUpdate {
+	_u.mutation.ClearProviderTransferID()
+	return _u
+}
+
+// SetProviderCoinCode sets the "provider_coin_code" field.
+func (_u *WithdrawalUpdate) SetProviderCoinCode(v string) *WithdrawalUpdate {
+	_u.mutation.SetProviderCoinCode(v)
+	return _u
+}
+
+// SetNillableProviderCoinCode sets the "provider_coin_code" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableProviderCoinCode(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetProviderCoinCode(*v)
+	}
+	return _u
+}
+
+// ClearProviderCoinCode clears the value of the "provider_coin_code" field.
+func (_u *WithdrawalUpdate) ClearProviderCoinCode() *WithdrawalUpdate {
+	_u.mutation.ClearProviderCoinCode()
+	return _u
+}
+
+// SetProviderState sets the "provider_state" field.
+func (_u *WithdrawalUpdate) SetProviderState(v string) *WithdrawalUpdate {
+	_u.mutation.SetProviderState(v)
+	return _u
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableProviderState(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetProviderState(*v)
+	}
+	return _u
+}
+
+// ClearProviderState clears the value of the "provider_state" field.
+func (_u *WithdrawalUpdate) ClearProviderState() *WithdrawalUpdate {
+	_u.mutation.ClearProviderState()
+	return _u
+}
+
 // SetCurrency sets the "currency" field.
 func (_u *WithdrawalUpdate) SetCurrency(v string) *WithdrawalUpdate {
 	_u.mutation.SetCurrency(v)
@@ -119,6 +180,26 @@ func (_u *WithdrawalUpdate) SetNillableAmountAtomic(v *string) *WithdrawalUpdate
 	return _u
 }
 
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_u *WithdrawalUpdate) SetNetworkFeeAtomic(v string) *WithdrawalUpdate {
+	_u.mutation.SetNetworkFeeAtomic(v)
+	return _u
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableNetworkFeeAtomic(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetNetworkFeeAtomic(*v)
+	}
+	return _u
+}
+
+// ClearNetworkFeeAtomic clears the value of the "network_fee_atomic" field.
+func (_u *WithdrawalUpdate) ClearNetworkFeeAtomic() *WithdrawalUpdate {
+	_u.mutation.ClearNetworkFeeAtomic()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *WithdrawalUpdate) SetStatus(v string) *WithdrawalUpdate {
 	_u.mutation.SetStatus(v)
@@ -154,6 +235,12 @@ func (_u *WithdrawalUpdate) AddConfirmations(v int) *WithdrawalUpdate {
 	return _u
 }
 
+// ClearConfirmations clears the value of the "confirmations" field.
+func (_u *WithdrawalUpdate) ClearConfirmations() *WithdrawalUpdate {
+	_u.mutation.ClearConfirmations()
+	return _u
+}
+
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_u *WithdrawalUpdate) SetRequiredConfirmations(v int) *WithdrawalUpdate {
 	_u.mutation.ResetRequiredConfirmations()
@@ -172,6 +259,107 @@ func (_u *WithdrawalUpdate) SetNillableRequiredConfirmations(v *int) *Withdrawal
 // AddRequiredConfirmations adds value to the "required_confirmations" field.
 func (_u *WithdrawalUpdate) AddRequiredConfirmations(v int) *WithdrawalUpdate {
 	_u.mutation.AddRequiredConfirmations(v)
+	return _u
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_u *WithdrawalUpdate) SetObservedAt(v time.Time) *WithdrawalUpdate {
+	_u.mutation.SetObservedAt(v)
+	return _u
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableObservedAt(v *time.Time) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetObservedAt(*v)
+	}
+	return _u
+}
+
+// ClearObservedAt clears the value of the "observed_at" field.
+func (_u *WithdrawalUpdate) ClearObservedAt() *WithdrawalUpdate {
+	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetBroadcastAttemptID sets the "broadcast_attempt_id" field.
+func (_u *WithdrawalUpdate) SetBroadcastAttemptID(v string) *WithdrawalUpdate {
+	_u.mutation.SetBroadcastAttemptID(v)
+	return _u
+}
+
+// SetNillableBroadcastAttemptID sets the "broadcast_attempt_id" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableBroadcastAttemptID(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetBroadcastAttemptID(*v)
+	}
+	return _u
+}
+
+// ClearBroadcastAttemptID clears the value of the "broadcast_attempt_id" field.
+func (_u *WithdrawalUpdate) ClearBroadcastAttemptID() *WithdrawalUpdate {
+	_u.mutation.ClearBroadcastAttemptID()
+	return _u
+}
+
+// SetBroadcastStartedAt sets the "broadcast_started_at" field.
+func (_u *WithdrawalUpdate) SetBroadcastStartedAt(v time.Time) *WithdrawalUpdate {
+	_u.mutation.SetBroadcastStartedAt(v)
+	return _u
+}
+
+// SetNillableBroadcastStartedAt sets the "broadcast_started_at" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableBroadcastStartedAt(v *time.Time) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetBroadcastStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearBroadcastStartedAt clears the value of the "broadcast_started_at" field.
+func (_u *WithdrawalUpdate) ClearBroadcastStartedAt() *WithdrawalUpdate {
+	_u.mutation.ClearBroadcastStartedAt()
+	return _u
+}
+
+// SetNextReconcileAt sets the "next_reconcile_at" field.
+func (_u *WithdrawalUpdate) SetNextReconcileAt(v time.Time) *WithdrawalUpdate {
+	_u.mutation.SetNextReconcileAt(v)
+	return _u
+}
+
+// SetNillableNextReconcileAt sets the "next_reconcile_at" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableNextReconcileAt(v *time.Time) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetNextReconcileAt(*v)
+	}
+	return _u
+}
+
+// ClearNextReconcileAt clears the value of the "next_reconcile_at" field.
+func (_u *WithdrawalUpdate) ClearNextReconcileAt() *WithdrawalUpdate {
+	_u.mutation.ClearNextReconcileAt()
+	return _u
+}
+
+// SetLookupCount sets the "lookup_count" field.
+func (_u *WithdrawalUpdate) SetLookupCount(v int) *WithdrawalUpdate {
+	_u.mutation.ResetLookupCount()
+	_u.mutation.SetLookupCount(v)
+	return _u
+}
+
+// SetNillableLookupCount sets the "lookup_count" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableLookupCount(v *int) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetLookupCount(*v)
+	}
+	return _u
+}
+
+// AddLookupCount adds value to the "lookup_count" field.
+func (_u *WithdrawalUpdate) AddLookupCount(v int) *WithdrawalUpdate {
+	_u.mutation.AddLookupCount(v)
 	return _u
 }
 
@@ -236,6 +424,250 @@ func (_u *WithdrawalUpdate) ClearFailureReason() *WithdrawalUpdate {
 	return _u
 }
 
+// SetReviewRequired sets the "review_required" field.
+func (_u *WithdrawalUpdate) SetReviewRequired(v bool) *WithdrawalUpdate {
+	_u.mutation.SetReviewRequired(v)
+	return _u
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewRequired(v *bool) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewRequired(*v)
+	}
+	return _u
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_u *WithdrawalUpdate) SetReviewReason(v string) *WithdrawalUpdate {
+	_u.mutation.SetReviewReason(v)
+	return _u
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewReason(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewReason(*v)
+	}
+	return _u
+}
+
+// ClearReviewReason clears the value of the "review_reason" field.
+func (_u *WithdrawalUpdate) ClearReviewReason() *WithdrawalUpdate {
+	_u.mutation.ClearReviewReason()
+	return _u
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_u *WithdrawalUpdate) SetReviewOpenedAt(v time.Time) *WithdrawalUpdate {
+	_u.mutation.SetReviewOpenedAt(v)
+	return _u
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewOpenedAt(v *time.Time) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewOpenedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedAt clears the value of the "review_opened_at" field.
+func (_u *WithdrawalUpdate) ClearReviewOpenedAt() *WithdrawalUpdate {
+	_u.mutation.ClearReviewOpenedAt()
+	return _u
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_u *WithdrawalUpdate) SetReviewResolvedAt(v time.Time) *WithdrawalUpdate {
+	_u.mutation.SetReviewResolvedAt(v)
+	return _u
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewResolvedAt(v *time.Time) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewResolvedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedAt clears the value of the "review_resolved_at" field.
+func (_u *WithdrawalUpdate) ClearReviewResolvedAt() *WithdrawalUpdate {
+	_u.mutation.ClearReviewResolvedAt()
+	return _u
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_u *WithdrawalUpdate) SetReviewOpenedBy(v string) *WithdrawalUpdate {
+	_u.mutation.SetReviewOpenedBy(v)
+	return _u
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewOpenedBy(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewOpenedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedBy clears the value of the "review_opened_by" field.
+func (_u *WithdrawalUpdate) ClearReviewOpenedBy() *WithdrawalUpdate {
+	_u.mutation.ClearReviewOpenedBy()
+	return _u
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_u *WithdrawalUpdate) SetReviewResolvedBy(v string) *WithdrawalUpdate {
+	_u.mutation.SetReviewResolvedBy(v)
+	return _u
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableReviewResolvedBy(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetReviewResolvedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedBy clears the value of the "review_resolved_by" field.
+func (_u *WithdrawalUpdate) ClearReviewResolvedBy() *WithdrawalUpdate {
+	_u.mutation.ClearReviewResolvedBy()
+	return _u
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_u *WithdrawalUpdate) SetPolicyVersion(v int) *WithdrawalUpdate {
+	_u.mutation.ResetPolicyVersion()
+	_u.mutation.SetPolicyVersion(v)
+	return _u
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillablePolicyVersion(v *int) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetPolicyVersion(*v)
+	}
+	return _u
+}
+
+// AddPolicyVersion adds value to the "policy_version" field.
+func (_u *WithdrawalUpdate) AddPolicyVersion(v int) *WithdrawalUpdate {
+	_u.mutation.AddPolicyVersion(v)
+	return _u
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_u *WithdrawalUpdate) SetSettlementTier(v string) *WithdrawalUpdate {
+	_u.mutation.SetSettlementTier(v)
+	return _u
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableSettlementTier(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetSettlementTier(*v)
+	}
+	return _u
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (_u *WithdrawalUpdate) SetRiskScore(v int) *WithdrawalUpdate {
+	_u.mutation.ResetRiskScore()
+	_u.mutation.SetRiskScore(v)
+	return _u
+}
+
+// SetNillableRiskScore sets the "risk_score" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableRiskScore(v *int) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetRiskScore(*v)
+	}
+	return _u
+}
+
+// AddRiskScore adds value to the "risk_score" field.
+func (_u *WithdrawalUpdate) AddRiskScore(v int) *WithdrawalUpdate {
+	_u.mutation.AddRiskScore(v)
+	return _u
+}
+
+// SetRiskFactors sets the "risk_factors" field.
+func (_u *WithdrawalUpdate) SetRiskFactors(v []string) *WithdrawalUpdate {
+	_u.mutation.SetRiskFactors(v)
+	return _u
+}
+
+// AppendRiskFactors appends value to the "risk_factors" field.
+func (_u *WithdrawalUpdate) AppendRiskFactors(v []string) *WithdrawalUpdate {
+	_u.mutation.AppendRiskFactors(v)
+	return _u
+}
+
+// ClearRiskFactors clears the value of the "risk_factors" field.
+func (_u *WithdrawalUpdate) ClearRiskFactors() *WithdrawalUpdate {
+	_u.mutation.ClearRiskFactors()
+	return _u
+}
+
+// SetRiskLevel sets the "risk_level" field.
+func (_u *WithdrawalUpdate) SetRiskLevel(v string) *WithdrawalUpdate {
+	_u.mutation.SetRiskLevel(v)
+	return _u
+}
+
+// SetNillableRiskLevel sets the "risk_level" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableRiskLevel(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetRiskLevel(*v)
+	}
+	return _u
+}
+
+// SetApprovalCount sets the "approval_count" field.
+func (_u *WithdrawalUpdate) SetApprovalCount(v int) *WithdrawalUpdate {
+	_u.mutation.ResetApprovalCount()
+	_u.mutation.SetApprovalCount(v)
+	return _u
+}
+
+// SetNillableApprovalCount sets the "approval_count" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableApprovalCount(v *int) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetApprovalCount(*v)
+	}
+	return _u
+}
+
+// AddApprovalCount adds value to the "approval_count" field.
+func (_u *WithdrawalUpdate) AddApprovalCount(v int) *WithdrawalUpdate {
+	_u.mutation.AddApprovalCount(v)
+	return _u
+}
+
+// SetRequiredApprovals sets the "required_approvals" field.
+func (_u *WithdrawalUpdate) SetRequiredApprovals(v int) *WithdrawalUpdate {
+	_u.mutation.ResetRequiredApprovals()
+	_u.mutation.SetRequiredApprovals(v)
+	return _u
+}
+
+// SetNillableRequiredApprovals sets the "required_approvals" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableRequiredApprovals(v *int) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetRequiredApprovals(*v)
+	}
+	return _u
+}
+
+// AddRequiredApprovals adds value to the "required_approvals" field.
+func (_u *WithdrawalUpdate) AddRequiredApprovals(v int) *WithdrawalUpdate {
+	_u.mutation.AddRequiredApprovals(v)
+	return _u
+}
+
 // SetTransactionMetadata sets the "transaction_metadata" field.
 func (_u *WithdrawalUpdate) SetTransactionMetadata(v map[string]interface{}) *WithdrawalUpdate {
 	_u.mutation.SetTransactionMetadata(v)
@@ -285,6 +717,26 @@ func (_u *WithdrawalUpdate) SetNillableLockedUntil(v *time.Time) *WithdrawalUpda
 // ClearLockedUntil clears the value of the "locked_until" field.
 func (_u *WithdrawalUpdate) ClearLockedUntil() *WithdrawalUpdate {
 	_u.mutation.ClearLockedUntil()
+	return _u
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_u *WithdrawalUpdate) SetLeaseID(v string) *WithdrawalUpdate {
+	_u.mutation.SetLeaseID(v)
+	return _u
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_u *WithdrawalUpdate) SetNillableLeaseID(v *string) *WithdrawalUpdate {
+	if v != nil {
+		_u.SetLeaseID(*v)
+	}
+	return _u
+}
+
+// ClearLeaseID clears the value of the "lease_id" field.
+func (_u *WithdrawalUpdate) ClearLeaseID() *WithdrawalUpdate {
+	_u.mutation.ClearLeaseID()
 	return _u
 }
 
@@ -409,6 +861,11 @@ func (_u *WithdrawalUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequiredConfirmations(); ok {
+		if err := withdrawal.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.required_confirmations": %w`, err)}
+		}
+	}
 	if _u.mutation.CustomerCleared() && len(_u.mutation.CustomerIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Withdrawal.customer"`)
 	}
@@ -439,6 +896,24 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.TxHashCleared() {
 		_spec.ClearField(withdrawal.FieldTxHash, field.TypeString)
 	}
+	if value, ok := _u.mutation.ProviderTransferID(); ok {
+		_spec.SetField(withdrawal.FieldProviderTransferID, field.TypeString, value)
+	}
+	if _u.mutation.ProviderTransferIDCleared() {
+		_spec.ClearField(withdrawal.FieldProviderTransferID, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderCoinCode(); ok {
+		_spec.SetField(withdrawal.FieldProviderCoinCode, field.TypeString, value)
+	}
+	if _u.mutation.ProviderCoinCodeCleared() {
+		_spec.ClearField(withdrawal.FieldProviderCoinCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderState(); ok {
+		_spec.SetField(withdrawal.FieldProviderState, field.TypeString, value)
+	}
+	if _u.mutation.ProviderStateCleared() {
+		_spec.ClearField(withdrawal.FieldProviderState, field.TypeString)
+	}
 	if value, ok := _u.mutation.Currency(); ok {
 		_spec.SetField(withdrawal.FieldCurrency, field.TypeString, value)
 	}
@@ -447,6 +922,12 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(withdrawal.FieldNetworkFeeAtomic, field.TypeString, value)
+	}
+	if _u.mutation.NetworkFeeAtomicCleared() {
+		_spec.ClearField(withdrawal.FieldNetworkFeeAtomic, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(withdrawal.FieldStatus, field.TypeString, value)
@@ -457,11 +938,44 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.AddedConfirmations(); ok {
 		_spec.AddField(withdrawal.FieldConfirmations, field.TypeInt, value)
 	}
+	if _u.mutation.ConfirmationsCleared() {
+		_spec.ClearField(withdrawal.FieldConfirmations, field.TypeInt)
+	}
 	if value, ok := _u.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(withdrawal.FieldRequiredConfirmations, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedRequiredConfirmations(); ok {
 		_spec.AddField(withdrawal.FieldRequiredConfirmations, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.ObservedAt(); ok {
+		_spec.SetField(withdrawal.FieldObservedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ObservedAtCleared() {
+		_spec.ClearField(withdrawal.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BroadcastAttemptID(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastAttemptID, field.TypeString, value)
+	}
+	if _u.mutation.BroadcastAttemptIDCleared() {
+		_spec.ClearField(withdrawal.FieldBroadcastAttemptID, field.TypeString)
+	}
+	if value, ok := _u.mutation.BroadcastStartedAt(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BroadcastStartedAtCleared() {
+		_spec.ClearField(withdrawal.FieldBroadcastStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NextReconcileAt(); ok {
+		_spec.SetField(withdrawal.FieldNextReconcileAt, field.TypeTime, value)
+	}
+	if _u.mutation.NextReconcileAtCleared() {
+		_spec.ClearField(withdrawal.FieldNextReconcileAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LookupCount(); ok {
+		_spec.SetField(withdrawal.FieldLookupCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLookupCount(); ok {
+		_spec.AddField(withdrawal.FieldLookupCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.RetryCount(); ok {
 		_spec.SetField(withdrawal.FieldRetryCount, field.TypeInt, value)
@@ -481,6 +995,80 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.FailureReasonCleared() {
 		_spec.ClearField(withdrawal.FieldFailureReason, field.TypeString)
 	}
+	if value, ok := _u.mutation.ReviewRequired(); ok {
+		_spec.SetField(withdrawal.FieldReviewRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ReviewReason(); ok {
+		_spec.SetField(withdrawal.FieldReviewReason, field.TypeString, value)
+	}
+	if _u.mutation.ReviewReasonCleared() {
+		_spec.ClearField(withdrawal.FieldReviewReason, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewOpenedAtCleared() {
+		_spec.ClearField(withdrawal.FieldReviewOpenedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewResolvedAtCleared() {
+		_spec.ClearField(withdrawal.FieldReviewResolvedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewOpenedByCleared() {
+		_spec.ClearField(withdrawal.FieldReviewOpenedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewResolvedByCleared() {
+		_spec.ClearField(withdrawal.FieldReviewResolvedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.PolicyVersion(); ok {
+		_spec.SetField(withdrawal.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPolicyVersion(); ok {
+		_spec.AddField(withdrawal.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SettlementTier(); ok {
+		_spec.SetField(withdrawal.FieldSettlementTier, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RiskScore(); ok {
+		_spec.SetField(withdrawal.FieldRiskScore, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRiskScore(); ok {
+		_spec.AddField(withdrawal.FieldRiskScore, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RiskFactors(); ok {
+		_spec.SetField(withdrawal.FieldRiskFactors, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRiskFactors(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, withdrawal.FieldRiskFactors, value)
+		})
+	}
+	if _u.mutation.RiskFactorsCleared() {
+		_spec.ClearField(withdrawal.FieldRiskFactors, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RiskLevel(); ok {
+		_spec.SetField(withdrawal.FieldRiskLevel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ApprovalCount(); ok {
+		_spec.SetField(withdrawal.FieldApprovalCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedApprovalCount(); ok {
+		_spec.AddField(withdrawal.FieldApprovalCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RequiredApprovals(); ok {
+		_spec.SetField(withdrawal.FieldRequiredApprovals, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRequiredApprovals(); ok {
+		_spec.AddField(withdrawal.FieldRequiredApprovals, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.TransactionMetadata(); ok {
 		_spec.SetField(withdrawal.FieldTransactionMetadata, field.TypeJSON, value)
 	}
@@ -498,6 +1086,12 @@ func (_u *WithdrawalUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.LockedUntilCleared() {
 		_spec.ClearField(withdrawal.FieldLockedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LeaseID(); ok {
+		_spec.SetField(withdrawal.FieldLeaseID, field.TypeString, value)
+	}
+	if _u.mutation.LeaseIDCleared() {
+		_spec.ClearField(withdrawal.FieldLeaseID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(withdrawal.FieldVersion, field.TypeInt32, value)
@@ -621,6 +1215,66 @@ func (_u *WithdrawalUpdateOne) ClearTxHash() *WithdrawalUpdateOne {
 	return _u
 }
 
+// SetProviderTransferID sets the "provider_transfer_id" field.
+func (_u *WithdrawalUpdateOne) SetProviderTransferID(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetProviderTransferID(v)
+	return _u
+}
+
+// SetNillableProviderTransferID sets the "provider_transfer_id" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableProviderTransferID(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetProviderTransferID(*v)
+	}
+	return _u
+}
+
+// ClearProviderTransferID clears the value of the "provider_transfer_id" field.
+func (_u *WithdrawalUpdateOne) ClearProviderTransferID() *WithdrawalUpdateOne {
+	_u.mutation.ClearProviderTransferID()
+	return _u
+}
+
+// SetProviderCoinCode sets the "provider_coin_code" field.
+func (_u *WithdrawalUpdateOne) SetProviderCoinCode(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetProviderCoinCode(v)
+	return _u
+}
+
+// SetNillableProviderCoinCode sets the "provider_coin_code" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableProviderCoinCode(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetProviderCoinCode(*v)
+	}
+	return _u
+}
+
+// ClearProviderCoinCode clears the value of the "provider_coin_code" field.
+func (_u *WithdrawalUpdateOne) ClearProviderCoinCode() *WithdrawalUpdateOne {
+	_u.mutation.ClearProviderCoinCode()
+	return _u
+}
+
+// SetProviderState sets the "provider_state" field.
+func (_u *WithdrawalUpdateOne) SetProviderState(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetProviderState(v)
+	return _u
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableProviderState(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetProviderState(*v)
+	}
+	return _u
+}
+
+// ClearProviderState clears the value of the "provider_state" field.
+func (_u *WithdrawalUpdateOne) ClearProviderState() *WithdrawalUpdateOne {
+	_u.mutation.ClearProviderState()
+	return _u
+}
+
 // SetCurrency sets the "currency" field.
 func (_u *WithdrawalUpdateOne) SetCurrency(v string) *WithdrawalUpdateOne {
 	_u.mutation.SetCurrency(v)
@@ -663,6 +1317,26 @@ func (_u *WithdrawalUpdateOne) SetNillableAmountAtomic(v *string) *WithdrawalUpd
 	return _u
 }
 
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_u *WithdrawalUpdateOne) SetNetworkFeeAtomic(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetNetworkFeeAtomic(v)
+	return _u
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableNetworkFeeAtomic(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetNetworkFeeAtomic(*v)
+	}
+	return _u
+}
+
+// ClearNetworkFeeAtomic clears the value of the "network_fee_atomic" field.
+func (_u *WithdrawalUpdateOne) ClearNetworkFeeAtomic() *WithdrawalUpdateOne {
+	_u.mutation.ClearNetworkFeeAtomic()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *WithdrawalUpdateOne) SetStatus(v string) *WithdrawalUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -698,6 +1372,12 @@ func (_u *WithdrawalUpdateOne) AddConfirmations(v int) *WithdrawalUpdateOne {
 	return _u
 }
 
+// ClearConfirmations clears the value of the "confirmations" field.
+func (_u *WithdrawalUpdateOne) ClearConfirmations() *WithdrawalUpdateOne {
+	_u.mutation.ClearConfirmations()
+	return _u
+}
+
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_u *WithdrawalUpdateOne) SetRequiredConfirmations(v int) *WithdrawalUpdateOne {
 	_u.mutation.ResetRequiredConfirmations()
@@ -716,6 +1396,107 @@ func (_u *WithdrawalUpdateOne) SetNillableRequiredConfirmations(v *int) *Withdra
 // AddRequiredConfirmations adds value to the "required_confirmations" field.
 func (_u *WithdrawalUpdateOne) AddRequiredConfirmations(v int) *WithdrawalUpdateOne {
 	_u.mutation.AddRequiredConfirmations(v)
+	return _u
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_u *WithdrawalUpdateOne) SetObservedAt(v time.Time) *WithdrawalUpdateOne {
+	_u.mutation.SetObservedAt(v)
+	return _u
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableObservedAt(v *time.Time) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetObservedAt(*v)
+	}
+	return _u
+}
+
+// ClearObservedAt clears the value of the "observed_at" field.
+func (_u *WithdrawalUpdateOne) ClearObservedAt() *WithdrawalUpdateOne {
+	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetBroadcastAttemptID sets the "broadcast_attempt_id" field.
+func (_u *WithdrawalUpdateOne) SetBroadcastAttemptID(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetBroadcastAttemptID(v)
+	return _u
+}
+
+// SetNillableBroadcastAttemptID sets the "broadcast_attempt_id" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableBroadcastAttemptID(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetBroadcastAttemptID(*v)
+	}
+	return _u
+}
+
+// ClearBroadcastAttemptID clears the value of the "broadcast_attempt_id" field.
+func (_u *WithdrawalUpdateOne) ClearBroadcastAttemptID() *WithdrawalUpdateOne {
+	_u.mutation.ClearBroadcastAttemptID()
+	return _u
+}
+
+// SetBroadcastStartedAt sets the "broadcast_started_at" field.
+func (_u *WithdrawalUpdateOne) SetBroadcastStartedAt(v time.Time) *WithdrawalUpdateOne {
+	_u.mutation.SetBroadcastStartedAt(v)
+	return _u
+}
+
+// SetNillableBroadcastStartedAt sets the "broadcast_started_at" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableBroadcastStartedAt(v *time.Time) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetBroadcastStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearBroadcastStartedAt clears the value of the "broadcast_started_at" field.
+func (_u *WithdrawalUpdateOne) ClearBroadcastStartedAt() *WithdrawalUpdateOne {
+	_u.mutation.ClearBroadcastStartedAt()
+	return _u
+}
+
+// SetNextReconcileAt sets the "next_reconcile_at" field.
+func (_u *WithdrawalUpdateOne) SetNextReconcileAt(v time.Time) *WithdrawalUpdateOne {
+	_u.mutation.SetNextReconcileAt(v)
+	return _u
+}
+
+// SetNillableNextReconcileAt sets the "next_reconcile_at" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableNextReconcileAt(v *time.Time) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetNextReconcileAt(*v)
+	}
+	return _u
+}
+
+// ClearNextReconcileAt clears the value of the "next_reconcile_at" field.
+func (_u *WithdrawalUpdateOne) ClearNextReconcileAt() *WithdrawalUpdateOne {
+	_u.mutation.ClearNextReconcileAt()
+	return _u
+}
+
+// SetLookupCount sets the "lookup_count" field.
+func (_u *WithdrawalUpdateOne) SetLookupCount(v int) *WithdrawalUpdateOne {
+	_u.mutation.ResetLookupCount()
+	_u.mutation.SetLookupCount(v)
+	return _u
+}
+
+// SetNillableLookupCount sets the "lookup_count" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableLookupCount(v *int) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetLookupCount(*v)
+	}
+	return _u
+}
+
+// AddLookupCount adds value to the "lookup_count" field.
+func (_u *WithdrawalUpdateOne) AddLookupCount(v int) *WithdrawalUpdateOne {
+	_u.mutation.AddLookupCount(v)
 	return _u
 }
 
@@ -780,6 +1561,250 @@ func (_u *WithdrawalUpdateOne) ClearFailureReason() *WithdrawalUpdateOne {
 	return _u
 }
 
+// SetReviewRequired sets the "review_required" field.
+func (_u *WithdrawalUpdateOne) SetReviewRequired(v bool) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewRequired(v)
+	return _u
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewRequired(v *bool) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewRequired(*v)
+	}
+	return _u
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_u *WithdrawalUpdateOne) SetReviewReason(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewReason(v)
+	return _u
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewReason(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewReason(*v)
+	}
+	return _u
+}
+
+// ClearReviewReason clears the value of the "review_reason" field.
+func (_u *WithdrawalUpdateOne) ClearReviewReason() *WithdrawalUpdateOne {
+	_u.mutation.ClearReviewReason()
+	return _u
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_u *WithdrawalUpdateOne) SetReviewOpenedAt(v time.Time) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewOpenedAt(v)
+	return _u
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewOpenedAt(v *time.Time) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewOpenedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedAt clears the value of the "review_opened_at" field.
+func (_u *WithdrawalUpdateOne) ClearReviewOpenedAt() *WithdrawalUpdateOne {
+	_u.mutation.ClearReviewOpenedAt()
+	return _u
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_u *WithdrawalUpdateOne) SetReviewResolvedAt(v time.Time) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewResolvedAt(v)
+	return _u
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewResolvedAt(v *time.Time) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewResolvedAt(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedAt clears the value of the "review_resolved_at" field.
+func (_u *WithdrawalUpdateOne) ClearReviewResolvedAt() *WithdrawalUpdateOne {
+	_u.mutation.ClearReviewResolvedAt()
+	return _u
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_u *WithdrawalUpdateOne) SetReviewOpenedBy(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewOpenedBy(v)
+	return _u
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewOpenedBy(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewOpenedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewOpenedBy clears the value of the "review_opened_by" field.
+func (_u *WithdrawalUpdateOne) ClearReviewOpenedBy() *WithdrawalUpdateOne {
+	_u.mutation.ClearReviewOpenedBy()
+	return _u
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_u *WithdrawalUpdateOne) SetReviewResolvedBy(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetReviewResolvedBy(v)
+	return _u
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableReviewResolvedBy(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetReviewResolvedBy(*v)
+	}
+	return _u
+}
+
+// ClearReviewResolvedBy clears the value of the "review_resolved_by" field.
+func (_u *WithdrawalUpdateOne) ClearReviewResolvedBy() *WithdrawalUpdateOne {
+	_u.mutation.ClearReviewResolvedBy()
+	return _u
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_u *WithdrawalUpdateOne) SetPolicyVersion(v int) *WithdrawalUpdateOne {
+	_u.mutation.ResetPolicyVersion()
+	_u.mutation.SetPolicyVersion(v)
+	return _u
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillablePolicyVersion(v *int) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetPolicyVersion(*v)
+	}
+	return _u
+}
+
+// AddPolicyVersion adds value to the "policy_version" field.
+func (_u *WithdrawalUpdateOne) AddPolicyVersion(v int) *WithdrawalUpdateOne {
+	_u.mutation.AddPolicyVersion(v)
+	return _u
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_u *WithdrawalUpdateOne) SetSettlementTier(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetSettlementTier(v)
+	return _u
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableSettlementTier(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetSettlementTier(*v)
+	}
+	return _u
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (_u *WithdrawalUpdateOne) SetRiskScore(v int) *WithdrawalUpdateOne {
+	_u.mutation.ResetRiskScore()
+	_u.mutation.SetRiskScore(v)
+	return _u
+}
+
+// SetNillableRiskScore sets the "risk_score" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableRiskScore(v *int) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetRiskScore(*v)
+	}
+	return _u
+}
+
+// AddRiskScore adds value to the "risk_score" field.
+func (_u *WithdrawalUpdateOne) AddRiskScore(v int) *WithdrawalUpdateOne {
+	_u.mutation.AddRiskScore(v)
+	return _u
+}
+
+// SetRiskFactors sets the "risk_factors" field.
+func (_u *WithdrawalUpdateOne) SetRiskFactors(v []string) *WithdrawalUpdateOne {
+	_u.mutation.SetRiskFactors(v)
+	return _u
+}
+
+// AppendRiskFactors appends value to the "risk_factors" field.
+func (_u *WithdrawalUpdateOne) AppendRiskFactors(v []string) *WithdrawalUpdateOne {
+	_u.mutation.AppendRiskFactors(v)
+	return _u
+}
+
+// ClearRiskFactors clears the value of the "risk_factors" field.
+func (_u *WithdrawalUpdateOne) ClearRiskFactors() *WithdrawalUpdateOne {
+	_u.mutation.ClearRiskFactors()
+	return _u
+}
+
+// SetRiskLevel sets the "risk_level" field.
+func (_u *WithdrawalUpdateOne) SetRiskLevel(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetRiskLevel(v)
+	return _u
+}
+
+// SetNillableRiskLevel sets the "risk_level" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableRiskLevel(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetRiskLevel(*v)
+	}
+	return _u
+}
+
+// SetApprovalCount sets the "approval_count" field.
+func (_u *WithdrawalUpdateOne) SetApprovalCount(v int) *WithdrawalUpdateOne {
+	_u.mutation.ResetApprovalCount()
+	_u.mutation.SetApprovalCount(v)
+	return _u
+}
+
+// SetNillableApprovalCount sets the "approval_count" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableApprovalCount(v *int) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetApprovalCount(*v)
+	}
+	return _u
+}
+
+// AddApprovalCount adds value to the "approval_count" field.
+func (_u *WithdrawalUpdateOne) AddApprovalCount(v int) *WithdrawalUpdateOne {
+	_u.mutation.AddApprovalCount(v)
+	return _u
+}
+
+// SetRequiredApprovals sets the "required_approvals" field.
+func (_u *WithdrawalUpdateOne) SetRequiredApprovals(v int) *WithdrawalUpdateOne {
+	_u.mutation.ResetRequiredApprovals()
+	_u.mutation.SetRequiredApprovals(v)
+	return _u
+}
+
+// SetNillableRequiredApprovals sets the "required_approvals" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableRequiredApprovals(v *int) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetRequiredApprovals(*v)
+	}
+	return _u
+}
+
+// AddRequiredApprovals adds value to the "required_approvals" field.
+func (_u *WithdrawalUpdateOne) AddRequiredApprovals(v int) *WithdrawalUpdateOne {
+	_u.mutation.AddRequiredApprovals(v)
+	return _u
+}
+
 // SetTransactionMetadata sets the "transaction_metadata" field.
 func (_u *WithdrawalUpdateOne) SetTransactionMetadata(v map[string]interface{}) *WithdrawalUpdateOne {
 	_u.mutation.SetTransactionMetadata(v)
@@ -829,6 +1854,26 @@ func (_u *WithdrawalUpdateOne) SetNillableLockedUntil(v *time.Time) *WithdrawalU
 // ClearLockedUntil clears the value of the "locked_until" field.
 func (_u *WithdrawalUpdateOne) ClearLockedUntil() *WithdrawalUpdateOne {
 	_u.mutation.ClearLockedUntil()
+	return _u
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_u *WithdrawalUpdateOne) SetLeaseID(v string) *WithdrawalUpdateOne {
+	_u.mutation.SetLeaseID(v)
+	return _u
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_u *WithdrawalUpdateOne) SetNillableLeaseID(v *string) *WithdrawalUpdateOne {
+	if v != nil {
+		_u.SetLeaseID(*v)
+	}
+	return _u
+}
+
+// ClearLeaseID clears the value of the "lease_id" field.
+func (_u *WithdrawalUpdateOne) ClearLeaseID() *WithdrawalUpdateOne {
+	_u.mutation.ClearLeaseID()
 	return _u
 }
 
@@ -966,6 +2011,11 @@ func (_u *WithdrawalUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequiredConfirmations(); ok {
+		if err := withdrawal.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.required_confirmations": %w`, err)}
+		}
+	}
 	if _u.mutation.CustomerCleared() && len(_u.mutation.CustomerIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Withdrawal.customer"`)
 	}
@@ -1013,6 +2063,24 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	if _u.mutation.TxHashCleared() {
 		_spec.ClearField(withdrawal.FieldTxHash, field.TypeString)
 	}
+	if value, ok := _u.mutation.ProviderTransferID(); ok {
+		_spec.SetField(withdrawal.FieldProviderTransferID, field.TypeString, value)
+	}
+	if _u.mutation.ProviderTransferIDCleared() {
+		_spec.ClearField(withdrawal.FieldProviderTransferID, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderCoinCode(); ok {
+		_spec.SetField(withdrawal.FieldProviderCoinCode, field.TypeString, value)
+	}
+	if _u.mutation.ProviderCoinCodeCleared() {
+		_spec.ClearField(withdrawal.FieldProviderCoinCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProviderState(); ok {
+		_spec.SetField(withdrawal.FieldProviderState, field.TypeString, value)
+	}
+	if _u.mutation.ProviderStateCleared() {
+		_spec.ClearField(withdrawal.FieldProviderState, field.TypeString)
+	}
 	if value, ok := _u.mutation.Currency(); ok {
 		_spec.SetField(withdrawal.FieldCurrency, field.TypeString, value)
 	}
@@ -1021,6 +2089,12 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	}
 	if value, ok := _u.mutation.AmountAtomic(); ok {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(withdrawal.FieldNetworkFeeAtomic, field.TypeString, value)
+	}
+	if _u.mutation.NetworkFeeAtomicCleared() {
+		_spec.ClearField(withdrawal.FieldNetworkFeeAtomic, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(withdrawal.FieldStatus, field.TypeString, value)
@@ -1031,11 +2105,44 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	if value, ok := _u.mutation.AddedConfirmations(); ok {
 		_spec.AddField(withdrawal.FieldConfirmations, field.TypeInt, value)
 	}
+	if _u.mutation.ConfirmationsCleared() {
+		_spec.ClearField(withdrawal.FieldConfirmations, field.TypeInt)
+	}
 	if value, ok := _u.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(withdrawal.FieldRequiredConfirmations, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedRequiredConfirmations(); ok {
 		_spec.AddField(withdrawal.FieldRequiredConfirmations, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.ObservedAt(); ok {
+		_spec.SetField(withdrawal.FieldObservedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ObservedAtCleared() {
+		_spec.ClearField(withdrawal.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BroadcastAttemptID(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastAttemptID, field.TypeString, value)
+	}
+	if _u.mutation.BroadcastAttemptIDCleared() {
+		_spec.ClearField(withdrawal.FieldBroadcastAttemptID, field.TypeString)
+	}
+	if value, ok := _u.mutation.BroadcastStartedAt(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BroadcastStartedAtCleared() {
+		_spec.ClearField(withdrawal.FieldBroadcastStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NextReconcileAt(); ok {
+		_spec.SetField(withdrawal.FieldNextReconcileAt, field.TypeTime, value)
+	}
+	if _u.mutation.NextReconcileAtCleared() {
+		_spec.ClearField(withdrawal.FieldNextReconcileAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LookupCount(); ok {
+		_spec.SetField(withdrawal.FieldLookupCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLookupCount(); ok {
+		_spec.AddField(withdrawal.FieldLookupCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.RetryCount(); ok {
 		_spec.SetField(withdrawal.FieldRetryCount, field.TypeInt, value)
@@ -1055,6 +2162,80 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	if _u.mutation.FailureReasonCleared() {
 		_spec.ClearField(withdrawal.FieldFailureReason, field.TypeString)
 	}
+	if value, ok := _u.mutation.ReviewRequired(); ok {
+		_spec.SetField(withdrawal.FieldReviewRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ReviewReason(); ok {
+		_spec.SetField(withdrawal.FieldReviewReason, field.TypeString, value)
+	}
+	if _u.mutation.ReviewReasonCleared() {
+		_spec.ClearField(withdrawal.FieldReviewReason, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewOpenedAtCleared() {
+		_spec.ClearField(withdrawal.FieldReviewOpenedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReviewResolvedAtCleared() {
+		_spec.ClearField(withdrawal.FieldReviewResolvedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewOpenedByCleared() {
+		_spec.ClearField(withdrawal.FieldReviewOpenedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedBy, field.TypeString, value)
+	}
+	if _u.mutation.ReviewResolvedByCleared() {
+		_spec.ClearField(withdrawal.FieldReviewResolvedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.PolicyVersion(); ok {
+		_spec.SetField(withdrawal.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPolicyVersion(); ok {
+		_spec.AddField(withdrawal.FieldPolicyVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SettlementTier(); ok {
+		_spec.SetField(withdrawal.FieldSettlementTier, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RiskScore(); ok {
+		_spec.SetField(withdrawal.FieldRiskScore, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRiskScore(); ok {
+		_spec.AddField(withdrawal.FieldRiskScore, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RiskFactors(); ok {
+		_spec.SetField(withdrawal.FieldRiskFactors, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRiskFactors(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, withdrawal.FieldRiskFactors, value)
+		})
+	}
+	if _u.mutation.RiskFactorsCleared() {
+		_spec.ClearField(withdrawal.FieldRiskFactors, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RiskLevel(); ok {
+		_spec.SetField(withdrawal.FieldRiskLevel, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ApprovalCount(); ok {
+		_spec.SetField(withdrawal.FieldApprovalCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedApprovalCount(); ok {
+		_spec.AddField(withdrawal.FieldApprovalCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RequiredApprovals(); ok {
+		_spec.SetField(withdrawal.FieldRequiredApprovals, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRequiredApprovals(); ok {
+		_spec.AddField(withdrawal.FieldRequiredApprovals, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.TransactionMetadata(); ok {
 		_spec.SetField(withdrawal.FieldTransactionMetadata, field.TypeJSON, value)
 	}
@@ -1072,6 +2253,12 @@ func (_u *WithdrawalUpdateOne) sqlSave(ctx context.Context) (_node *Withdrawal, 
 	}
 	if _u.mutation.LockedUntilCleared() {
 		_spec.ClearField(withdrawal.FieldLockedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LeaseID(); ok {
+		_spec.SetField(withdrawal.FieldLeaseID, field.TypeString, value)
+	}
+	if _u.mutation.LeaseIDCleared() {
+		_spec.ClearField(withdrawal.FieldLeaseID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(withdrawal.FieldVersion, field.TypeInt32, value)

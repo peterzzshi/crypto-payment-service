@@ -18,28 +18,56 @@ const (
 	FieldCustomerID = "customer_id"
 	// FieldAddressID holds the string denoting the address_id field in the database.
 	FieldAddressID = "address_id"
+	// FieldWalletID holds the string denoting the wallet_id field in the database.
+	FieldWalletID = "wallet_id"
+	// FieldCoinCode holds the string denoting the coin_code field in the database.
+	FieldCoinCode = "coin_code"
 	// FieldExternalTxID holds the string denoting the external_tx_id field in the database.
 	FieldExternalTxID = "external_tx_id"
 	// FieldTxHash holds the string denoting the tx_hash field in the database.
 	FieldTxHash = "tx_hash"
+	// FieldProviderState holds the string denoting the provider_state field in the database.
+	FieldProviderState = "provider_state"
 	// FieldCurrency holds the string denoting the currency field in the database.
 	FieldCurrency = "currency"
 	// FieldNetwork holds the string denoting the network field in the database.
 	FieldNetwork = "network"
 	// FieldAmountAtomic holds the string denoting the amount_atomic field in the database.
 	FieldAmountAtomic = "amount_atomic"
+	// FieldNetworkFeeAtomic holds the string denoting the network_fee_atomic field in the database.
+	FieldNetworkFeeAtomic = "network_fee_atomic"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldConfirmations holds the string denoting the confirmations field in the database.
 	FieldConfirmations = "confirmations"
 	// FieldRequiredConfirmations holds the string denoting the required_confirmations field in the database.
 	FieldRequiredConfirmations = "required_confirmations"
+	// FieldObservedAt holds the string denoting the observed_at field in the database.
+	FieldObservedAt = "observed_at"
+	// FieldReviewRequired holds the string denoting the review_required field in the database.
+	FieldReviewRequired = "review_required"
+	// FieldReviewReason holds the string denoting the review_reason field in the database.
+	FieldReviewReason = "review_reason"
+	// FieldReviewOpenedAt holds the string denoting the review_opened_at field in the database.
+	FieldReviewOpenedAt = "review_opened_at"
+	// FieldReviewResolvedAt holds the string denoting the review_resolved_at field in the database.
+	FieldReviewResolvedAt = "review_resolved_at"
+	// FieldReviewOpenedBy holds the string denoting the review_opened_by field in the database.
+	FieldReviewOpenedBy = "review_opened_by"
+	// FieldReviewResolvedBy holds the string denoting the review_resolved_by field in the database.
+	FieldReviewResolvedBy = "review_resolved_by"
+	// FieldPolicyVersion holds the string denoting the policy_version field in the database.
+	FieldPolicyVersion = "policy_version"
+	// FieldSettlementTier holds the string denoting the settlement_tier field in the database.
+	FieldSettlementTier = "settlement_tier"
 	// FieldTransactionMetadata holds the string denoting the transaction_metadata field in the database.
 	FieldTransactionMetadata = "transaction_metadata"
 	// FieldLockedBy holds the string denoting the locked_by field in the database.
 	FieldLockedBy = "locked_by"
 	// FieldLockedUntil holds the string denoting the locked_until field in the database.
 	FieldLockedUntil = "locked_until"
+	// FieldLeaseID holds the string denoting the lease_id field in the database.
+	FieldLeaseID = "lease_id"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -82,17 +110,31 @@ var Columns = []string{
 	FieldID,
 	FieldCustomerID,
 	FieldAddressID,
+	FieldWalletID,
+	FieldCoinCode,
 	FieldExternalTxID,
 	FieldTxHash,
+	FieldProviderState,
 	FieldCurrency,
 	FieldNetwork,
 	FieldAmountAtomic,
+	FieldNetworkFeeAtomic,
 	FieldStatus,
 	FieldConfirmations,
 	FieldRequiredConfirmations,
+	FieldObservedAt,
+	FieldReviewRequired,
+	FieldReviewReason,
+	FieldReviewOpenedAt,
+	FieldReviewResolvedAt,
+	FieldReviewOpenedBy,
+	FieldReviewResolvedBy,
+	FieldPolicyVersion,
+	FieldSettlementTier,
 	FieldTransactionMetadata,
 	FieldLockedBy,
 	FieldLockedUntil,
+	FieldLeaseID,
 	FieldVersion,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -115,8 +157,14 @@ var (
 	NetworkValidator func(string) error
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(string) error
-	// DefaultConfirmations holds the default value on creation for the "confirmations" field.
-	DefaultConfirmations int
+	// RequiredConfirmationsValidator is a validator for the "required_confirmations" field. It is called by the builders before save.
+	RequiredConfirmationsValidator func(int) error
+	// DefaultReviewRequired holds the default value on creation for the "review_required" field.
+	DefaultReviewRequired bool
+	// DefaultPolicyVersion holds the default value on creation for the "policy_version" field.
+	DefaultPolicyVersion int
+	// DefaultSettlementTier holds the default value on creation for the "settlement_tier" field.
+	DefaultSettlementTier string
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion int32
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -147,6 +195,16 @@ func ByAddressID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAddressID, opts...).ToFunc()
 }
 
+// ByWalletID orders the results by the wallet_id field.
+func ByWalletID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWalletID, opts...).ToFunc()
+}
+
+// ByCoinCode orders the results by the coin_code field.
+func ByCoinCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCoinCode, opts...).ToFunc()
+}
+
 // ByExternalTxID orders the results by the external_tx_id field.
 func ByExternalTxID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternalTxID, opts...).ToFunc()
@@ -155,6 +213,11 @@ func ByExternalTxID(opts ...sql.OrderTermOption) OrderOption {
 // ByTxHash orders the results by the tx_hash field.
 func ByTxHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTxHash, opts...).ToFunc()
+}
+
+// ByProviderState orders the results by the provider_state field.
+func ByProviderState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderState, opts...).ToFunc()
 }
 
 // ByCurrency orders the results by the currency field.
@@ -172,6 +235,11 @@ func ByAmountAtomic(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAmountAtomic, opts...).ToFunc()
 }
 
+// ByNetworkFeeAtomic orders the results by the network_fee_atomic field.
+func ByNetworkFeeAtomic(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNetworkFeeAtomic, opts...).ToFunc()
+}
+
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
@@ -187,6 +255,51 @@ func ByRequiredConfirmations(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequiredConfirmations, opts...).ToFunc()
 }
 
+// ByObservedAt orders the results by the observed_at field.
+func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
+}
+
+// ByReviewRequired orders the results by the review_required field.
+func ByReviewRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewRequired, opts...).ToFunc()
+}
+
+// ByReviewReason orders the results by the review_reason field.
+func ByReviewReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewReason, opts...).ToFunc()
+}
+
+// ByReviewOpenedAt orders the results by the review_opened_at field.
+func ByReviewOpenedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewOpenedAt, opts...).ToFunc()
+}
+
+// ByReviewResolvedAt orders the results by the review_resolved_at field.
+func ByReviewResolvedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewResolvedAt, opts...).ToFunc()
+}
+
+// ByReviewOpenedBy orders the results by the review_opened_by field.
+func ByReviewOpenedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewOpenedBy, opts...).ToFunc()
+}
+
+// ByReviewResolvedBy orders the results by the review_resolved_by field.
+func ByReviewResolvedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewResolvedBy, opts...).ToFunc()
+}
+
+// ByPolicyVersion orders the results by the policy_version field.
+func ByPolicyVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPolicyVersion, opts...).ToFunc()
+}
+
+// BySettlementTier orders the results by the settlement_tier field.
+func BySettlementTier(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettlementTier, opts...).ToFunc()
+}
+
 // ByLockedBy orders the results by the locked_by field.
 func ByLockedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLockedBy, opts...).ToFunc()
@@ -195,6 +308,11 @@ func ByLockedBy(opts ...sql.OrderTermOption) OrderOption {
 // ByLockedUntil orders the results by the locked_until field.
 func ByLockedUntil(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLockedUntil, opts...).ToFunc()
+}
+
+// ByLeaseID orders the results by the lease_id field.
+func ByLeaseID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaseID, opts...).ToFunc()
 }
 
 // ByVersion orders the results by the version field.

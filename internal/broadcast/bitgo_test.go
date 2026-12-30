@@ -3,6 +3,7 @@ package broadcast
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"errors"
 	"io"
 	"math/big"
@@ -20,9 +21,9 @@ func testWithdrawal() *domain.Withdrawal {
 	return &domain.Withdrawal{
 		ID:                 "w-1",
 		CustomerID:         "c-1",
-		Currency:           domain.CurrencyBTC,
-		Network:            domain.NetworkBitcoin,
-		DestinationAddress: "bc1qdestination",
+		Currency:           domain.CurrencyETH,
+		Network:            domain.NetworkEthereum,
+		DestinationAddress: "0x00000000000000000000000000000000000000ff",
 		AmountAtomic:       big.NewInt(100000),
 	}
 }
@@ -31,69 +32,64 @@ func newBitGoTestServer(t *testing.T, handler http.HandlerFunc) (*BitGoBroadcast
 	t.Helper()
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
-	return NewBitGoBroadcaster(server.URL, "test-token", "wallet-1", false), server
+	return NewBitGoBroadcaster(server.URL, "test-token", "wallet-1", "teth"), server
 }
 
-func TestBitGoBroadcaster_Broadcast_Success(t *testing.T) {
+// submitResponseJSON is a valid sendCoinsResponse body.
+func submitResponseJSON(addr string, amount int64) string {
+	return `{"transfer":{"id":"transfer-abc","txid":"tx-abc","state":"signed","value":-100000,"entries":[{"address":"` + addr + `","value":` + fmt.Sprintf("%d", amount) + `}]}}`
+}
+
+func TestBitGoBroadcaster_SubmitWithdrawal_Success(t *testing.T) {
 	b, _ := newBitGoTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, http.MethodPost, r.Method)
-		assert.Equal(t, "/api/v2/btc/wallet/wallet-1/sendcoins", r.URL.Path)
+		assert.Equal(t, "/api/v2/teth/wallet/wallet-1/sendcoins", r.URL.Path)
 		assert.Equal(t, "Bearer test-token", r.Header.Get("Authorization"))
 
 		body, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
 		var req sendCoinsRequest
 		require.NoError(t, json.Unmarshal(body, &req))
-		assert.Equal(t, "bc1qdestination", req.Address)
+		assert.Equal(t, "0x00000000000000000000000000000000000000ff", req.Address)
 		assert.Equal(t, "100000", req.Amount)
+		assert.Equal(t, "w-1", req.SequenceId)
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"txid":"tx-abc","state":"signed"}`))
+		_, _ = w.Write([]byte(submitResponseJSON("0x00000000000000000000000000000000000000ff", 100000)))
 	})
 
-	txHash, err := b.Broadcast(context.Background(), testWithdrawal())
+	evidence, err := b.SubmitWithdrawal(context.Background(), testWithdrawal(), "w-1")
 	require.NoError(t, err)
-	assert.Equal(t, "tx-abc", txHash)
+	require.NotNil(t, evidence)
+	assert.Equal(t, "tx-abc", *evidence.TxHash)
+	assert.Equal(t, "transfer-abc", evidence.TransferID)
 }
 
-func TestBitGoBroadcaster_Broadcast_TestnetCoin(t *testing.T) {
+func TestBitGoBroadcaster_SubmitWithdrawal_TestnetCoin(t *testing.T) {
 	var gotPath string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
-		_, _ = w.Write([]byte(`{"txid":"tx-abc"}`))
+		_, _ = w.Write([]byte(submitResponseJSON("0x00000000000000000000000000000000000000ff", 100000)))
 	}))
 	defer server.Close()
 
-	b := NewBitGoBroadcaster(server.URL, "tok", "wallet-1", true)
-	_, err := b.Broadcast(context.Background(), testWithdrawal())
+	b := NewBitGoBroadcaster(server.URL, "tok", "wallet-1", "tbtc")
+	_, err := b.SubmitWithdrawal(context.Background(), testWithdrawal(), "w-1")
 	require.NoError(t, err)
 	assert.Equal(t, "/api/v2/tbtc/wallet/wallet-1/sendcoins", gotPath)
 }
 
-func TestBitGoBroadcaster_Broadcast_UnsupportedAsset(t *testing.T) {
-	b, _ := newBitGoTestServer(t, func(w http.ResponseWriter, r *http.Request) {
-		t.Fatal("no HTTP call expected for unsupported asset")
-	})
-
-	w := testWithdrawal()
-	w.Currency = domain.Currency("DOGE")
-	_, err := b.Broadcast(context.Background(), w)
-	require.Error(t, err)
-	var unsupported domain.UnsupportedAssetError
-	assert.True(t, errors.As(err, &unsupported))
-}
-
-func TestBitGoBroadcaster_Broadcast_ErrorClassification(t *testing.T) {
+func TestBitGoBroadcaster_SubmitWithdrawal_ErrorClassification(t *testing.T) {
 	tests := []struct {
 		name       string
 		status     int
 		body       string
 		expectType any
 	}{
-		{"rate limit is retryable", http.StatusTooManyRequests, `{"error":"rate limit exceeded"}`, domain.RateLimitError{}},
-		{"server error is retryable", http.StatusBadGateway, `{"error":"bad gateway"}`, domain.NetworkError{}},
-		{"insufficient funds is non-retryable", http.StatusBadRequest, `{"message":"insufficient funds in wallet"}`, domain.HotWalletInsufficientFundsError{}},
-		{"other 4xx is a validation error", http.StatusBadRequest, `{"error":"invalid address"}`, domain.TransactionValidationError{}},
+		{"rate limit is retryable",            http.StatusTooManyRequests, `{"error":"rate limit exceeded"}`,         domain.RateLimitError{}},
+		{"server error is retryable",          http.StatusBadGateway,     `{"error":"bad gateway"}`,                 domain.NetworkError{}},
+		{"insufficient funds is non-retryable",http.StatusBadRequest,     `{"message":"insufficient funds in wallet"}`, domain.HotWalletInsufficientFundsError{}},
+		{"other 4xx is a validation error",    http.StatusBadRequest,     `{"error":"invalid address"}`,             domain.TransactionValidationError{}},
 	}
 
 	for _, tt := range tests {
@@ -102,36 +98,44 @@ func TestBitGoBroadcaster_Broadcast_ErrorClassification(t *testing.T) {
 				w.WriteHeader(tt.status)
 				_, _ = w.Write([]byte(tt.body))
 			})
-
-			_, err := b.Broadcast(context.Background(), testWithdrawal())
+			_, err := b.SubmitWithdrawal(context.Background(), testWithdrawal(), "w-1")
 			require.Error(t, err)
 			assert.IsType(t, tt.expectType, err)
 		})
 	}
 }
 
-func TestBitGoBroadcaster_Confirmations_Success(t *testing.T) {
-	b, _ := newBitGoTestServer(t, func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, http.MethodGet, r.Method)
-		assert.Equal(t, "/api/v2/btc/tx/tx-abc", r.URL.Path)
-		_, _ = w.Write([]byte(`{"confirmations":7}`))
-	})
-	b.WithCoin("btc")
-
-	confirmations, err := b.Confirmations(context.Background(), "tx-abc")
-	require.NoError(t, err)
-	assert.Equal(t, 7, confirmations)
+// transferResponseJSON is a valid bitGoTransfer body.
+func transferResponseJSON(id, addr string, amount int64, confs int) string {
+	return fmt.Sprintf(`{"id":%q,"txid":"tx-%s","state":"confirmed","confirmations":%d,"value":-%d,"entries":[{"address":%q,"value":%d}]}`,
+		id, id, confs, amount, addr, amount)
 }
 
-func TestBitGoBroadcaster_Confirmations_RequiresCoin(t *testing.T) {
+func TestBitGoBroadcaster_GetTransfer_Success(t *testing.T) {
 	b, _ := newBitGoTestServer(t, func(w http.ResponseWriter, r *http.Request) {
-		t.Fatal("no HTTP call expected without a configured coin")
+		assert.Equal(t, http.MethodGet, r.Method)
+		assert.Equal(t, "/api/v2/teth/wallet/wallet-1/transfer/transfer-abc", r.URL.Path)
+		_, _ = w.Write([]byte(transferResponseJSON("transfer-abc", "0x00000000000000000000000000000000000000ff", 100000, 7)))
 	})
 
-	_, err := b.Confirmations(context.Background(), "tx-abc")
-	require.Error(t, err)
-	var validationErr domain.TransactionValidationError
-	assert.True(t, errors.As(err, &validationErr))
+	evidence, err := b.GetTransfer(context.Background(), "transfer-abc")
+	require.NoError(t, err)
+	require.NotNil(t, evidence)
+	assert.Equal(t, 7, *evidence.Confirmations)
+	assert.Equal(t, "transfer-abc", evidence.TransferID)
+}
+
+func TestBitGoBroadcaster_FindBySequenceID_NotFound(t *testing.T) {
+	b, _ := newBitGoTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		assert.Contains(t, r.URL.Path, "/transfers")
+		assert.Contains(t, r.URL.RawQuery, "sequenceId=w-1")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"transfers":[]}`))
+	})
+
+	evidence, err := b.FindBySequenceID(context.Background(), "w-1")
+	require.NoError(t, err)
+	assert.Nil(t, evidence)
 }
 
 func TestNewBroadcasterFromEnv(t *testing.T) {
@@ -160,7 +164,6 @@ func TestNewBroadcasterFromEnv(t *testing.T) {
 		t.Setenv("BROADCAST_BACKEND", "bitgo")
 		t.Setenv("BITGO_API_TOKEN", "tok")
 		t.Setenv("BITGO_WALLET_ID", "wallet-1")
-		t.Setenv("BITGO_TESTNET", "true")
 		t.Setenv("BITGO_API_BASE", "")
 		t.Setenv("BITGO_COIN", "tbtc")
 		b, err := NewBroadcasterFromEnv()
@@ -170,4 +173,26 @@ func TestNewBroadcasterFromEnv(t *testing.T) {
 		assert.Equal(t, "https://app.bitgo-test.com", bitgo.apiBase)
 		assert.Equal(t, "tbtc", bitgo.coin)
 	})
+}
+
+var _ Broadcaster = StubBroadcaster{}
+
+func TestStubBroadcaster_ErrorSimulation(t *testing.T) {
+	s := StubBroadcaster{}
+	tests := []struct {
+		addr      string
+		expectErr any
+	}{
+		{"rate-limit-addr",        &domain.RateLimitError{}},
+		{"network-error-addr",     &domain.NetworkError{}},
+		{"insufficient-funds-addr",&domain.HotWalletInsufficientFundsError{}},
+		{"invalid-tx-addr",        &domain.TransactionValidationError{}},
+	}
+	for _, tt := range tests {
+		w := testWithdrawal()
+		w.DestinationAddress = tt.addr
+		_, err := s.SubmitWithdrawal(context.Background(), w, "seq-1")
+		require.Error(t, err)
+		assert.True(t, errors.As(err, tt.expectErr))
+	}
 }

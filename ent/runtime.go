@@ -67,31 +67,43 @@ func init() {
 	depositFields := schema.Deposit{}.Fields()
 	_ = depositFields
 	// depositDescCurrency is the schema descriptor for currency field.
-	depositDescCurrency := depositFields[5].Descriptor()
+	depositDescCurrency := depositFields[8].Descriptor()
 	// deposit.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	deposit.CurrencyValidator = depositDescCurrency.Validators[0].(func(string) error)
 	// depositDescNetwork is the schema descriptor for network field.
-	depositDescNetwork := depositFields[6].Descriptor()
+	depositDescNetwork := depositFields[9].Descriptor()
 	// deposit.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	deposit.NetworkValidator = depositDescNetwork.Validators[0].(func(string) error)
 	// depositDescStatus is the schema descriptor for status field.
-	depositDescStatus := depositFields[8].Descriptor()
+	depositDescStatus := depositFields[12].Descriptor()
 	// deposit.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	deposit.StatusValidator = depositDescStatus.Validators[0].(func(string) error)
-	// depositDescConfirmations is the schema descriptor for confirmations field.
-	depositDescConfirmations := depositFields[9].Descriptor()
-	// deposit.DefaultConfirmations holds the default value on creation for the confirmations field.
-	deposit.DefaultConfirmations = depositDescConfirmations.Default.(int)
+	// depositDescRequiredConfirmations is the schema descriptor for required_confirmations field.
+	depositDescRequiredConfirmations := depositFields[14].Descriptor()
+	// deposit.RequiredConfirmationsValidator is a validator for the "required_confirmations" field. It is called by the builders before save.
+	deposit.RequiredConfirmationsValidator = depositDescRequiredConfirmations.Validators[0].(func(int) error)
+	// depositDescReviewRequired is the schema descriptor for review_required field.
+	depositDescReviewRequired := depositFields[16].Descriptor()
+	// deposit.DefaultReviewRequired holds the default value on creation for the review_required field.
+	deposit.DefaultReviewRequired = depositDescReviewRequired.Default.(bool)
+	// depositDescPolicyVersion is the schema descriptor for policy_version field.
+	depositDescPolicyVersion := depositFields[22].Descriptor()
+	// deposit.DefaultPolicyVersion holds the default value on creation for the policy_version field.
+	deposit.DefaultPolicyVersion = depositDescPolicyVersion.Default.(int)
+	// depositDescSettlementTier is the schema descriptor for settlement_tier field.
+	depositDescSettlementTier := depositFields[23].Descriptor()
+	// deposit.DefaultSettlementTier holds the default value on creation for the settlement_tier field.
+	deposit.DefaultSettlementTier = depositDescSettlementTier.Default.(string)
 	// depositDescVersion is the schema descriptor for version field.
-	depositDescVersion := depositFields[14].Descriptor()
+	depositDescVersion := depositFields[28].Descriptor()
 	// deposit.DefaultVersion holds the default value on creation for the version field.
 	deposit.DefaultVersion = depositDescVersion.Default.(int32)
 	// depositDescCreatedAt is the schema descriptor for created_at field.
-	depositDescCreatedAt := depositFields[15].Descriptor()
+	depositDescCreatedAt := depositFields[29].Descriptor()
 	// deposit.DefaultCreatedAt holds the default value on creation for the created_at field.
 	deposit.DefaultCreatedAt = depositDescCreatedAt.Default.(func() time.Time)
 	// depositDescUpdatedAt is the schema descriptor for updated_at field.
-	depositDescUpdatedAt := depositFields[16].Descriptor()
+	depositDescUpdatedAt := depositFields[30].Descriptor()
 	// deposit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	deposit.DefaultUpdatedAt = depositDescUpdatedAt.Default.(func() time.Time)
 	// deposit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -157,35 +169,67 @@ func init() {
 	withdrawalFields := schema.Withdrawal{}.Fields()
 	_ = withdrawalFields
 	// withdrawalDescCurrency is the schema descriptor for currency field.
-	withdrawalDescCurrency := withdrawalFields[5].Descriptor()
+	withdrawalDescCurrency := withdrawalFields[8].Descriptor()
 	// withdrawal.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	withdrawal.CurrencyValidator = withdrawalDescCurrency.Validators[0].(func(string) error)
 	// withdrawalDescNetwork is the schema descriptor for network field.
-	withdrawalDescNetwork := withdrawalFields[6].Descriptor()
+	withdrawalDescNetwork := withdrawalFields[9].Descriptor()
 	// withdrawal.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
 	withdrawal.NetworkValidator = withdrawalDescNetwork.Validators[0].(func(string) error)
 	// withdrawalDescStatus is the schema descriptor for status field.
-	withdrawalDescStatus := withdrawalFields[8].Descriptor()
+	withdrawalDescStatus := withdrawalFields[12].Descriptor()
 	// withdrawal.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	withdrawal.StatusValidator = withdrawalDescStatus.Validators[0].(func(string) error)
-	// withdrawalDescConfirmations is the schema descriptor for confirmations field.
-	withdrawalDescConfirmations := withdrawalFields[9].Descriptor()
-	// withdrawal.DefaultConfirmations holds the default value on creation for the confirmations field.
-	withdrawal.DefaultConfirmations = withdrawalDescConfirmations.Default.(int)
+	// withdrawalDescRequiredConfirmations is the schema descriptor for required_confirmations field.
+	withdrawalDescRequiredConfirmations := withdrawalFields[14].Descriptor()
+	// withdrawal.RequiredConfirmationsValidator is a validator for the "required_confirmations" field. It is called by the builders before save.
+	withdrawal.RequiredConfirmationsValidator = withdrawalDescRequiredConfirmations.Validators[0].(func(int) error)
+	// withdrawalDescLookupCount is the schema descriptor for lookup_count field.
+	withdrawalDescLookupCount := withdrawalFields[19].Descriptor()
+	// withdrawal.DefaultLookupCount holds the default value on creation for the lookup_count field.
+	withdrawal.DefaultLookupCount = withdrawalDescLookupCount.Default.(int)
 	// withdrawalDescRetryCount is the schema descriptor for retry_count field.
-	withdrawalDescRetryCount := withdrawalFields[11].Descriptor()
+	withdrawalDescRetryCount := withdrawalFields[20].Descriptor()
 	// withdrawal.DefaultRetryCount holds the default value on creation for the retry_count field.
 	withdrawal.DefaultRetryCount = withdrawalDescRetryCount.Default.(int)
+	// withdrawalDescReviewRequired is the schema descriptor for review_required field.
+	withdrawalDescReviewRequired := withdrawalFields[23].Descriptor()
+	// withdrawal.DefaultReviewRequired holds the default value on creation for the review_required field.
+	withdrawal.DefaultReviewRequired = withdrawalDescReviewRequired.Default.(bool)
+	// withdrawalDescPolicyVersion is the schema descriptor for policy_version field.
+	withdrawalDescPolicyVersion := withdrawalFields[29].Descriptor()
+	// withdrawal.DefaultPolicyVersion holds the default value on creation for the policy_version field.
+	withdrawal.DefaultPolicyVersion = withdrawalDescPolicyVersion.Default.(int)
+	// withdrawalDescSettlementTier is the schema descriptor for settlement_tier field.
+	withdrawalDescSettlementTier := withdrawalFields[30].Descriptor()
+	// withdrawal.DefaultSettlementTier holds the default value on creation for the settlement_tier field.
+	withdrawal.DefaultSettlementTier = withdrawalDescSettlementTier.Default.(string)
+	// withdrawalDescRiskScore is the schema descriptor for risk_score field.
+	withdrawalDescRiskScore := withdrawalFields[31].Descriptor()
+	// withdrawal.DefaultRiskScore holds the default value on creation for the risk_score field.
+	withdrawal.DefaultRiskScore = withdrawalDescRiskScore.Default.(int)
+	// withdrawalDescRiskLevel is the schema descriptor for risk_level field.
+	withdrawalDescRiskLevel := withdrawalFields[33].Descriptor()
+	// withdrawal.DefaultRiskLevel holds the default value on creation for the risk_level field.
+	withdrawal.DefaultRiskLevel = withdrawalDescRiskLevel.Default.(string)
+	// withdrawalDescApprovalCount is the schema descriptor for approval_count field.
+	withdrawalDescApprovalCount := withdrawalFields[34].Descriptor()
+	// withdrawal.DefaultApprovalCount holds the default value on creation for the approval_count field.
+	withdrawal.DefaultApprovalCount = withdrawalDescApprovalCount.Default.(int)
+	// withdrawalDescRequiredApprovals is the schema descriptor for required_approvals field.
+	withdrawalDescRequiredApprovals := withdrawalFields[35].Descriptor()
+	// withdrawal.DefaultRequiredApprovals holds the default value on creation for the required_approvals field.
+	withdrawal.DefaultRequiredApprovals = withdrawalDescRequiredApprovals.Default.(int)
 	// withdrawalDescVersion is the schema descriptor for version field.
-	withdrawalDescVersion := withdrawalFields[17].Descriptor()
+	withdrawalDescVersion := withdrawalFields[40].Descriptor()
 	// withdrawal.DefaultVersion holds the default value on creation for the version field.
 	withdrawal.DefaultVersion = withdrawalDescVersion.Default.(int32)
 	// withdrawalDescCreatedAt is the schema descriptor for created_at field.
-	withdrawalDescCreatedAt := withdrawalFields[18].Descriptor()
+	withdrawalDescCreatedAt := withdrawalFields[41].Descriptor()
 	// withdrawal.DefaultCreatedAt holds the default value on creation for the created_at field.
 	withdrawal.DefaultCreatedAt = withdrawalDescCreatedAt.Default.(func() time.Time)
 	// withdrawalDescUpdatedAt is the schema descriptor for updated_at field.
-	withdrawalDescUpdatedAt := withdrawalFields[19].Descriptor()
+	withdrawalDescUpdatedAt := withdrawalFields[42].Descriptor()
 	// withdrawal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	withdrawal.DefaultUpdatedAt = withdrawalDescUpdatedAt.Default.(func() time.Time)
 	// withdrawal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

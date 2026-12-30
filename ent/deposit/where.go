@@ -75,6 +75,16 @@ func AddressID(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldAddressID, v))
 }
 
+// WalletID applies equality check predicate on the "wallet_id" field. It's identical to WalletIDEQ.
+func WalletID(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldWalletID, v))
+}
+
+// CoinCode applies equality check predicate on the "coin_code" field. It's identical to CoinCodeEQ.
+func CoinCode(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldCoinCode, v))
+}
+
 // ExternalTxID applies equality check predicate on the "external_tx_id" field. It's identical to ExternalTxIDEQ.
 func ExternalTxID(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldExternalTxID, v))
@@ -83,6 +93,11 @@ func ExternalTxID(v string) predicate.Deposit {
 // TxHash applies equality check predicate on the "tx_hash" field. It's identical to TxHashEQ.
 func TxHash(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldTxHash, v))
+}
+
+// ProviderState applies equality check predicate on the "provider_state" field. It's identical to ProviderStateEQ.
+func ProviderState(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldProviderState, v))
 }
 
 // Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
@@ -100,6 +115,11 @@ func AmountAtomic(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldAmountAtomic, v))
 }
 
+// NetworkFeeAtomic applies equality check predicate on the "network_fee_atomic" field. It's identical to NetworkFeeAtomicEQ.
+func NetworkFeeAtomic(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldNetworkFeeAtomic, v))
+}
+
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
 func Status(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldStatus, v))
@@ -115,6 +135,51 @@ func RequiredConfirmations(v int) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldRequiredConfirmations, v))
 }
 
+// ObservedAt applies equality check predicate on the "observed_at" field. It's identical to ObservedAtEQ.
+func ObservedAt(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// ReviewRequired applies equality check predicate on the "review_required" field. It's identical to ReviewRequiredEQ.
+func ReviewRequired(v bool) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewRequired, v))
+}
+
+// ReviewReason applies equality check predicate on the "review_reason" field. It's identical to ReviewReasonEQ.
+func ReviewReason(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewReason, v))
+}
+
+// ReviewOpenedAt applies equality check predicate on the "review_opened_at" field. It's identical to ReviewOpenedAtEQ.
+func ReviewOpenedAt(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewResolvedAt applies equality check predicate on the "review_resolved_at" field. It's identical to ReviewResolvedAtEQ.
+func ReviewResolvedAt(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewOpenedBy applies equality check predicate on the "review_opened_by" field. It's identical to ReviewOpenedByEQ.
+func ReviewOpenedBy(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewResolvedBy applies equality check predicate on the "review_resolved_by" field. It's identical to ReviewResolvedByEQ.
+func ReviewResolvedBy(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewResolvedBy, v))
+}
+
+// PolicyVersion applies equality check predicate on the "policy_version" field. It's identical to PolicyVersionEQ.
+func PolicyVersion(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldPolicyVersion, v))
+}
+
+// SettlementTier applies equality check predicate on the "settlement_tier" field. It's identical to SettlementTierEQ.
+func SettlementTier(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldSettlementTier, v))
+}
+
 // LockedBy applies equality check predicate on the "locked_by" field. It's identical to LockedByEQ.
 func LockedBy(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldLockedBy, v))
@@ -123,6 +188,11 @@ func LockedBy(v string) predicate.Deposit {
 // LockedUntil applies equality check predicate on the "locked_until" field. It's identical to LockedUntilEQ.
 func LockedUntil(v time.Time) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldLockedUntil, v))
+}
+
+// LeaseID applies equality check predicate on the "lease_id" field. It's identical to LeaseIDEQ.
+func LeaseID(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldLeaseID, v))
 }
 
 // Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
@@ -270,6 +340,136 @@ func AddressIDContainsFold(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldContainsFold(FieldAddressID, v))
 }
 
+// WalletIDEQ applies the EQ predicate on the "wallet_id" field.
+func WalletIDEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldWalletID, v))
+}
+
+// WalletIDNEQ applies the NEQ predicate on the "wallet_id" field.
+func WalletIDNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldWalletID, v))
+}
+
+// WalletIDIn applies the In predicate on the "wallet_id" field.
+func WalletIDIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldWalletID, vs...))
+}
+
+// WalletIDNotIn applies the NotIn predicate on the "wallet_id" field.
+func WalletIDNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldWalletID, vs...))
+}
+
+// WalletIDGT applies the GT predicate on the "wallet_id" field.
+func WalletIDGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldWalletID, v))
+}
+
+// WalletIDGTE applies the GTE predicate on the "wallet_id" field.
+func WalletIDGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldWalletID, v))
+}
+
+// WalletIDLT applies the LT predicate on the "wallet_id" field.
+func WalletIDLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldWalletID, v))
+}
+
+// WalletIDLTE applies the LTE predicate on the "wallet_id" field.
+func WalletIDLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldWalletID, v))
+}
+
+// WalletIDContains applies the Contains predicate on the "wallet_id" field.
+func WalletIDContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldWalletID, v))
+}
+
+// WalletIDHasPrefix applies the HasPrefix predicate on the "wallet_id" field.
+func WalletIDHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldWalletID, v))
+}
+
+// WalletIDHasSuffix applies the HasSuffix predicate on the "wallet_id" field.
+func WalletIDHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldWalletID, v))
+}
+
+// WalletIDEqualFold applies the EqualFold predicate on the "wallet_id" field.
+func WalletIDEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldWalletID, v))
+}
+
+// WalletIDContainsFold applies the ContainsFold predicate on the "wallet_id" field.
+func WalletIDContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldWalletID, v))
+}
+
+// CoinCodeEQ applies the EQ predicate on the "coin_code" field.
+func CoinCodeEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldCoinCode, v))
+}
+
+// CoinCodeNEQ applies the NEQ predicate on the "coin_code" field.
+func CoinCodeNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldCoinCode, v))
+}
+
+// CoinCodeIn applies the In predicate on the "coin_code" field.
+func CoinCodeIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldCoinCode, vs...))
+}
+
+// CoinCodeNotIn applies the NotIn predicate on the "coin_code" field.
+func CoinCodeNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldCoinCode, vs...))
+}
+
+// CoinCodeGT applies the GT predicate on the "coin_code" field.
+func CoinCodeGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldCoinCode, v))
+}
+
+// CoinCodeGTE applies the GTE predicate on the "coin_code" field.
+func CoinCodeGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldCoinCode, v))
+}
+
+// CoinCodeLT applies the LT predicate on the "coin_code" field.
+func CoinCodeLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldCoinCode, v))
+}
+
+// CoinCodeLTE applies the LTE predicate on the "coin_code" field.
+func CoinCodeLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldCoinCode, v))
+}
+
+// CoinCodeContains applies the Contains predicate on the "coin_code" field.
+func CoinCodeContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldCoinCode, v))
+}
+
+// CoinCodeHasPrefix applies the HasPrefix predicate on the "coin_code" field.
+func CoinCodeHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldCoinCode, v))
+}
+
+// CoinCodeHasSuffix applies the HasSuffix predicate on the "coin_code" field.
+func CoinCodeHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldCoinCode, v))
+}
+
+// CoinCodeEqualFold applies the EqualFold predicate on the "coin_code" field.
+func CoinCodeEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldCoinCode, v))
+}
+
+// CoinCodeContainsFold applies the ContainsFold predicate on the "coin_code" field.
+func CoinCodeContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldCoinCode, v))
+}
+
 // ExternalTxIDEQ applies the EQ predicate on the "external_tx_id" field.
 func ExternalTxIDEQ(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldExternalTxID, v))
@@ -408,6 +608,81 @@ func TxHashEqualFold(v string) predicate.Deposit {
 // TxHashContainsFold applies the ContainsFold predicate on the "tx_hash" field.
 func TxHashContainsFold(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldContainsFold(FieldTxHash, v))
+}
+
+// ProviderStateEQ applies the EQ predicate on the "provider_state" field.
+func ProviderStateEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldProviderState, v))
+}
+
+// ProviderStateNEQ applies the NEQ predicate on the "provider_state" field.
+func ProviderStateNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldProviderState, v))
+}
+
+// ProviderStateIn applies the In predicate on the "provider_state" field.
+func ProviderStateIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldProviderState, vs...))
+}
+
+// ProviderStateNotIn applies the NotIn predicate on the "provider_state" field.
+func ProviderStateNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldProviderState, vs...))
+}
+
+// ProviderStateGT applies the GT predicate on the "provider_state" field.
+func ProviderStateGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldProviderState, v))
+}
+
+// ProviderStateGTE applies the GTE predicate on the "provider_state" field.
+func ProviderStateGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldProviderState, v))
+}
+
+// ProviderStateLT applies the LT predicate on the "provider_state" field.
+func ProviderStateLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldProviderState, v))
+}
+
+// ProviderStateLTE applies the LTE predicate on the "provider_state" field.
+func ProviderStateLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldProviderState, v))
+}
+
+// ProviderStateContains applies the Contains predicate on the "provider_state" field.
+func ProviderStateContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldProviderState, v))
+}
+
+// ProviderStateHasPrefix applies the HasPrefix predicate on the "provider_state" field.
+func ProviderStateHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldProviderState, v))
+}
+
+// ProviderStateHasSuffix applies the HasSuffix predicate on the "provider_state" field.
+func ProviderStateHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldProviderState, v))
+}
+
+// ProviderStateIsNil applies the IsNil predicate on the "provider_state" field.
+func ProviderStateIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldProviderState))
+}
+
+// ProviderStateNotNil applies the NotNil predicate on the "provider_state" field.
+func ProviderStateNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldProviderState))
+}
+
+// ProviderStateEqualFold applies the EqualFold predicate on the "provider_state" field.
+func ProviderStateEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldProviderState, v))
+}
+
+// ProviderStateContainsFold applies the ContainsFold predicate on the "provider_state" field.
+func ProviderStateContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldProviderState, v))
 }
 
 // CurrencyEQ applies the EQ predicate on the "currency" field.
@@ -605,6 +880,81 @@ func AmountAtomicContainsFold(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldContainsFold(FieldAmountAtomic, v))
 }
 
+// NetworkFeeAtomicEQ applies the EQ predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicNEQ applies the NEQ predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicIn applies the In predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldNetworkFeeAtomic, vs...))
+}
+
+// NetworkFeeAtomicNotIn applies the NotIn predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldNetworkFeeAtomic, vs...))
+}
+
+// NetworkFeeAtomicGT applies the GT predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicGTE applies the GTE predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicLT applies the LT predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicLTE applies the LTE predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicContains applies the Contains predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicHasPrefix applies the HasPrefix predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicHasSuffix applies the HasSuffix predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicIsNil applies the IsNil predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldNetworkFeeAtomic))
+}
+
+// NetworkFeeAtomicNotNil applies the NotNil predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldNetworkFeeAtomic))
+}
+
+// NetworkFeeAtomicEqualFold applies the EqualFold predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicContainsFold applies the ContainsFold predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldNetworkFeeAtomic, v))
+}
+
 // StatusEQ applies the EQ predicate on the "status" field.
 func StatusEQ(v string) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldStatus, v))
@@ -710,6 +1060,16 @@ func ConfirmationsLTE(v int) predicate.Deposit {
 	return predicate.Deposit(sql.FieldLTE(FieldConfirmations, v))
 }
 
+// ConfirmationsIsNil applies the IsNil predicate on the "confirmations" field.
+func ConfirmationsIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldConfirmations))
+}
+
+// ConfirmationsNotNil applies the NotNil predicate on the "confirmations" field.
+func ConfirmationsNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldConfirmations))
+}
+
 // RequiredConfirmationsEQ applies the EQ predicate on the "required_confirmations" field.
 func RequiredConfirmationsEQ(v int) predicate.Deposit {
 	return predicate.Deposit(sql.FieldEQ(FieldRequiredConfirmations, v))
@@ -748,6 +1108,496 @@ func RequiredConfirmationsLT(v int) predicate.Deposit {
 // RequiredConfirmationsLTE applies the LTE predicate on the "required_confirmations" field.
 func RequiredConfirmationsLTE(v int) predicate.Deposit {
 	return predicate.Deposit(sql.FieldLTE(FieldRequiredConfirmations, v))
+}
+
+// ObservedAtEQ applies the EQ predicate on the "observed_at" field.
+func ObservedAtEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// ObservedAtNEQ applies the NEQ predicate on the "observed_at" field.
+func ObservedAtNEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldObservedAt, v))
+}
+
+// ObservedAtIn applies the In predicate on the "observed_at" field.
+func ObservedAtIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldObservedAt, vs...))
+}
+
+// ObservedAtNotIn applies the NotIn predicate on the "observed_at" field.
+func ObservedAtNotIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldObservedAt, vs...))
+}
+
+// ObservedAtGT applies the GT predicate on the "observed_at" field.
+func ObservedAtGT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldObservedAt, v))
+}
+
+// ObservedAtGTE applies the GTE predicate on the "observed_at" field.
+func ObservedAtGTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldObservedAt, v))
+}
+
+// ObservedAtLT applies the LT predicate on the "observed_at" field.
+func ObservedAtLT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldObservedAt, v))
+}
+
+// ObservedAtLTE applies the LTE predicate on the "observed_at" field.
+func ObservedAtLTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldObservedAt, v))
+}
+
+// ObservedAtIsNil applies the IsNil predicate on the "observed_at" field.
+func ObservedAtIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldObservedAt))
+}
+
+// ObservedAtNotNil applies the NotNil predicate on the "observed_at" field.
+func ObservedAtNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldObservedAt))
+}
+
+// ReviewRequiredEQ applies the EQ predicate on the "review_required" field.
+func ReviewRequiredEQ(v bool) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewRequired, v))
+}
+
+// ReviewRequiredNEQ applies the NEQ predicate on the "review_required" field.
+func ReviewRequiredNEQ(v bool) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewRequired, v))
+}
+
+// ReviewReasonEQ applies the EQ predicate on the "review_reason" field.
+func ReviewReasonEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewReason, v))
+}
+
+// ReviewReasonNEQ applies the NEQ predicate on the "review_reason" field.
+func ReviewReasonNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewReason, v))
+}
+
+// ReviewReasonIn applies the In predicate on the "review_reason" field.
+func ReviewReasonIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldReviewReason, vs...))
+}
+
+// ReviewReasonNotIn applies the NotIn predicate on the "review_reason" field.
+func ReviewReasonNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldReviewReason, vs...))
+}
+
+// ReviewReasonGT applies the GT predicate on the "review_reason" field.
+func ReviewReasonGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldReviewReason, v))
+}
+
+// ReviewReasonGTE applies the GTE predicate on the "review_reason" field.
+func ReviewReasonGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldReviewReason, v))
+}
+
+// ReviewReasonLT applies the LT predicate on the "review_reason" field.
+func ReviewReasonLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldReviewReason, v))
+}
+
+// ReviewReasonLTE applies the LTE predicate on the "review_reason" field.
+func ReviewReasonLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldReviewReason, v))
+}
+
+// ReviewReasonContains applies the Contains predicate on the "review_reason" field.
+func ReviewReasonContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldReviewReason, v))
+}
+
+// ReviewReasonHasPrefix applies the HasPrefix predicate on the "review_reason" field.
+func ReviewReasonHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldReviewReason, v))
+}
+
+// ReviewReasonHasSuffix applies the HasSuffix predicate on the "review_reason" field.
+func ReviewReasonHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldReviewReason, v))
+}
+
+// ReviewReasonIsNil applies the IsNil predicate on the "review_reason" field.
+func ReviewReasonIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldReviewReason))
+}
+
+// ReviewReasonNotNil applies the NotNil predicate on the "review_reason" field.
+func ReviewReasonNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldReviewReason))
+}
+
+// ReviewReasonEqualFold applies the EqualFold predicate on the "review_reason" field.
+func ReviewReasonEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldReviewReason, v))
+}
+
+// ReviewReasonContainsFold applies the ContainsFold predicate on the "review_reason" field.
+func ReviewReasonContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldReviewReason, v))
+}
+
+// ReviewOpenedAtEQ applies the EQ predicate on the "review_opened_at" field.
+func ReviewOpenedAtEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtNEQ applies the NEQ predicate on the "review_opened_at" field.
+func ReviewOpenedAtNEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtIn applies the In predicate on the "review_opened_at" field.
+func ReviewOpenedAtIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldReviewOpenedAt, vs...))
+}
+
+// ReviewOpenedAtNotIn applies the NotIn predicate on the "review_opened_at" field.
+func ReviewOpenedAtNotIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldReviewOpenedAt, vs...))
+}
+
+// ReviewOpenedAtGT applies the GT predicate on the "review_opened_at" field.
+func ReviewOpenedAtGT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtGTE applies the GTE predicate on the "review_opened_at" field.
+func ReviewOpenedAtGTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtLT applies the LT predicate on the "review_opened_at" field.
+func ReviewOpenedAtLT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtLTE applies the LTE predicate on the "review_opened_at" field.
+func ReviewOpenedAtLTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtIsNil applies the IsNil predicate on the "review_opened_at" field.
+func ReviewOpenedAtIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldReviewOpenedAt))
+}
+
+// ReviewOpenedAtNotNil applies the NotNil predicate on the "review_opened_at" field.
+func ReviewOpenedAtNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldReviewOpenedAt))
+}
+
+// ReviewResolvedAtEQ applies the EQ predicate on the "review_resolved_at" field.
+func ReviewResolvedAtEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtNEQ applies the NEQ predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNEQ(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtIn applies the In predicate on the "review_resolved_at" field.
+func ReviewResolvedAtIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldReviewResolvedAt, vs...))
+}
+
+// ReviewResolvedAtNotIn applies the NotIn predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNotIn(vs ...time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldReviewResolvedAt, vs...))
+}
+
+// ReviewResolvedAtGT applies the GT predicate on the "review_resolved_at" field.
+func ReviewResolvedAtGT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtGTE applies the GTE predicate on the "review_resolved_at" field.
+func ReviewResolvedAtGTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtLT applies the LT predicate on the "review_resolved_at" field.
+func ReviewResolvedAtLT(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtLTE applies the LTE predicate on the "review_resolved_at" field.
+func ReviewResolvedAtLTE(v time.Time) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtIsNil applies the IsNil predicate on the "review_resolved_at" field.
+func ReviewResolvedAtIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldReviewResolvedAt))
+}
+
+// ReviewResolvedAtNotNil applies the NotNil predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldReviewResolvedAt))
+}
+
+// ReviewOpenedByEQ applies the EQ predicate on the "review_opened_by" field.
+func ReviewOpenedByEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByNEQ applies the NEQ predicate on the "review_opened_by" field.
+func ReviewOpenedByNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByIn applies the In predicate on the "review_opened_by" field.
+func ReviewOpenedByIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldReviewOpenedBy, vs...))
+}
+
+// ReviewOpenedByNotIn applies the NotIn predicate on the "review_opened_by" field.
+func ReviewOpenedByNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldReviewOpenedBy, vs...))
+}
+
+// ReviewOpenedByGT applies the GT predicate on the "review_opened_by" field.
+func ReviewOpenedByGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByGTE applies the GTE predicate on the "review_opened_by" field.
+func ReviewOpenedByGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByLT applies the LT predicate on the "review_opened_by" field.
+func ReviewOpenedByLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByLTE applies the LTE predicate on the "review_opened_by" field.
+func ReviewOpenedByLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByContains applies the Contains predicate on the "review_opened_by" field.
+func ReviewOpenedByContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByHasPrefix applies the HasPrefix predicate on the "review_opened_by" field.
+func ReviewOpenedByHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByHasSuffix applies the HasSuffix predicate on the "review_opened_by" field.
+func ReviewOpenedByHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByIsNil applies the IsNil predicate on the "review_opened_by" field.
+func ReviewOpenedByIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldReviewOpenedBy))
+}
+
+// ReviewOpenedByNotNil applies the NotNil predicate on the "review_opened_by" field.
+func ReviewOpenedByNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldReviewOpenedBy))
+}
+
+// ReviewOpenedByEqualFold applies the EqualFold predicate on the "review_opened_by" field.
+func ReviewOpenedByEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByContainsFold applies the ContainsFold predicate on the "review_opened_by" field.
+func ReviewOpenedByContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldReviewOpenedBy, v))
+}
+
+// ReviewResolvedByEQ applies the EQ predicate on the "review_resolved_by" field.
+func ReviewResolvedByEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByNEQ applies the NEQ predicate on the "review_resolved_by" field.
+func ReviewResolvedByNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByIn applies the In predicate on the "review_resolved_by" field.
+func ReviewResolvedByIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldReviewResolvedBy, vs...))
+}
+
+// ReviewResolvedByNotIn applies the NotIn predicate on the "review_resolved_by" field.
+func ReviewResolvedByNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldReviewResolvedBy, vs...))
+}
+
+// ReviewResolvedByGT applies the GT predicate on the "review_resolved_by" field.
+func ReviewResolvedByGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByGTE applies the GTE predicate on the "review_resolved_by" field.
+func ReviewResolvedByGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByLT applies the LT predicate on the "review_resolved_by" field.
+func ReviewResolvedByLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByLTE applies the LTE predicate on the "review_resolved_by" field.
+func ReviewResolvedByLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByContains applies the Contains predicate on the "review_resolved_by" field.
+func ReviewResolvedByContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByHasPrefix applies the HasPrefix predicate on the "review_resolved_by" field.
+func ReviewResolvedByHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByHasSuffix applies the HasSuffix predicate on the "review_resolved_by" field.
+func ReviewResolvedByHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByIsNil applies the IsNil predicate on the "review_resolved_by" field.
+func ReviewResolvedByIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldReviewResolvedBy))
+}
+
+// ReviewResolvedByNotNil applies the NotNil predicate on the "review_resolved_by" field.
+func ReviewResolvedByNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldReviewResolvedBy))
+}
+
+// ReviewResolvedByEqualFold applies the EqualFold predicate on the "review_resolved_by" field.
+func ReviewResolvedByEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByContainsFold applies the ContainsFold predicate on the "review_resolved_by" field.
+func ReviewResolvedByContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldReviewResolvedBy, v))
+}
+
+// PolicyVersionEQ applies the EQ predicate on the "policy_version" field.
+func PolicyVersionEQ(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldPolicyVersion, v))
+}
+
+// PolicyVersionNEQ applies the NEQ predicate on the "policy_version" field.
+func PolicyVersionNEQ(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldPolicyVersion, v))
+}
+
+// PolicyVersionIn applies the In predicate on the "policy_version" field.
+func PolicyVersionIn(vs ...int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldPolicyVersion, vs...))
+}
+
+// PolicyVersionNotIn applies the NotIn predicate on the "policy_version" field.
+func PolicyVersionNotIn(vs ...int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldPolicyVersion, vs...))
+}
+
+// PolicyVersionGT applies the GT predicate on the "policy_version" field.
+func PolicyVersionGT(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldPolicyVersion, v))
+}
+
+// PolicyVersionGTE applies the GTE predicate on the "policy_version" field.
+func PolicyVersionGTE(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldPolicyVersion, v))
+}
+
+// PolicyVersionLT applies the LT predicate on the "policy_version" field.
+func PolicyVersionLT(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldPolicyVersion, v))
+}
+
+// PolicyVersionLTE applies the LTE predicate on the "policy_version" field.
+func PolicyVersionLTE(v int) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldPolicyVersion, v))
+}
+
+// SettlementTierEQ applies the EQ predicate on the "settlement_tier" field.
+func SettlementTierEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldSettlementTier, v))
+}
+
+// SettlementTierNEQ applies the NEQ predicate on the "settlement_tier" field.
+func SettlementTierNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldSettlementTier, v))
+}
+
+// SettlementTierIn applies the In predicate on the "settlement_tier" field.
+func SettlementTierIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldSettlementTier, vs...))
+}
+
+// SettlementTierNotIn applies the NotIn predicate on the "settlement_tier" field.
+func SettlementTierNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldSettlementTier, vs...))
+}
+
+// SettlementTierGT applies the GT predicate on the "settlement_tier" field.
+func SettlementTierGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldSettlementTier, v))
+}
+
+// SettlementTierGTE applies the GTE predicate on the "settlement_tier" field.
+func SettlementTierGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldSettlementTier, v))
+}
+
+// SettlementTierLT applies the LT predicate on the "settlement_tier" field.
+func SettlementTierLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldSettlementTier, v))
+}
+
+// SettlementTierLTE applies the LTE predicate on the "settlement_tier" field.
+func SettlementTierLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldSettlementTier, v))
+}
+
+// SettlementTierContains applies the Contains predicate on the "settlement_tier" field.
+func SettlementTierContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldSettlementTier, v))
+}
+
+// SettlementTierHasPrefix applies the HasPrefix predicate on the "settlement_tier" field.
+func SettlementTierHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldSettlementTier, v))
+}
+
+// SettlementTierHasSuffix applies the HasSuffix predicate on the "settlement_tier" field.
+func SettlementTierHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldSettlementTier, v))
+}
+
+// SettlementTierEqualFold applies the EqualFold predicate on the "settlement_tier" field.
+func SettlementTierEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldSettlementTier, v))
+}
+
+// SettlementTierContainsFold applies the ContainsFold predicate on the "settlement_tier" field.
+func SettlementTierContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldSettlementTier, v))
 }
 
 // TransactionMetadataIsNil applies the IsNil predicate on the "transaction_metadata" field.
@@ -883,6 +1733,81 @@ func LockedUntilIsNil() predicate.Deposit {
 // LockedUntilNotNil applies the NotNil predicate on the "locked_until" field.
 func LockedUntilNotNil() predicate.Deposit {
 	return predicate.Deposit(sql.FieldNotNull(FieldLockedUntil))
+}
+
+// LeaseIDEQ applies the EQ predicate on the "lease_id" field.
+func LeaseIDEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEQ(FieldLeaseID, v))
+}
+
+// LeaseIDNEQ applies the NEQ predicate on the "lease_id" field.
+func LeaseIDNEQ(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNEQ(FieldLeaseID, v))
+}
+
+// LeaseIDIn applies the In predicate on the "lease_id" field.
+func LeaseIDIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldIn(FieldLeaseID, vs...))
+}
+
+// LeaseIDNotIn applies the NotIn predicate on the "lease_id" field.
+func LeaseIDNotIn(vs ...string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotIn(FieldLeaseID, vs...))
+}
+
+// LeaseIDGT applies the GT predicate on the "lease_id" field.
+func LeaseIDGT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGT(FieldLeaseID, v))
+}
+
+// LeaseIDGTE applies the GTE predicate on the "lease_id" field.
+func LeaseIDGTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldGTE(FieldLeaseID, v))
+}
+
+// LeaseIDLT applies the LT predicate on the "lease_id" field.
+func LeaseIDLT(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLT(FieldLeaseID, v))
+}
+
+// LeaseIDLTE applies the LTE predicate on the "lease_id" field.
+func LeaseIDLTE(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldLTE(FieldLeaseID, v))
+}
+
+// LeaseIDContains applies the Contains predicate on the "lease_id" field.
+func LeaseIDContains(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContains(FieldLeaseID, v))
+}
+
+// LeaseIDHasPrefix applies the HasPrefix predicate on the "lease_id" field.
+func LeaseIDHasPrefix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasPrefix(FieldLeaseID, v))
+}
+
+// LeaseIDHasSuffix applies the HasSuffix predicate on the "lease_id" field.
+func LeaseIDHasSuffix(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldHasSuffix(FieldLeaseID, v))
+}
+
+// LeaseIDIsNil applies the IsNil predicate on the "lease_id" field.
+func LeaseIDIsNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldIsNull(FieldLeaseID))
+}
+
+// LeaseIDNotNil applies the NotNil predicate on the "lease_id" field.
+func LeaseIDNotNil() predicate.Deposit {
+	return predicate.Deposit(sql.FieldNotNull(FieldLeaseID))
+}
+
+// LeaseIDEqualFold applies the EqualFold predicate on the "lease_id" field.
+func LeaseIDEqualFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldEqualFold(FieldLeaseID, v))
+}
+
+// LeaseIDContainsFold applies the ContainsFold predicate on the "lease_id" field.
+func LeaseIDContainsFold(v string) predicate.Deposit {
+	return predicate.Deposit(sql.FieldContainsFold(FieldLeaseID, v))
 }
 
 // VersionEQ applies the EQ predicate on the "version" field.

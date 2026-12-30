@@ -24,28 +24,56 @@ type Deposit struct {
 	CustomerID string `json:"customer_id,omitempty"`
 	// AddressID holds the value of the "address_id" field.
 	AddressID string `json:"address_id,omitempty"`
+	// WalletID holds the value of the "wallet_id" field.
+	WalletID string `json:"wallet_id,omitempty"`
+	// CoinCode holds the value of the "coin_code" field.
+	CoinCode string `json:"coin_code,omitempty"`
 	// ExternalTxID holds the value of the "external_tx_id" field.
 	ExternalTxID string `json:"external_tx_id,omitempty"`
 	// TxHash holds the value of the "tx_hash" field.
 	TxHash *string `json:"tx_hash,omitempty"`
+	// ProviderState holds the value of the "provider_state" field.
+	ProviderState *string `json:"provider_state,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
 	// Network holds the value of the "network" field.
 	Network string `json:"network,omitempty"`
 	// AmountAtomic holds the value of the "amount_atomic" field.
 	AmountAtomic string `json:"amount_atomic,omitempty"`
+	// NetworkFeeAtomic holds the value of the "network_fee_atomic" field.
+	NetworkFeeAtomic *string `json:"network_fee_atomic,omitempty"`
 	// Status holds the value of the "status" field.
 	Status string `json:"status,omitempty"`
 	// Confirmations holds the value of the "confirmations" field.
-	Confirmations int `json:"confirmations,omitempty"`
+	Confirmations *int `json:"confirmations,omitempty"`
 	// RequiredConfirmations holds the value of the "required_confirmations" field.
 	RequiredConfirmations int `json:"required_confirmations,omitempty"`
+	// ObservedAt holds the value of the "observed_at" field.
+	ObservedAt *time.Time `json:"observed_at,omitempty"`
+	// ReviewRequired holds the value of the "review_required" field.
+	ReviewRequired bool `json:"review_required,omitempty"`
+	// ReviewReason holds the value of the "review_reason" field.
+	ReviewReason *string `json:"review_reason,omitempty"`
+	// ReviewOpenedAt holds the value of the "review_opened_at" field.
+	ReviewOpenedAt *time.Time `json:"review_opened_at,omitempty"`
+	// ReviewResolvedAt holds the value of the "review_resolved_at" field.
+	ReviewResolvedAt *time.Time `json:"review_resolved_at,omitempty"`
+	// ReviewOpenedBy holds the value of the "review_opened_by" field.
+	ReviewOpenedBy *string `json:"review_opened_by,omitempty"`
+	// ReviewResolvedBy holds the value of the "review_resolved_by" field.
+	ReviewResolvedBy *string `json:"review_resolved_by,omitempty"`
+	// PolicyVersion holds the value of the "policy_version" field.
+	PolicyVersion int `json:"policy_version,omitempty"`
+	// SettlementTier holds the value of the "settlement_tier" field.
+	SettlementTier string `json:"settlement_tier,omitempty"`
 	// TransactionMetadata holds the value of the "transaction_metadata" field.
 	TransactionMetadata map[string]interface{} `json:"transaction_metadata,omitempty"`
 	// Worker identity holding the processing lease (ADR-0002)
 	LockedBy *string `json:"locked_by,omitempty"`
 	// Lease expiry; expired leases are reclaimable
 	LockedUntil *time.Time `json:"locked_until,omitempty"`
+	// Unique per lease acquisition; guards Save against stale writers
+	LeaseID *string `json:"lease_id,omitempty"`
 	// Version holds the value of the "version" field.
 	Version int32 `json:"version,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -109,11 +137,13 @@ func (*Deposit) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case deposit.FieldTransactionMetadata:
 			values[i] = new([]byte)
-		case deposit.FieldConfirmations, deposit.FieldRequiredConfirmations, deposit.FieldVersion:
+		case deposit.FieldReviewRequired:
+			values[i] = new(sql.NullBool)
+		case deposit.FieldConfirmations, deposit.FieldRequiredConfirmations, deposit.FieldPolicyVersion, deposit.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case deposit.FieldID, deposit.FieldCustomerID, deposit.FieldAddressID, deposit.FieldExternalTxID, deposit.FieldTxHash, deposit.FieldCurrency, deposit.FieldNetwork, deposit.FieldAmountAtomic, deposit.FieldStatus, deposit.FieldLockedBy:
+		case deposit.FieldID, deposit.FieldCustomerID, deposit.FieldAddressID, deposit.FieldWalletID, deposit.FieldCoinCode, deposit.FieldExternalTxID, deposit.FieldTxHash, deposit.FieldProviderState, deposit.FieldCurrency, deposit.FieldNetwork, deposit.FieldAmountAtomic, deposit.FieldNetworkFeeAtomic, deposit.FieldStatus, deposit.FieldReviewReason, deposit.FieldReviewOpenedBy, deposit.FieldReviewResolvedBy, deposit.FieldSettlementTier, deposit.FieldLockedBy, deposit.FieldLeaseID:
 			values[i] = new(sql.NullString)
-		case deposit.FieldLockedUntil, deposit.FieldCreatedAt, deposit.FieldUpdatedAt:
+		case deposit.FieldObservedAt, deposit.FieldReviewOpenedAt, deposit.FieldReviewResolvedAt, deposit.FieldLockedUntil, deposit.FieldCreatedAt, deposit.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -148,6 +178,18 @@ func (_m *Deposit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AddressID = value.String
 			}
+		case deposit.FieldWalletID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wallet_id", values[i])
+			} else if value.Valid {
+				_m.WalletID = value.String
+			}
+		case deposit.FieldCoinCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field coin_code", values[i])
+			} else if value.Valid {
+				_m.CoinCode = value.String
+			}
 		case deposit.FieldExternalTxID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field external_tx_id", values[i])
@@ -160,6 +202,13 @@ func (_m *Deposit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TxHash = new(string)
 				*_m.TxHash = value.String
+			}
+		case deposit.FieldProviderState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field provider_state", values[i])
+			} else if value.Valid {
+				_m.ProviderState = new(string)
+				*_m.ProviderState = value.String
 			}
 		case deposit.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -179,6 +228,13 @@ func (_m *Deposit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AmountAtomic = value.String
 			}
+		case deposit.FieldNetworkFeeAtomic:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field network_fee_atomic", values[i])
+			} else if value.Valid {
+				_m.NetworkFeeAtomic = new(string)
+				*_m.NetworkFeeAtomic = value.String
+			}
 		case deposit.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
@@ -189,13 +245,74 @@ func (_m *Deposit) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field confirmations", values[i])
 			} else if value.Valid {
-				_m.Confirmations = int(value.Int64)
+				_m.Confirmations = new(int)
+				*_m.Confirmations = int(value.Int64)
 			}
 		case deposit.FieldRequiredConfirmations:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field required_confirmations", values[i])
 			} else if value.Valid {
 				_m.RequiredConfirmations = int(value.Int64)
+			}
+		case deposit.FieldObservedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field observed_at", values[i])
+			} else if value.Valid {
+				_m.ObservedAt = new(time.Time)
+				*_m.ObservedAt = value.Time
+			}
+		case deposit.FieldReviewRequired:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field review_required", values[i])
+			} else if value.Valid {
+				_m.ReviewRequired = value.Bool
+			}
+		case deposit.FieldReviewReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field review_reason", values[i])
+			} else if value.Valid {
+				_m.ReviewReason = new(string)
+				*_m.ReviewReason = value.String
+			}
+		case deposit.FieldReviewOpenedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field review_opened_at", values[i])
+			} else if value.Valid {
+				_m.ReviewOpenedAt = new(time.Time)
+				*_m.ReviewOpenedAt = value.Time
+			}
+		case deposit.FieldReviewResolvedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field review_resolved_at", values[i])
+			} else if value.Valid {
+				_m.ReviewResolvedAt = new(time.Time)
+				*_m.ReviewResolvedAt = value.Time
+			}
+		case deposit.FieldReviewOpenedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field review_opened_by", values[i])
+			} else if value.Valid {
+				_m.ReviewOpenedBy = new(string)
+				*_m.ReviewOpenedBy = value.String
+			}
+		case deposit.FieldReviewResolvedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field review_resolved_by", values[i])
+			} else if value.Valid {
+				_m.ReviewResolvedBy = new(string)
+				*_m.ReviewResolvedBy = value.String
+			}
+		case deposit.FieldPolicyVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field policy_version", values[i])
+			} else if value.Valid {
+				_m.PolicyVersion = int(value.Int64)
+			}
+		case deposit.FieldSettlementTier:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field settlement_tier", values[i])
+			} else if value.Valid {
+				_m.SettlementTier = value.String
 			}
 		case deposit.FieldTransactionMetadata:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -218,6 +335,13 @@ func (_m *Deposit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LockedUntil = new(time.Time)
 				*_m.LockedUntil = value.Time
+			}
+		case deposit.FieldLeaseID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field lease_id", values[i])
+			} else if value.Valid {
+				_m.LeaseID = new(string)
+				*_m.LeaseID = value.String
 			}
 		case deposit.FieldVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -294,11 +418,22 @@ func (_m *Deposit) String() string {
 	builder.WriteString("address_id=")
 	builder.WriteString(_m.AddressID)
 	builder.WriteString(", ")
+	builder.WriteString("wallet_id=")
+	builder.WriteString(_m.WalletID)
+	builder.WriteString(", ")
+	builder.WriteString("coin_code=")
+	builder.WriteString(_m.CoinCode)
+	builder.WriteString(", ")
 	builder.WriteString("external_tx_id=")
 	builder.WriteString(_m.ExternalTxID)
 	builder.WriteString(", ")
 	if v := _m.TxHash; v != nil {
 		builder.WriteString("tx_hash=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ProviderState; v != nil {
+		builder.WriteString("provider_state=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
@@ -311,14 +446,60 @@ func (_m *Deposit) String() string {
 	builder.WriteString("amount_atomic=")
 	builder.WriteString(_m.AmountAtomic)
 	builder.WriteString(", ")
+	if v := _m.NetworkFeeAtomic; v != nil {
+		builder.WriteString("network_fee_atomic=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(_m.Status)
 	builder.WriteString(", ")
-	builder.WriteString("confirmations=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Confirmations))
+	if v := _m.Confirmations; v != nil {
+		builder.WriteString("confirmations=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("required_confirmations=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequiredConfirmations))
+	builder.WriteString(", ")
+	if v := _m.ObservedAt; v != nil {
+		builder.WriteString("observed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("review_required=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ReviewRequired))
+	builder.WriteString(", ")
+	if v := _m.ReviewReason; v != nil {
+		builder.WriteString("review_reason=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ReviewOpenedAt; v != nil {
+		builder.WriteString("review_opened_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ReviewResolvedAt; v != nil {
+		builder.WriteString("review_resolved_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ReviewOpenedBy; v != nil {
+		builder.WriteString("review_opened_by=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ReviewResolvedBy; v != nil {
+		builder.WriteString("review_resolved_by=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("policy_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PolicyVersion))
+	builder.WriteString(", ")
+	builder.WriteString("settlement_tier=")
+	builder.WriteString(_m.SettlementTier)
 	builder.WriteString(", ")
 	builder.WriteString("transaction_metadata=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TransactionMetadata))
@@ -331,6 +512,11 @@ func (_m *Deposit) String() string {
 	if v := _m.LockedUntil; v != nil {
 		builder.WriteString("locked_until=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.LeaseID; v != nil {
+		builder.WriteString("lease_id=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	builder.WriteString("version=")

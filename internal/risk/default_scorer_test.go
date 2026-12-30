@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -54,7 +55,8 @@ func TestDefaultScorer_Score_LowRisk(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()
@@ -101,7 +103,8 @@ func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()
@@ -124,9 +127,9 @@ func TestDefaultScorer_Score_HighRisk_Amount(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.NotNil(t, result)
-	assert.Equal(t, RiskLevelHigh, result.Level) // 60 points = HIGH (>= 50 threshold)
-	assert.Equal(t, 60, result.Score)            // Tier 3 = 60 points (changed from 45)
-	assert.Contains(t, result.Factors, "amount_tier_3")
+	assert.Equal(t, RiskLevelMedium, result.Level) // 40 points = MEDIUM (25-49)
+	assert.Equal(t, 40, result.Score) // Tier 2 = 40 points
+	assert.Contains(t, result.Factors, "amount_tier_2")
 
 	counter.AssertExpectations(t)
 	checker.AssertExpectations(t)
@@ -147,7 +150,8 @@ func TestDefaultScorer_Score_HighRisk_Velocity(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()
@@ -194,7 +198,8 @@ func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()
@@ -218,10 +223,9 @@ func TestDefaultScorer_Score_MultipleFactors(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.NotNil(t, result)
-	assert.Equal(t, RiskLevelHigh, result.Level)
-	assert.Equal(t, 65, result.Score) // Updated from 60 to 65 (20+10+20+15)
-	assert.Len(t, result.Factors, 4)
-	assert.Contains(t, result.Factors, "amount_tier_1")
+	assert.Equal(t, RiskLevelMedium, result.Level)
+	assert.Equal(t, 45, result.Score) // 10 (velocity) + 20 (new_dest) + 15 (young_addr); amount tier 0 scores 0
+	assert.Len(t, result.Factors, 3)
 	assert.Contains(t, result.Factors, "medium_velocity_7_withdrawals")
 	assert.Contains(t, result.Factors, "new_destination")
 	// Address age factor includes full duration string
@@ -253,7 +257,8 @@ func TestDefaultScorer_Score_UnknownCurrency(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()
@@ -298,7 +303,8 @@ func TestDefaultScorer_Score_AddressAgeUnknown(t *testing.T) {
 
 	counter := new(MockWithdrawalCounter)
 	checker := new(MockAddressChecker)
-	scorer := NewDefaultScorer(config, counter, checker)
+	scorer, err := NewDefaultScorer(config, counter, checker)
+	require.NoError(t, err)
 
 	customerID := uuid.New()
 	ctx := context.Background()

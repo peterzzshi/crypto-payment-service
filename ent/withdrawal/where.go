@@ -85,6 +85,21 @@ func TxHash(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldTxHash, v))
 }
 
+// ProviderTransferID applies equality check predicate on the "provider_transfer_id" field. It's identical to ProviderTransferIDEQ.
+func ProviderTransferID(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderTransferID, v))
+}
+
+// ProviderCoinCode applies equality check predicate on the "provider_coin_code" field. It's identical to ProviderCoinCodeEQ.
+func ProviderCoinCode(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderCoinCode, v))
+}
+
+// ProviderState applies equality check predicate on the "provider_state" field. It's identical to ProviderStateEQ.
+func ProviderState(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderState, v))
+}
+
 // Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
 func Currency(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldCurrency, v))
@@ -98,6 +113,11 @@ func Network(v string) predicate.Withdrawal {
 // AmountAtomic applies equality check predicate on the "amount_atomic" field. It's identical to AmountAtomicEQ.
 func AmountAtomic(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldAmountAtomic, v))
+}
+
+// NetworkFeeAtomic applies equality check predicate on the "network_fee_atomic" field. It's identical to NetworkFeeAtomicEQ.
+func NetworkFeeAtomic(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldNetworkFeeAtomic, v))
 }
 
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
@@ -115,6 +135,31 @@ func RequiredConfirmations(v int) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldRequiredConfirmations, v))
 }
 
+// ObservedAt applies equality check predicate on the "observed_at" field. It's identical to ObservedAtEQ.
+func ObservedAt(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// BroadcastAttemptID applies equality check predicate on the "broadcast_attempt_id" field. It's identical to BroadcastAttemptIDEQ.
+func BroadcastAttemptID(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastStartedAt applies equality check predicate on the "broadcast_started_at" field. It's identical to BroadcastStartedAtEQ.
+func BroadcastStartedAt(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldBroadcastStartedAt, v))
+}
+
+// NextReconcileAt applies equality check predicate on the "next_reconcile_at" field. It's identical to NextReconcileAtEQ.
+func NextReconcileAt(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldNextReconcileAt, v))
+}
+
+// LookupCount applies equality check predicate on the "lookup_count" field. It's identical to LookupCountEQ.
+func LookupCount(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldLookupCount, v))
+}
+
 // RetryCount applies equality check predicate on the "retry_count" field. It's identical to RetryCountEQ.
 func RetryCount(v int) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldRetryCount, v))
@@ -130,6 +175,66 @@ func FailureReason(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldFailureReason, v))
 }
 
+// ReviewRequired applies equality check predicate on the "review_required" field. It's identical to ReviewRequiredEQ.
+func ReviewRequired(v bool) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewRequired, v))
+}
+
+// ReviewReason applies equality check predicate on the "review_reason" field. It's identical to ReviewReasonEQ.
+func ReviewReason(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewReason, v))
+}
+
+// ReviewOpenedAt applies equality check predicate on the "review_opened_at" field. It's identical to ReviewOpenedAtEQ.
+func ReviewOpenedAt(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewResolvedAt applies equality check predicate on the "review_resolved_at" field. It's identical to ReviewResolvedAtEQ.
+func ReviewResolvedAt(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewOpenedBy applies equality check predicate on the "review_opened_by" field. It's identical to ReviewOpenedByEQ.
+func ReviewOpenedBy(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewResolvedBy applies equality check predicate on the "review_resolved_by" field. It's identical to ReviewResolvedByEQ.
+func ReviewResolvedBy(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewResolvedBy, v))
+}
+
+// PolicyVersion applies equality check predicate on the "policy_version" field. It's identical to PolicyVersionEQ.
+func PolicyVersion(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldPolicyVersion, v))
+}
+
+// SettlementTier applies equality check predicate on the "settlement_tier" field. It's identical to SettlementTierEQ.
+func SettlementTier(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldSettlementTier, v))
+}
+
+// RiskScore applies equality check predicate on the "risk_score" field. It's identical to RiskScoreEQ.
+func RiskScore(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRiskScore, v))
+}
+
+// RiskLevel applies equality check predicate on the "risk_level" field. It's identical to RiskLevelEQ.
+func RiskLevel(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRiskLevel, v))
+}
+
+// ApprovalCount applies equality check predicate on the "approval_count" field. It's identical to ApprovalCountEQ.
+func ApprovalCount(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldApprovalCount, v))
+}
+
+// RequiredApprovals applies equality check predicate on the "required_approvals" field. It's identical to RequiredApprovalsEQ.
+func RequiredApprovals(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRequiredApprovals, v))
+}
+
 // LockedBy applies equality check predicate on the "locked_by" field. It's identical to LockedByEQ.
 func LockedBy(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldLockedBy, v))
@@ -138,6 +243,11 @@ func LockedBy(v string) predicate.Withdrawal {
 // LockedUntil applies equality check predicate on the "locked_until" field. It's identical to LockedUntilEQ.
 func LockedUntil(v time.Time) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldLockedUntil, v))
+}
+
+// LeaseID applies equality check predicate on the "lease_id" field. It's identical to LeaseIDEQ.
+func LeaseID(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldLeaseID, v))
 }
 
 // Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
@@ -425,6 +535,231 @@ func TxHashContainsFold(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldContainsFold(FieldTxHash, v))
 }
 
+// ProviderTransferIDEQ applies the EQ predicate on the "provider_transfer_id" field.
+func ProviderTransferIDEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDNEQ applies the NEQ predicate on the "provider_transfer_id" field.
+func ProviderTransferIDNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDIn applies the In predicate on the "provider_transfer_id" field.
+func ProviderTransferIDIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldProviderTransferID, vs...))
+}
+
+// ProviderTransferIDNotIn applies the NotIn predicate on the "provider_transfer_id" field.
+func ProviderTransferIDNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldProviderTransferID, vs...))
+}
+
+// ProviderTransferIDGT applies the GT predicate on the "provider_transfer_id" field.
+func ProviderTransferIDGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDGTE applies the GTE predicate on the "provider_transfer_id" field.
+func ProviderTransferIDGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDLT applies the LT predicate on the "provider_transfer_id" field.
+func ProviderTransferIDLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDLTE applies the LTE predicate on the "provider_transfer_id" field.
+func ProviderTransferIDLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDContains applies the Contains predicate on the "provider_transfer_id" field.
+func ProviderTransferIDContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDHasPrefix applies the HasPrefix predicate on the "provider_transfer_id" field.
+func ProviderTransferIDHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDHasSuffix applies the HasSuffix predicate on the "provider_transfer_id" field.
+func ProviderTransferIDHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDIsNil applies the IsNil predicate on the "provider_transfer_id" field.
+func ProviderTransferIDIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldProviderTransferID))
+}
+
+// ProviderTransferIDNotNil applies the NotNil predicate on the "provider_transfer_id" field.
+func ProviderTransferIDNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldProviderTransferID))
+}
+
+// ProviderTransferIDEqualFold applies the EqualFold predicate on the "provider_transfer_id" field.
+func ProviderTransferIDEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldProviderTransferID, v))
+}
+
+// ProviderTransferIDContainsFold applies the ContainsFold predicate on the "provider_transfer_id" field.
+func ProviderTransferIDContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldProviderTransferID, v))
+}
+
+// ProviderCoinCodeEQ applies the EQ predicate on the "provider_coin_code" field.
+func ProviderCoinCodeEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeNEQ applies the NEQ predicate on the "provider_coin_code" field.
+func ProviderCoinCodeNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeIn applies the In predicate on the "provider_coin_code" field.
+func ProviderCoinCodeIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldProviderCoinCode, vs...))
+}
+
+// ProviderCoinCodeNotIn applies the NotIn predicate on the "provider_coin_code" field.
+func ProviderCoinCodeNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldProviderCoinCode, vs...))
+}
+
+// ProviderCoinCodeGT applies the GT predicate on the "provider_coin_code" field.
+func ProviderCoinCodeGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeGTE applies the GTE predicate on the "provider_coin_code" field.
+func ProviderCoinCodeGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeLT applies the LT predicate on the "provider_coin_code" field.
+func ProviderCoinCodeLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeLTE applies the LTE predicate on the "provider_coin_code" field.
+func ProviderCoinCodeLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeContains applies the Contains predicate on the "provider_coin_code" field.
+func ProviderCoinCodeContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeHasPrefix applies the HasPrefix predicate on the "provider_coin_code" field.
+func ProviderCoinCodeHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeHasSuffix applies the HasSuffix predicate on the "provider_coin_code" field.
+func ProviderCoinCodeHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeIsNil applies the IsNil predicate on the "provider_coin_code" field.
+func ProviderCoinCodeIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldProviderCoinCode))
+}
+
+// ProviderCoinCodeNotNil applies the NotNil predicate on the "provider_coin_code" field.
+func ProviderCoinCodeNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldProviderCoinCode))
+}
+
+// ProviderCoinCodeEqualFold applies the EqualFold predicate on the "provider_coin_code" field.
+func ProviderCoinCodeEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldProviderCoinCode, v))
+}
+
+// ProviderCoinCodeContainsFold applies the ContainsFold predicate on the "provider_coin_code" field.
+func ProviderCoinCodeContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldProviderCoinCode, v))
+}
+
+// ProviderStateEQ applies the EQ predicate on the "provider_state" field.
+func ProviderStateEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldProviderState, v))
+}
+
+// ProviderStateNEQ applies the NEQ predicate on the "provider_state" field.
+func ProviderStateNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldProviderState, v))
+}
+
+// ProviderStateIn applies the In predicate on the "provider_state" field.
+func ProviderStateIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldProviderState, vs...))
+}
+
+// ProviderStateNotIn applies the NotIn predicate on the "provider_state" field.
+func ProviderStateNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldProviderState, vs...))
+}
+
+// ProviderStateGT applies the GT predicate on the "provider_state" field.
+func ProviderStateGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldProviderState, v))
+}
+
+// ProviderStateGTE applies the GTE predicate on the "provider_state" field.
+func ProviderStateGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldProviderState, v))
+}
+
+// ProviderStateLT applies the LT predicate on the "provider_state" field.
+func ProviderStateLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldProviderState, v))
+}
+
+// ProviderStateLTE applies the LTE predicate on the "provider_state" field.
+func ProviderStateLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldProviderState, v))
+}
+
+// ProviderStateContains applies the Contains predicate on the "provider_state" field.
+func ProviderStateContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldProviderState, v))
+}
+
+// ProviderStateHasPrefix applies the HasPrefix predicate on the "provider_state" field.
+func ProviderStateHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldProviderState, v))
+}
+
+// ProviderStateHasSuffix applies the HasSuffix predicate on the "provider_state" field.
+func ProviderStateHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldProviderState, v))
+}
+
+// ProviderStateIsNil applies the IsNil predicate on the "provider_state" field.
+func ProviderStateIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldProviderState))
+}
+
+// ProviderStateNotNil applies the NotNil predicate on the "provider_state" field.
+func ProviderStateNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldProviderState))
+}
+
+// ProviderStateEqualFold applies the EqualFold predicate on the "provider_state" field.
+func ProviderStateEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldProviderState, v))
+}
+
+// ProviderStateContainsFold applies the ContainsFold predicate on the "provider_state" field.
+func ProviderStateContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldProviderState, v))
+}
+
 // CurrencyEQ applies the EQ predicate on the "currency" field.
 func CurrencyEQ(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldCurrency, v))
@@ -620,6 +955,81 @@ func AmountAtomicContainsFold(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldContainsFold(FieldAmountAtomic, v))
 }
 
+// NetworkFeeAtomicEQ applies the EQ predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicNEQ applies the NEQ predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicIn applies the In predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldNetworkFeeAtomic, vs...))
+}
+
+// NetworkFeeAtomicNotIn applies the NotIn predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldNetworkFeeAtomic, vs...))
+}
+
+// NetworkFeeAtomicGT applies the GT predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicGTE applies the GTE predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicLT applies the LT predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicLTE applies the LTE predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicContains applies the Contains predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicHasPrefix applies the HasPrefix predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicHasSuffix applies the HasSuffix predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicIsNil applies the IsNil predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldNetworkFeeAtomic))
+}
+
+// NetworkFeeAtomicNotNil applies the NotNil predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldNetworkFeeAtomic))
+}
+
+// NetworkFeeAtomicEqualFold applies the EqualFold predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldNetworkFeeAtomic, v))
+}
+
+// NetworkFeeAtomicContainsFold applies the ContainsFold predicate on the "network_fee_atomic" field.
+func NetworkFeeAtomicContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldNetworkFeeAtomic, v))
+}
+
 // StatusEQ applies the EQ predicate on the "status" field.
 func StatusEQ(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldStatus, v))
@@ -725,6 +1135,16 @@ func ConfirmationsLTE(v int) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldLTE(FieldConfirmations, v))
 }
 
+// ConfirmationsIsNil applies the IsNil predicate on the "confirmations" field.
+func ConfirmationsIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldConfirmations))
+}
+
+// ConfirmationsNotNil applies the NotNil predicate on the "confirmations" field.
+func ConfirmationsNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldConfirmations))
+}
+
 // RequiredConfirmationsEQ applies the EQ predicate on the "required_confirmations" field.
 func RequiredConfirmationsEQ(v int) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldEQ(FieldRequiredConfirmations, v))
@@ -763,6 +1183,271 @@ func RequiredConfirmationsLT(v int) predicate.Withdrawal {
 // RequiredConfirmationsLTE applies the LTE predicate on the "required_confirmations" field.
 func RequiredConfirmationsLTE(v int) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldLTE(FieldRequiredConfirmations, v))
+}
+
+// ObservedAtEQ applies the EQ predicate on the "observed_at" field.
+func ObservedAtEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// ObservedAtNEQ applies the NEQ predicate on the "observed_at" field.
+func ObservedAtNEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldObservedAt, v))
+}
+
+// ObservedAtIn applies the In predicate on the "observed_at" field.
+func ObservedAtIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldObservedAt, vs...))
+}
+
+// ObservedAtNotIn applies the NotIn predicate on the "observed_at" field.
+func ObservedAtNotIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldObservedAt, vs...))
+}
+
+// ObservedAtGT applies the GT predicate on the "observed_at" field.
+func ObservedAtGT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldObservedAt, v))
+}
+
+// ObservedAtGTE applies the GTE predicate on the "observed_at" field.
+func ObservedAtGTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldObservedAt, v))
+}
+
+// ObservedAtLT applies the LT predicate on the "observed_at" field.
+func ObservedAtLT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldObservedAt, v))
+}
+
+// ObservedAtLTE applies the LTE predicate on the "observed_at" field.
+func ObservedAtLTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldObservedAt, v))
+}
+
+// ObservedAtIsNil applies the IsNil predicate on the "observed_at" field.
+func ObservedAtIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldObservedAt))
+}
+
+// ObservedAtNotNil applies the NotNil predicate on the "observed_at" field.
+func ObservedAtNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldObservedAt))
+}
+
+// BroadcastAttemptIDEQ applies the EQ predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDNEQ applies the NEQ predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDIn applies the In predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldBroadcastAttemptID, vs...))
+}
+
+// BroadcastAttemptIDNotIn applies the NotIn predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldBroadcastAttemptID, vs...))
+}
+
+// BroadcastAttemptIDGT applies the GT predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDGTE applies the GTE predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDLT applies the LT predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDLTE applies the LTE predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDContains applies the Contains predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDHasPrefix applies the HasPrefix predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDHasSuffix applies the HasSuffix predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDIsNil applies the IsNil predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldBroadcastAttemptID))
+}
+
+// BroadcastAttemptIDNotNil applies the NotNil predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldBroadcastAttemptID))
+}
+
+// BroadcastAttemptIDEqualFold applies the EqualFold predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastAttemptIDContainsFold applies the ContainsFold predicate on the "broadcast_attempt_id" field.
+func BroadcastAttemptIDContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldBroadcastAttemptID, v))
+}
+
+// BroadcastStartedAtEQ applies the EQ predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtNEQ applies the NEQ predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtNEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtIn applies the In predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldBroadcastStartedAt, vs...))
+}
+
+// BroadcastStartedAtNotIn applies the NotIn predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtNotIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldBroadcastStartedAt, vs...))
+}
+
+// BroadcastStartedAtGT applies the GT predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtGT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtGTE applies the GTE predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtGTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtLT applies the LT predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtLT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtLTE applies the LTE predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtLTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldBroadcastStartedAt, v))
+}
+
+// BroadcastStartedAtIsNil applies the IsNil predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldBroadcastStartedAt))
+}
+
+// BroadcastStartedAtNotNil applies the NotNil predicate on the "broadcast_started_at" field.
+func BroadcastStartedAtNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldBroadcastStartedAt))
+}
+
+// NextReconcileAtEQ applies the EQ predicate on the "next_reconcile_at" field.
+func NextReconcileAtEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtNEQ applies the NEQ predicate on the "next_reconcile_at" field.
+func NextReconcileAtNEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtIn applies the In predicate on the "next_reconcile_at" field.
+func NextReconcileAtIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldNextReconcileAt, vs...))
+}
+
+// NextReconcileAtNotIn applies the NotIn predicate on the "next_reconcile_at" field.
+func NextReconcileAtNotIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldNextReconcileAt, vs...))
+}
+
+// NextReconcileAtGT applies the GT predicate on the "next_reconcile_at" field.
+func NextReconcileAtGT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtGTE applies the GTE predicate on the "next_reconcile_at" field.
+func NextReconcileAtGTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtLT applies the LT predicate on the "next_reconcile_at" field.
+func NextReconcileAtLT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtLTE applies the LTE predicate on the "next_reconcile_at" field.
+func NextReconcileAtLTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldNextReconcileAt, v))
+}
+
+// NextReconcileAtIsNil applies the IsNil predicate on the "next_reconcile_at" field.
+func NextReconcileAtIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldNextReconcileAt))
+}
+
+// NextReconcileAtNotNil applies the NotNil predicate on the "next_reconcile_at" field.
+func NextReconcileAtNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldNextReconcileAt))
+}
+
+// LookupCountEQ applies the EQ predicate on the "lookup_count" field.
+func LookupCountEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldLookupCount, v))
+}
+
+// LookupCountNEQ applies the NEQ predicate on the "lookup_count" field.
+func LookupCountNEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldLookupCount, v))
+}
+
+// LookupCountIn applies the In predicate on the "lookup_count" field.
+func LookupCountIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldLookupCount, vs...))
+}
+
+// LookupCountNotIn applies the NotIn predicate on the "lookup_count" field.
+func LookupCountNotIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldLookupCount, vs...))
+}
+
+// LookupCountGT applies the GT predicate on the "lookup_count" field.
+func LookupCountGT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldLookupCount, v))
+}
+
+// LookupCountGTE applies the GTE predicate on the "lookup_count" field.
+func LookupCountGTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldLookupCount, v))
+}
+
+// LookupCountLT applies the LT predicate on the "lookup_count" field.
+func LookupCountLT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldLookupCount, v))
+}
+
+// LookupCountLTE applies the LTE predicate on the "lookup_count" field.
+func LookupCountLTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldLookupCount, v))
 }
 
 // RetryCountEQ applies the EQ predicate on the "retry_count" field.
@@ -930,6 +1615,641 @@ func FailureReasonContainsFold(v string) predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldContainsFold(FieldFailureReason, v))
 }
 
+// ReviewRequiredEQ applies the EQ predicate on the "review_required" field.
+func ReviewRequiredEQ(v bool) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewRequired, v))
+}
+
+// ReviewRequiredNEQ applies the NEQ predicate on the "review_required" field.
+func ReviewRequiredNEQ(v bool) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewRequired, v))
+}
+
+// ReviewReasonEQ applies the EQ predicate on the "review_reason" field.
+func ReviewReasonEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewReason, v))
+}
+
+// ReviewReasonNEQ applies the NEQ predicate on the "review_reason" field.
+func ReviewReasonNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewReason, v))
+}
+
+// ReviewReasonIn applies the In predicate on the "review_reason" field.
+func ReviewReasonIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldReviewReason, vs...))
+}
+
+// ReviewReasonNotIn applies the NotIn predicate on the "review_reason" field.
+func ReviewReasonNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldReviewReason, vs...))
+}
+
+// ReviewReasonGT applies the GT predicate on the "review_reason" field.
+func ReviewReasonGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldReviewReason, v))
+}
+
+// ReviewReasonGTE applies the GTE predicate on the "review_reason" field.
+func ReviewReasonGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldReviewReason, v))
+}
+
+// ReviewReasonLT applies the LT predicate on the "review_reason" field.
+func ReviewReasonLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldReviewReason, v))
+}
+
+// ReviewReasonLTE applies the LTE predicate on the "review_reason" field.
+func ReviewReasonLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldReviewReason, v))
+}
+
+// ReviewReasonContains applies the Contains predicate on the "review_reason" field.
+func ReviewReasonContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldReviewReason, v))
+}
+
+// ReviewReasonHasPrefix applies the HasPrefix predicate on the "review_reason" field.
+func ReviewReasonHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldReviewReason, v))
+}
+
+// ReviewReasonHasSuffix applies the HasSuffix predicate on the "review_reason" field.
+func ReviewReasonHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldReviewReason, v))
+}
+
+// ReviewReasonIsNil applies the IsNil predicate on the "review_reason" field.
+func ReviewReasonIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldReviewReason))
+}
+
+// ReviewReasonNotNil applies the NotNil predicate on the "review_reason" field.
+func ReviewReasonNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldReviewReason))
+}
+
+// ReviewReasonEqualFold applies the EqualFold predicate on the "review_reason" field.
+func ReviewReasonEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldReviewReason, v))
+}
+
+// ReviewReasonContainsFold applies the ContainsFold predicate on the "review_reason" field.
+func ReviewReasonContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldReviewReason, v))
+}
+
+// ReviewOpenedAtEQ applies the EQ predicate on the "review_opened_at" field.
+func ReviewOpenedAtEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtNEQ applies the NEQ predicate on the "review_opened_at" field.
+func ReviewOpenedAtNEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtIn applies the In predicate on the "review_opened_at" field.
+func ReviewOpenedAtIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldReviewOpenedAt, vs...))
+}
+
+// ReviewOpenedAtNotIn applies the NotIn predicate on the "review_opened_at" field.
+func ReviewOpenedAtNotIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldReviewOpenedAt, vs...))
+}
+
+// ReviewOpenedAtGT applies the GT predicate on the "review_opened_at" field.
+func ReviewOpenedAtGT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtGTE applies the GTE predicate on the "review_opened_at" field.
+func ReviewOpenedAtGTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtLT applies the LT predicate on the "review_opened_at" field.
+func ReviewOpenedAtLT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtLTE applies the LTE predicate on the "review_opened_at" field.
+func ReviewOpenedAtLTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldReviewOpenedAt, v))
+}
+
+// ReviewOpenedAtIsNil applies the IsNil predicate on the "review_opened_at" field.
+func ReviewOpenedAtIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldReviewOpenedAt))
+}
+
+// ReviewOpenedAtNotNil applies the NotNil predicate on the "review_opened_at" field.
+func ReviewOpenedAtNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldReviewOpenedAt))
+}
+
+// ReviewResolvedAtEQ applies the EQ predicate on the "review_resolved_at" field.
+func ReviewResolvedAtEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtNEQ applies the NEQ predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNEQ(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtIn applies the In predicate on the "review_resolved_at" field.
+func ReviewResolvedAtIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldReviewResolvedAt, vs...))
+}
+
+// ReviewResolvedAtNotIn applies the NotIn predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNotIn(vs ...time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldReviewResolvedAt, vs...))
+}
+
+// ReviewResolvedAtGT applies the GT predicate on the "review_resolved_at" field.
+func ReviewResolvedAtGT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtGTE applies the GTE predicate on the "review_resolved_at" field.
+func ReviewResolvedAtGTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtLT applies the LT predicate on the "review_resolved_at" field.
+func ReviewResolvedAtLT(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtLTE applies the LTE predicate on the "review_resolved_at" field.
+func ReviewResolvedAtLTE(v time.Time) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldReviewResolvedAt, v))
+}
+
+// ReviewResolvedAtIsNil applies the IsNil predicate on the "review_resolved_at" field.
+func ReviewResolvedAtIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldReviewResolvedAt))
+}
+
+// ReviewResolvedAtNotNil applies the NotNil predicate on the "review_resolved_at" field.
+func ReviewResolvedAtNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldReviewResolvedAt))
+}
+
+// ReviewOpenedByEQ applies the EQ predicate on the "review_opened_by" field.
+func ReviewOpenedByEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByNEQ applies the NEQ predicate on the "review_opened_by" field.
+func ReviewOpenedByNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByIn applies the In predicate on the "review_opened_by" field.
+func ReviewOpenedByIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldReviewOpenedBy, vs...))
+}
+
+// ReviewOpenedByNotIn applies the NotIn predicate on the "review_opened_by" field.
+func ReviewOpenedByNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldReviewOpenedBy, vs...))
+}
+
+// ReviewOpenedByGT applies the GT predicate on the "review_opened_by" field.
+func ReviewOpenedByGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByGTE applies the GTE predicate on the "review_opened_by" field.
+func ReviewOpenedByGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByLT applies the LT predicate on the "review_opened_by" field.
+func ReviewOpenedByLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByLTE applies the LTE predicate on the "review_opened_by" field.
+func ReviewOpenedByLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByContains applies the Contains predicate on the "review_opened_by" field.
+func ReviewOpenedByContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByHasPrefix applies the HasPrefix predicate on the "review_opened_by" field.
+func ReviewOpenedByHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByHasSuffix applies the HasSuffix predicate on the "review_opened_by" field.
+func ReviewOpenedByHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByIsNil applies the IsNil predicate on the "review_opened_by" field.
+func ReviewOpenedByIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldReviewOpenedBy))
+}
+
+// ReviewOpenedByNotNil applies the NotNil predicate on the "review_opened_by" field.
+func ReviewOpenedByNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldReviewOpenedBy))
+}
+
+// ReviewOpenedByEqualFold applies the EqualFold predicate on the "review_opened_by" field.
+func ReviewOpenedByEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldReviewOpenedBy, v))
+}
+
+// ReviewOpenedByContainsFold applies the ContainsFold predicate on the "review_opened_by" field.
+func ReviewOpenedByContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldReviewOpenedBy, v))
+}
+
+// ReviewResolvedByEQ applies the EQ predicate on the "review_resolved_by" field.
+func ReviewResolvedByEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByNEQ applies the NEQ predicate on the "review_resolved_by" field.
+func ReviewResolvedByNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByIn applies the In predicate on the "review_resolved_by" field.
+func ReviewResolvedByIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldReviewResolvedBy, vs...))
+}
+
+// ReviewResolvedByNotIn applies the NotIn predicate on the "review_resolved_by" field.
+func ReviewResolvedByNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldReviewResolvedBy, vs...))
+}
+
+// ReviewResolvedByGT applies the GT predicate on the "review_resolved_by" field.
+func ReviewResolvedByGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByGTE applies the GTE predicate on the "review_resolved_by" field.
+func ReviewResolvedByGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByLT applies the LT predicate on the "review_resolved_by" field.
+func ReviewResolvedByLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByLTE applies the LTE predicate on the "review_resolved_by" field.
+func ReviewResolvedByLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByContains applies the Contains predicate on the "review_resolved_by" field.
+func ReviewResolvedByContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByHasPrefix applies the HasPrefix predicate on the "review_resolved_by" field.
+func ReviewResolvedByHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByHasSuffix applies the HasSuffix predicate on the "review_resolved_by" field.
+func ReviewResolvedByHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByIsNil applies the IsNil predicate on the "review_resolved_by" field.
+func ReviewResolvedByIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldReviewResolvedBy))
+}
+
+// ReviewResolvedByNotNil applies the NotNil predicate on the "review_resolved_by" field.
+func ReviewResolvedByNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldReviewResolvedBy))
+}
+
+// ReviewResolvedByEqualFold applies the EqualFold predicate on the "review_resolved_by" field.
+func ReviewResolvedByEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldReviewResolvedBy, v))
+}
+
+// ReviewResolvedByContainsFold applies the ContainsFold predicate on the "review_resolved_by" field.
+func ReviewResolvedByContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldReviewResolvedBy, v))
+}
+
+// PolicyVersionEQ applies the EQ predicate on the "policy_version" field.
+func PolicyVersionEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldPolicyVersion, v))
+}
+
+// PolicyVersionNEQ applies the NEQ predicate on the "policy_version" field.
+func PolicyVersionNEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldPolicyVersion, v))
+}
+
+// PolicyVersionIn applies the In predicate on the "policy_version" field.
+func PolicyVersionIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldPolicyVersion, vs...))
+}
+
+// PolicyVersionNotIn applies the NotIn predicate on the "policy_version" field.
+func PolicyVersionNotIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldPolicyVersion, vs...))
+}
+
+// PolicyVersionGT applies the GT predicate on the "policy_version" field.
+func PolicyVersionGT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldPolicyVersion, v))
+}
+
+// PolicyVersionGTE applies the GTE predicate on the "policy_version" field.
+func PolicyVersionGTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldPolicyVersion, v))
+}
+
+// PolicyVersionLT applies the LT predicate on the "policy_version" field.
+func PolicyVersionLT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldPolicyVersion, v))
+}
+
+// PolicyVersionLTE applies the LTE predicate on the "policy_version" field.
+func PolicyVersionLTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldPolicyVersion, v))
+}
+
+// SettlementTierEQ applies the EQ predicate on the "settlement_tier" field.
+func SettlementTierEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldSettlementTier, v))
+}
+
+// SettlementTierNEQ applies the NEQ predicate on the "settlement_tier" field.
+func SettlementTierNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldSettlementTier, v))
+}
+
+// SettlementTierIn applies the In predicate on the "settlement_tier" field.
+func SettlementTierIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldSettlementTier, vs...))
+}
+
+// SettlementTierNotIn applies the NotIn predicate on the "settlement_tier" field.
+func SettlementTierNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldSettlementTier, vs...))
+}
+
+// SettlementTierGT applies the GT predicate on the "settlement_tier" field.
+func SettlementTierGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldSettlementTier, v))
+}
+
+// SettlementTierGTE applies the GTE predicate on the "settlement_tier" field.
+func SettlementTierGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldSettlementTier, v))
+}
+
+// SettlementTierLT applies the LT predicate on the "settlement_tier" field.
+func SettlementTierLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldSettlementTier, v))
+}
+
+// SettlementTierLTE applies the LTE predicate on the "settlement_tier" field.
+func SettlementTierLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldSettlementTier, v))
+}
+
+// SettlementTierContains applies the Contains predicate on the "settlement_tier" field.
+func SettlementTierContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldSettlementTier, v))
+}
+
+// SettlementTierHasPrefix applies the HasPrefix predicate on the "settlement_tier" field.
+func SettlementTierHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldSettlementTier, v))
+}
+
+// SettlementTierHasSuffix applies the HasSuffix predicate on the "settlement_tier" field.
+func SettlementTierHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldSettlementTier, v))
+}
+
+// SettlementTierEqualFold applies the EqualFold predicate on the "settlement_tier" field.
+func SettlementTierEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldSettlementTier, v))
+}
+
+// SettlementTierContainsFold applies the ContainsFold predicate on the "settlement_tier" field.
+func SettlementTierContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldSettlementTier, v))
+}
+
+// RiskScoreEQ applies the EQ predicate on the "risk_score" field.
+func RiskScoreEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRiskScore, v))
+}
+
+// RiskScoreNEQ applies the NEQ predicate on the "risk_score" field.
+func RiskScoreNEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldRiskScore, v))
+}
+
+// RiskScoreIn applies the In predicate on the "risk_score" field.
+func RiskScoreIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldRiskScore, vs...))
+}
+
+// RiskScoreNotIn applies the NotIn predicate on the "risk_score" field.
+func RiskScoreNotIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldRiskScore, vs...))
+}
+
+// RiskScoreGT applies the GT predicate on the "risk_score" field.
+func RiskScoreGT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldRiskScore, v))
+}
+
+// RiskScoreGTE applies the GTE predicate on the "risk_score" field.
+func RiskScoreGTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldRiskScore, v))
+}
+
+// RiskScoreLT applies the LT predicate on the "risk_score" field.
+func RiskScoreLT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldRiskScore, v))
+}
+
+// RiskScoreLTE applies the LTE predicate on the "risk_score" field.
+func RiskScoreLTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldRiskScore, v))
+}
+
+// RiskFactorsIsNil applies the IsNil predicate on the "risk_factors" field.
+func RiskFactorsIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldRiskFactors))
+}
+
+// RiskFactorsNotNil applies the NotNil predicate on the "risk_factors" field.
+func RiskFactorsNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldRiskFactors))
+}
+
+// RiskLevelEQ applies the EQ predicate on the "risk_level" field.
+func RiskLevelEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRiskLevel, v))
+}
+
+// RiskLevelNEQ applies the NEQ predicate on the "risk_level" field.
+func RiskLevelNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldRiskLevel, v))
+}
+
+// RiskLevelIn applies the In predicate on the "risk_level" field.
+func RiskLevelIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldRiskLevel, vs...))
+}
+
+// RiskLevelNotIn applies the NotIn predicate on the "risk_level" field.
+func RiskLevelNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldRiskLevel, vs...))
+}
+
+// RiskLevelGT applies the GT predicate on the "risk_level" field.
+func RiskLevelGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldRiskLevel, v))
+}
+
+// RiskLevelGTE applies the GTE predicate on the "risk_level" field.
+func RiskLevelGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldRiskLevel, v))
+}
+
+// RiskLevelLT applies the LT predicate on the "risk_level" field.
+func RiskLevelLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldRiskLevel, v))
+}
+
+// RiskLevelLTE applies the LTE predicate on the "risk_level" field.
+func RiskLevelLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldRiskLevel, v))
+}
+
+// RiskLevelContains applies the Contains predicate on the "risk_level" field.
+func RiskLevelContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldRiskLevel, v))
+}
+
+// RiskLevelHasPrefix applies the HasPrefix predicate on the "risk_level" field.
+func RiskLevelHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldRiskLevel, v))
+}
+
+// RiskLevelHasSuffix applies the HasSuffix predicate on the "risk_level" field.
+func RiskLevelHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldRiskLevel, v))
+}
+
+// RiskLevelEqualFold applies the EqualFold predicate on the "risk_level" field.
+func RiskLevelEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldRiskLevel, v))
+}
+
+// RiskLevelContainsFold applies the ContainsFold predicate on the "risk_level" field.
+func RiskLevelContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldRiskLevel, v))
+}
+
+// ApprovalCountEQ applies the EQ predicate on the "approval_count" field.
+func ApprovalCountEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldApprovalCount, v))
+}
+
+// ApprovalCountNEQ applies the NEQ predicate on the "approval_count" field.
+func ApprovalCountNEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldApprovalCount, v))
+}
+
+// ApprovalCountIn applies the In predicate on the "approval_count" field.
+func ApprovalCountIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldApprovalCount, vs...))
+}
+
+// ApprovalCountNotIn applies the NotIn predicate on the "approval_count" field.
+func ApprovalCountNotIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldApprovalCount, vs...))
+}
+
+// ApprovalCountGT applies the GT predicate on the "approval_count" field.
+func ApprovalCountGT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldApprovalCount, v))
+}
+
+// ApprovalCountGTE applies the GTE predicate on the "approval_count" field.
+func ApprovalCountGTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldApprovalCount, v))
+}
+
+// ApprovalCountLT applies the LT predicate on the "approval_count" field.
+func ApprovalCountLT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldApprovalCount, v))
+}
+
+// ApprovalCountLTE applies the LTE predicate on the "approval_count" field.
+func ApprovalCountLTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldApprovalCount, v))
+}
+
+// RequiredApprovalsEQ applies the EQ predicate on the "required_approvals" field.
+func RequiredApprovalsEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldRequiredApprovals, v))
+}
+
+// RequiredApprovalsNEQ applies the NEQ predicate on the "required_approvals" field.
+func RequiredApprovalsNEQ(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldRequiredApprovals, v))
+}
+
+// RequiredApprovalsIn applies the In predicate on the "required_approvals" field.
+func RequiredApprovalsIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldRequiredApprovals, vs...))
+}
+
+// RequiredApprovalsNotIn applies the NotIn predicate on the "required_approvals" field.
+func RequiredApprovalsNotIn(vs ...int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldRequiredApprovals, vs...))
+}
+
+// RequiredApprovalsGT applies the GT predicate on the "required_approvals" field.
+func RequiredApprovalsGT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldRequiredApprovals, v))
+}
+
+// RequiredApprovalsGTE applies the GTE predicate on the "required_approvals" field.
+func RequiredApprovalsGTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldRequiredApprovals, v))
+}
+
+// RequiredApprovalsLT applies the LT predicate on the "required_approvals" field.
+func RequiredApprovalsLT(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldRequiredApprovals, v))
+}
+
+// RequiredApprovalsLTE applies the LTE predicate on the "required_approvals" field.
+func RequiredApprovalsLTE(v int) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldRequiredApprovals, v))
+}
+
 // TransactionMetadataIsNil applies the IsNil predicate on the "transaction_metadata" field.
 func TransactionMetadataIsNil() predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldIsNull(FieldTransactionMetadata))
@@ -1063,6 +2383,81 @@ func LockedUntilIsNil() predicate.Withdrawal {
 // LockedUntilNotNil applies the NotNil predicate on the "locked_until" field.
 func LockedUntilNotNil() predicate.Withdrawal {
 	return predicate.Withdrawal(sql.FieldNotNull(FieldLockedUntil))
+}
+
+// LeaseIDEQ applies the EQ predicate on the "lease_id" field.
+func LeaseIDEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEQ(FieldLeaseID, v))
+}
+
+// LeaseIDNEQ applies the NEQ predicate on the "lease_id" field.
+func LeaseIDNEQ(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNEQ(FieldLeaseID, v))
+}
+
+// LeaseIDIn applies the In predicate on the "lease_id" field.
+func LeaseIDIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIn(FieldLeaseID, vs...))
+}
+
+// LeaseIDNotIn applies the NotIn predicate on the "lease_id" field.
+func LeaseIDNotIn(vs ...string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotIn(FieldLeaseID, vs...))
+}
+
+// LeaseIDGT applies the GT predicate on the "lease_id" field.
+func LeaseIDGT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGT(FieldLeaseID, v))
+}
+
+// LeaseIDGTE applies the GTE predicate on the "lease_id" field.
+func LeaseIDGTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldGTE(FieldLeaseID, v))
+}
+
+// LeaseIDLT applies the LT predicate on the "lease_id" field.
+func LeaseIDLT(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLT(FieldLeaseID, v))
+}
+
+// LeaseIDLTE applies the LTE predicate on the "lease_id" field.
+func LeaseIDLTE(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldLTE(FieldLeaseID, v))
+}
+
+// LeaseIDContains applies the Contains predicate on the "lease_id" field.
+func LeaseIDContains(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContains(FieldLeaseID, v))
+}
+
+// LeaseIDHasPrefix applies the HasPrefix predicate on the "lease_id" field.
+func LeaseIDHasPrefix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasPrefix(FieldLeaseID, v))
+}
+
+// LeaseIDHasSuffix applies the HasSuffix predicate on the "lease_id" field.
+func LeaseIDHasSuffix(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldHasSuffix(FieldLeaseID, v))
+}
+
+// LeaseIDIsNil applies the IsNil predicate on the "lease_id" field.
+func LeaseIDIsNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldIsNull(FieldLeaseID))
+}
+
+// LeaseIDNotNil applies the NotNil predicate on the "lease_id" field.
+func LeaseIDNotNil() predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldNotNull(FieldLeaseID))
+}
+
+// LeaseIDEqualFold applies the EqualFold predicate on the "lease_id" field.
+func LeaseIDEqualFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldEqualFold(FieldLeaseID, v))
+}
+
+// LeaseIDContainsFold applies the ContainsFold predicate on the "lease_id" field.
+func LeaseIDContainsFold(v string) predicate.Withdrawal {
+	return predicate.Withdrawal(sql.FieldContainsFold(FieldLeaseID, v))
 }
 
 // VersionEQ applies the EQ predicate on the "version" field.

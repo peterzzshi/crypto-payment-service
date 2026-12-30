@@ -54,6 +54,48 @@ func (_c *WithdrawalCreate) SetNillableTxHash(v *string) *WithdrawalCreate {
 	return _c
 }
 
+// SetProviderTransferID sets the "provider_transfer_id" field.
+func (_c *WithdrawalCreate) SetProviderTransferID(v string) *WithdrawalCreate {
+	_c.mutation.SetProviderTransferID(v)
+	return _c
+}
+
+// SetNillableProviderTransferID sets the "provider_transfer_id" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableProviderTransferID(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetProviderTransferID(*v)
+	}
+	return _c
+}
+
+// SetProviderCoinCode sets the "provider_coin_code" field.
+func (_c *WithdrawalCreate) SetProviderCoinCode(v string) *WithdrawalCreate {
+	_c.mutation.SetProviderCoinCode(v)
+	return _c
+}
+
+// SetNillableProviderCoinCode sets the "provider_coin_code" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableProviderCoinCode(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetProviderCoinCode(*v)
+	}
+	return _c
+}
+
+// SetProviderState sets the "provider_state" field.
+func (_c *WithdrawalCreate) SetProviderState(v string) *WithdrawalCreate {
+	_c.mutation.SetProviderState(v)
+	return _c
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableProviderState(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetProviderState(*v)
+	}
+	return _c
+}
+
 // SetCurrency sets the "currency" field.
 func (_c *WithdrawalCreate) SetCurrency(v string) *WithdrawalCreate {
 	_c.mutation.SetCurrency(v)
@@ -69,6 +111,20 @@ func (_c *WithdrawalCreate) SetNetwork(v string) *WithdrawalCreate {
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_c *WithdrawalCreate) SetAmountAtomic(v string) *WithdrawalCreate {
 	_c.mutation.SetAmountAtomic(v)
+	return _c
+}
+
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_c *WithdrawalCreate) SetNetworkFeeAtomic(v string) *WithdrawalCreate {
+	_c.mutation.SetNetworkFeeAtomic(v)
+	return _c
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableNetworkFeeAtomic(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetNetworkFeeAtomic(*v)
+	}
 	return _c
 }
 
@@ -95,6 +151,76 @@ func (_c *WithdrawalCreate) SetNillableConfirmations(v *int) *WithdrawalCreate {
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_c *WithdrawalCreate) SetRequiredConfirmations(v int) *WithdrawalCreate {
 	_c.mutation.SetRequiredConfirmations(v)
+	return _c
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_c *WithdrawalCreate) SetObservedAt(v time.Time) *WithdrawalCreate {
+	_c.mutation.SetObservedAt(v)
+	return _c
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableObservedAt(v *time.Time) *WithdrawalCreate {
+	if v != nil {
+		_c.SetObservedAt(*v)
+	}
+	return _c
+}
+
+// SetBroadcastAttemptID sets the "broadcast_attempt_id" field.
+func (_c *WithdrawalCreate) SetBroadcastAttemptID(v string) *WithdrawalCreate {
+	_c.mutation.SetBroadcastAttemptID(v)
+	return _c
+}
+
+// SetNillableBroadcastAttemptID sets the "broadcast_attempt_id" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableBroadcastAttemptID(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetBroadcastAttemptID(*v)
+	}
+	return _c
+}
+
+// SetBroadcastStartedAt sets the "broadcast_started_at" field.
+func (_c *WithdrawalCreate) SetBroadcastStartedAt(v time.Time) *WithdrawalCreate {
+	_c.mutation.SetBroadcastStartedAt(v)
+	return _c
+}
+
+// SetNillableBroadcastStartedAt sets the "broadcast_started_at" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableBroadcastStartedAt(v *time.Time) *WithdrawalCreate {
+	if v != nil {
+		_c.SetBroadcastStartedAt(*v)
+	}
+	return _c
+}
+
+// SetNextReconcileAt sets the "next_reconcile_at" field.
+func (_c *WithdrawalCreate) SetNextReconcileAt(v time.Time) *WithdrawalCreate {
+	_c.mutation.SetNextReconcileAt(v)
+	return _c
+}
+
+// SetNillableNextReconcileAt sets the "next_reconcile_at" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableNextReconcileAt(v *time.Time) *WithdrawalCreate {
+	if v != nil {
+		_c.SetNextReconcileAt(*v)
+	}
+	return _c
+}
+
+// SetLookupCount sets the "lookup_count" field.
+func (_c *WithdrawalCreate) SetLookupCount(v int) *WithdrawalCreate {
+	_c.mutation.SetLookupCount(v)
+	return _c
+}
+
+// SetNillableLookupCount sets the "lookup_count" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableLookupCount(v *int) *WithdrawalCreate {
+	if v != nil {
+		_c.SetLookupCount(*v)
+	}
 	return _c
 }
 
@@ -140,6 +266,180 @@ func (_c *WithdrawalCreate) SetNillableFailureReason(v *string) *WithdrawalCreat
 	return _c
 }
 
+// SetReviewRequired sets the "review_required" field.
+func (_c *WithdrawalCreate) SetReviewRequired(v bool) *WithdrawalCreate {
+	_c.mutation.SetReviewRequired(v)
+	return _c
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewRequired(v *bool) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewRequired(*v)
+	}
+	return _c
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_c *WithdrawalCreate) SetReviewReason(v string) *WithdrawalCreate {
+	_c.mutation.SetReviewReason(v)
+	return _c
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewReason(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewReason(*v)
+	}
+	return _c
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_c *WithdrawalCreate) SetReviewOpenedAt(v time.Time) *WithdrawalCreate {
+	_c.mutation.SetReviewOpenedAt(v)
+	return _c
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewOpenedAt(v *time.Time) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewOpenedAt(*v)
+	}
+	return _c
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_c *WithdrawalCreate) SetReviewResolvedAt(v time.Time) *WithdrawalCreate {
+	_c.mutation.SetReviewResolvedAt(v)
+	return _c
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewResolvedAt(v *time.Time) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewResolvedAt(*v)
+	}
+	return _c
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_c *WithdrawalCreate) SetReviewOpenedBy(v string) *WithdrawalCreate {
+	_c.mutation.SetReviewOpenedBy(v)
+	return _c
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewOpenedBy(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewOpenedBy(*v)
+	}
+	return _c
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_c *WithdrawalCreate) SetReviewResolvedBy(v string) *WithdrawalCreate {
+	_c.mutation.SetReviewResolvedBy(v)
+	return _c
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableReviewResolvedBy(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetReviewResolvedBy(*v)
+	}
+	return _c
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_c *WithdrawalCreate) SetPolicyVersion(v int) *WithdrawalCreate {
+	_c.mutation.SetPolicyVersion(v)
+	return _c
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillablePolicyVersion(v *int) *WithdrawalCreate {
+	if v != nil {
+		_c.SetPolicyVersion(*v)
+	}
+	return _c
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_c *WithdrawalCreate) SetSettlementTier(v string) *WithdrawalCreate {
+	_c.mutation.SetSettlementTier(v)
+	return _c
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableSettlementTier(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetSettlementTier(*v)
+	}
+	return _c
+}
+
+// SetRiskScore sets the "risk_score" field.
+func (_c *WithdrawalCreate) SetRiskScore(v int) *WithdrawalCreate {
+	_c.mutation.SetRiskScore(v)
+	return _c
+}
+
+// SetNillableRiskScore sets the "risk_score" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableRiskScore(v *int) *WithdrawalCreate {
+	if v != nil {
+		_c.SetRiskScore(*v)
+	}
+	return _c
+}
+
+// SetRiskFactors sets the "risk_factors" field.
+func (_c *WithdrawalCreate) SetRiskFactors(v []string) *WithdrawalCreate {
+	_c.mutation.SetRiskFactors(v)
+	return _c
+}
+
+// SetRiskLevel sets the "risk_level" field.
+func (_c *WithdrawalCreate) SetRiskLevel(v string) *WithdrawalCreate {
+	_c.mutation.SetRiskLevel(v)
+	return _c
+}
+
+// SetNillableRiskLevel sets the "risk_level" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableRiskLevel(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetRiskLevel(*v)
+	}
+	return _c
+}
+
+// SetApprovalCount sets the "approval_count" field.
+func (_c *WithdrawalCreate) SetApprovalCount(v int) *WithdrawalCreate {
+	_c.mutation.SetApprovalCount(v)
+	return _c
+}
+
+// SetNillableApprovalCount sets the "approval_count" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableApprovalCount(v *int) *WithdrawalCreate {
+	if v != nil {
+		_c.SetApprovalCount(*v)
+	}
+	return _c
+}
+
+// SetRequiredApprovals sets the "required_approvals" field.
+func (_c *WithdrawalCreate) SetRequiredApprovals(v int) *WithdrawalCreate {
+	_c.mutation.SetRequiredApprovals(v)
+	return _c
+}
+
+// SetNillableRequiredApprovals sets the "required_approvals" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableRequiredApprovals(v *int) *WithdrawalCreate {
+	if v != nil {
+		_c.SetRequiredApprovals(*v)
+	}
+	return _c
+}
+
 // SetTransactionMetadata sets the "transaction_metadata" field.
 func (_c *WithdrawalCreate) SetTransactionMetadata(v map[string]interface{}) *WithdrawalCreate {
 	_c.mutation.SetTransactionMetadata(v)
@@ -170,6 +470,20 @@ func (_c *WithdrawalCreate) SetLockedUntil(v time.Time) *WithdrawalCreate {
 func (_c *WithdrawalCreate) SetNillableLockedUntil(v *time.Time) *WithdrawalCreate {
 	if v != nil {
 		_c.SetLockedUntil(*v)
+	}
+	return _c
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_c *WithdrawalCreate) SetLeaseID(v string) *WithdrawalCreate {
+	_c.mutation.SetLeaseID(v)
+	return _c
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_c *WithdrawalCreate) SetNillableLeaseID(v *string) *WithdrawalCreate {
+	if v != nil {
+		_c.SetLeaseID(*v)
 	}
 	return _c
 }
@@ -285,13 +599,41 @@ func (_c *WithdrawalCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *WithdrawalCreate) defaults() {
-	if _, ok := _c.mutation.Confirmations(); !ok {
-		v := withdrawal.DefaultConfirmations
-		_c.mutation.SetConfirmations(v)
+	if _, ok := _c.mutation.LookupCount(); !ok {
+		v := withdrawal.DefaultLookupCount
+		_c.mutation.SetLookupCount(v)
 	}
 	if _, ok := _c.mutation.RetryCount(); !ok {
 		v := withdrawal.DefaultRetryCount
 		_c.mutation.SetRetryCount(v)
+	}
+	if _, ok := _c.mutation.ReviewRequired(); !ok {
+		v := withdrawal.DefaultReviewRequired
+		_c.mutation.SetReviewRequired(v)
+	}
+	if _, ok := _c.mutation.PolicyVersion(); !ok {
+		v := withdrawal.DefaultPolicyVersion
+		_c.mutation.SetPolicyVersion(v)
+	}
+	if _, ok := _c.mutation.SettlementTier(); !ok {
+		v := withdrawal.DefaultSettlementTier
+		_c.mutation.SetSettlementTier(v)
+	}
+	if _, ok := _c.mutation.RiskScore(); !ok {
+		v := withdrawal.DefaultRiskScore
+		_c.mutation.SetRiskScore(v)
+	}
+	if _, ok := _c.mutation.RiskLevel(); !ok {
+		v := withdrawal.DefaultRiskLevel
+		_c.mutation.SetRiskLevel(v)
+	}
+	if _, ok := _c.mutation.ApprovalCount(); !ok {
+		v := withdrawal.DefaultApprovalCount
+		_c.mutation.SetApprovalCount(v)
+	}
+	if _, ok := _c.mutation.RequiredApprovals(); !ok {
+		v := withdrawal.DefaultRequiredApprovals
+		_c.mutation.SetRequiredApprovals(v)
 	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := withdrawal.DefaultVersion
@@ -349,14 +691,40 @@ func (_c *WithdrawalCreate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.status": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Confirmations(); !ok {
-		return &ValidationError{Name: "confirmations", err: errors.New(`ent: missing required field "Withdrawal.confirmations"`)}
-	}
 	if _, ok := _c.mutation.RequiredConfirmations(); !ok {
 		return &ValidationError{Name: "required_confirmations", err: errors.New(`ent: missing required field "Withdrawal.required_confirmations"`)}
 	}
+	if v, ok := _c.mutation.RequiredConfirmations(); ok {
+		if err := withdrawal.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Withdrawal.required_confirmations": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.LookupCount(); !ok {
+		return &ValidationError{Name: "lookup_count", err: errors.New(`ent: missing required field "Withdrawal.lookup_count"`)}
+	}
 	if _, ok := _c.mutation.RetryCount(); !ok {
 		return &ValidationError{Name: "retry_count", err: errors.New(`ent: missing required field "Withdrawal.retry_count"`)}
+	}
+	if _, ok := _c.mutation.ReviewRequired(); !ok {
+		return &ValidationError{Name: "review_required", err: errors.New(`ent: missing required field "Withdrawal.review_required"`)}
+	}
+	if _, ok := _c.mutation.PolicyVersion(); !ok {
+		return &ValidationError{Name: "policy_version", err: errors.New(`ent: missing required field "Withdrawal.policy_version"`)}
+	}
+	if _, ok := _c.mutation.SettlementTier(); !ok {
+		return &ValidationError{Name: "settlement_tier", err: errors.New(`ent: missing required field "Withdrawal.settlement_tier"`)}
+	}
+	if _, ok := _c.mutation.RiskScore(); !ok {
+		return &ValidationError{Name: "risk_score", err: errors.New(`ent: missing required field "Withdrawal.risk_score"`)}
+	}
+	if _, ok := _c.mutation.RiskLevel(); !ok {
+		return &ValidationError{Name: "risk_level", err: errors.New(`ent: missing required field "Withdrawal.risk_level"`)}
+	}
+	if _, ok := _c.mutation.ApprovalCount(); !ok {
+		return &ValidationError{Name: "approval_count", err: errors.New(`ent: missing required field "Withdrawal.approval_count"`)}
+	}
+	if _, ok := _c.mutation.RequiredApprovals(); !ok {
+		return &ValidationError{Name: "required_approvals", err: errors.New(`ent: missing required field "Withdrawal.required_approvals"`)}
 	}
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "Withdrawal.version"`)}
@@ -417,6 +785,18 @@ func (_c *WithdrawalCreate) createSpec() (*Withdrawal, *sqlgraph.CreateSpec) {
 		_spec.SetField(withdrawal.FieldTxHash, field.TypeString, value)
 		_node.TxHash = &value
 	}
+	if value, ok := _c.mutation.ProviderTransferID(); ok {
+		_spec.SetField(withdrawal.FieldProviderTransferID, field.TypeString, value)
+		_node.ProviderTransferID = &value
+	}
+	if value, ok := _c.mutation.ProviderCoinCode(); ok {
+		_spec.SetField(withdrawal.FieldProviderCoinCode, field.TypeString, value)
+		_node.ProviderCoinCode = &value
+	}
+	if value, ok := _c.mutation.ProviderState(); ok {
+		_spec.SetField(withdrawal.FieldProviderState, field.TypeString, value)
+		_node.ProviderState = &value
+	}
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(withdrawal.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
@@ -429,17 +809,41 @@ func (_c *WithdrawalCreate) createSpec() (*Withdrawal, *sqlgraph.CreateSpec) {
 		_spec.SetField(withdrawal.FieldAmountAtomic, field.TypeString, value)
 		_node.AmountAtomic = value
 	}
+	if value, ok := _c.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(withdrawal.FieldNetworkFeeAtomic, field.TypeString, value)
+		_node.NetworkFeeAtomic = &value
+	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(withdrawal.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.Confirmations(); ok {
 		_spec.SetField(withdrawal.FieldConfirmations, field.TypeInt, value)
-		_node.Confirmations = value
+		_node.Confirmations = &value
 	}
 	if value, ok := _c.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(withdrawal.FieldRequiredConfirmations, field.TypeInt, value)
 		_node.RequiredConfirmations = value
+	}
+	if value, ok := _c.mutation.ObservedAt(); ok {
+		_spec.SetField(withdrawal.FieldObservedAt, field.TypeTime, value)
+		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.BroadcastAttemptID(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastAttemptID, field.TypeString, value)
+		_node.BroadcastAttemptID = &value
+	}
+	if value, ok := _c.mutation.BroadcastStartedAt(); ok {
+		_spec.SetField(withdrawal.FieldBroadcastStartedAt, field.TypeTime, value)
+		_node.BroadcastStartedAt = &value
+	}
+	if value, ok := _c.mutation.NextReconcileAt(); ok {
+		_spec.SetField(withdrawal.FieldNextReconcileAt, field.TypeTime, value)
+		_node.NextReconcileAt = &value
+	}
+	if value, ok := _c.mutation.LookupCount(); ok {
+		_spec.SetField(withdrawal.FieldLookupCount, field.TypeInt, value)
+		_node.LookupCount = value
 	}
 	if value, ok := _c.mutation.RetryCount(); ok {
 		_spec.SetField(withdrawal.FieldRetryCount, field.TypeInt, value)
@@ -453,6 +857,58 @@ func (_c *WithdrawalCreate) createSpec() (*Withdrawal, *sqlgraph.CreateSpec) {
 		_spec.SetField(withdrawal.FieldFailureReason, field.TypeString, value)
 		_node.FailureReason = &value
 	}
+	if value, ok := _c.mutation.ReviewRequired(); ok {
+		_spec.SetField(withdrawal.FieldReviewRequired, field.TypeBool, value)
+		_node.ReviewRequired = value
+	}
+	if value, ok := _c.mutation.ReviewReason(); ok {
+		_spec.SetField(withdrawal.FieldReviewReason, field.TypeString, value)
+		_node.ReviewReason = &value
+	}
+	if value, ok := _c.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedAt, field.TypeTime, value)
+		_node.ReviewOpenedAt = &value
+	}
+	if value, ok := _c.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedAt, field.TypeTime, value)
+		_node.ReviewResolvedAt = &value
+	}
+	if value, ok := _c.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewOpenedBy, field.TypeString, value)
+		_node.ReviewOpenedBy = &value
+	}
+	if value, ok := _c.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(withdrawal.FieldReviewResolvedBy, field.TypeString, value)
+		_node.ReviewResolvedBy = &value
+	}
+	if value, ok := _c.mutation.PolicyVersion(); ok {
+		_spec.SetField(withdrawal.FieldPolicyVersion, field.TypeInt, value)
+		_node.PolicyVersion = value
+	}
+	if value, ok := _c.mutation.SettlementTier(); ok {
+		_spec.SetField(withdrawal.FieldSettlementTier, field.TypeString, value)
+		_node.SettlementTier = value
+	}
+	if value, ok := _c.mutation.RiskScore(); ok {
+		_spec.SetField(withdrawal.FieldRiskScore, field.TypeInt, value)
+		_node.RiskScore = value
+	}
+	if value, ok := _c.mutation.RiskFactors(); ok {
+		_spec.SetField(withdrawal.FieldRiskFactors, field.TypeJSON, value)
+		_node.RiskFactors = value
+	}
+	if value, ok := _c.mutation.RiskLevel(); ok {
+		_spec.SetField(withdrawal.FieldRiskLevel, field.TypeString, value)
+		_node.RiskLevel = value
+	}
+	if value, ok := _c.mutation.ApprovalCount(); ok {
+		_spec.SetField(withdrawal.FieldApprovalCount, field.TypeInt, value)
+		_node.ApprovalCount = value
+	}
+	if value, ok := _c.mutation.RequiredApprovals(); ok {
+		_spec.SetField(withdrawal.FieldRequiredApprovals, field.TypeInt, value)
+		_node.RequiredApprovals = value
+	}
 	if value, ok := _c.mutation.TransactionMetadata(); ok {
 		_spec.SetField(withdrawal.FieldTransactionMetadata, field.TypeJSON, value)
 		_node.TransactionMetadata = value
@@ -464,6 +920,10 @@ func (_c *WithdrawalCreate) createSpec() (*Withdrawal, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LockedUntil(); ok {
 		_spec.SetField(withdrawal.FieldLockedUntil, field.TypeTime, value)
 		_node.LockedUntil = &value
+	}
+	if value, ok := _c.mutation.LeaseID(); ok {
+		_spec.SetField(withdrawal.FieldLeaseID, field.TypeString, value)
+		_node.LeaseID = &value
 	}
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(withdrawal.FieldVersion, field.TypeInt32, value)

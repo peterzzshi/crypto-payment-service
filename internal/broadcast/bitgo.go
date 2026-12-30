@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,79 +15,58 @@ import (
 )
 
 // BitGoBroadcaster talks to the BitGo REST API over HTTP. It implements the
-// same Broadcaster seam as the stub, so the processor and its retry semantics
-// are unchanged — only the error classification differs, and it is mapped to
-// the same domain error types the state machine already understands.
+// Broadcaster interface. Reads and sends are separated: GetTransfer and
+// FindBySequenceID never submit transactions.
 //
 // The payload shapes below follow BitGo's public API docs but are UNVERIFIED
-// against a live/testnet account (no credentials in this environment); the
-// httptest-based unit tests pin the request/response contract we assume.
+// against a live/testnet account; the httptest-based unit tests pin the
+// request/response contract we assume.
 type BitGoBroadcaster struct {
 	apiBase  string
 	apiToken string
 	walletID string
-	testnet  bool
-	coin     string // pinned coin for confirmation polling (a tx hash carries no coin)
+	coin     string // required: BitGo coin code for this wallet (e.g. "teth")
 	client   *http.Client
 }
 
-// NewBitGoBroadcaster builds a broadcaster for one BitGo wallet. apiBase is
-// the API root (e.g. https://app.bitgo.com or https://app.bitgo-test.com).
-func NewBitGoBroadcaster(apiBase, apiToken, walletID string, testnet bool) *BitGoBroadcaster {
+// NewBitGoBroadcaster builds a broadcaster for one BitGo wallet.
+// coin is the BitGo coin code (e.g. "teth" for testnet ETH).
+func NewBitGoBroadcaster(apiBase, apiToken, walletID, coin string) *BitGoBroadcaster {
 	return &BitGoBroadcaster{
 		apiBase:  strings.TrimRight(apiBase, "/"),
 		apiToken: apiToken,
 		walletID: walletID,
-		testnet:  testnet,
+		coin:     coin,
 		client:   &http.Client{Timeout: 30 * time.Second},
 	}
 }
 
-// WithCoin pins the BitGo coin code used for confirmation polling. Broadcast
-// derives the coin from each withdrawal's (currency, network), but a bare tx
-// hash carries no coin, so polling needs a configured value — one hot wallet
-// serves one network in practice.
-func (b *BitGoBroadcaster) WithCoin(coin string) *BitGoBroadcaster {
-	b.coin = coin
-	return b
-}
-
-// bitGoCoin maps our (Currency, Network) pair to a BitGo coin code. BitGo
-// uses distinct codes for testnet coins (tbtc, teth); fiat rails have no
-// on-chain representation and are rejected.
-func (b *BitGoBroadcaster) bitGoCoin(currency domain.Currency, network domain.Network) (string, error) {
-	type pair struct {
-		currency domain.Currency
-		network  domain.Network
-	}
-	coins := map[pair]struct{ mainnet, testnet string }{
-		{domain.CurrencyBTC, domain.NetworkBitcoin}:  {"btc", "tbtc"},
-		{domain.CurrencyETH, domain.NetworkEthereum}: {"eth", "teth"},
-	}
-	entry, ok := coins[pair{currency, network}]
-	if !ok {
-		return "", domain.UnsupportedAssetError{Asset: string(currency) + "/" + string(network)}
-	}
-	if b.testnet {
-		return entry.testnet, nil
-	}
-	return entry.mainnet, nil
-}
+// --- request/response shapes ---
 
 type sendCoinsRequest struct {
 	Address    string `json:"address"`
-	Amount     string `json:"amount"`     // base units (satoshi/wei) as a decimal string
-	SequenceId string `json:"sequenceId"` // idempotency key for duplicate prevention
+	Amount     string `json:"amount"`     // wei as a decimal string
+	SequenceId string `json:"sequenceId"` // server withdrawal UUID for recovery
+}
+
+// bitGoTransfer is the shape BitGo returns for a single transfer record.
+type bitGoTransfer struct {
+	ID            string              `json:"id"`
+	TxID          string              `json:"txid"`
+	State         string              `json:"state"`
+	Confirmations int                 `json:"confirmations"`
+	Value         int64               `json:"value"` // total wallet delta (negative = outgoing)
+	Entries       []bitGoTransferEntry `json:"entries"`
+	Date          string              `json:"date"` // ISO-8601
+}
+
+type bitGoTransferEntry struct {
+	Address string `json:"address"`
+	Value   int64  `json:"value"` // signed: positive = inbound to this address
 }
 
 type sendCoinsResponse struct {
-	TxID     string `json:"txid"`
-	Transfer string `json:"transfer"`
-	State    string `json:"state"`
-}
-
-type txResponse struct {
-	Confirmations int `json:"confirmations"`
+	Transfer bitGoTransfer `json:"transfer"`
 }
 
 type bitGoErrorBody struct {
@@ -95,73 +75,175 @@ type bitGoErrorBody struct {
 	Name    string `json:"name"`
 }
 
-// Broadcast submits the withdrawal as a BitGo sendcoins call and returns the
-// resulting tx id. HTTP failures are classified into the domain error types
-// the processor's retry logic keys on.
-func (b *BitGoBroadcaster) Broadcast(ctx context.Context, withdrawal *domain.Withdrawal) (string, error) {
-	coin, err := b.bitGoCoin(withdrawal.Currency, withdrawal.Network)
-	if err != nil {
-		return "", err
-	}
+// --- Broadcaster implementation ---
 
+// SubmitWithdrawal signs and submits the withdrawal via BitGo sendcoins.
+// sequenceID is the server-side withdrawal UUID generated before this call;
+// it is sent as BitGo's sequenceId for idempotent recovery.
+func (b *BitGoBroadcaster) SubmitWithdrawal(ctx context.Context, withdrawal *domain.Withdrawal, sequenceID string) (*TransferEvidence, error) {
 	body, err := json.Marshal(sendCoinsRequest{
 		Address:    withdrawal.DestinationAddress,
 		Amount:     withdrawal.AmountAtomic.String(),
-		SequenceId: withdrawal.ID,
+		SequenceId: sequenceID,
 	})
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	url := fmt.Sprintf("%s/api/v2/%s/wallet/%s/sendcoins", b.apiBase, coin, b.walletID)
+	url := fmt.Sprintf("%s/api/v2/%s/wallet/%s/sendcoins", b.apiBase, b.coin, b.walletID)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	var resp sendCoinsResponse
 	if err := b.do(req, &resp); err != nil {
-		return "", err
+		return nil, err
 	}
-	if resp.TxID == "" {
-		return "", domain.TransactionValidationError{Err: fmt.Errorf("bitgo response missing txid (state=%s)", resp.State)}
-	}
-	return resp.TxID, nil
+
+	return b.normalizeTransfer(&resp.Transfer, withdrawal.DestinationAddress, withdrawal.AmountAtomic.String())
 }
 
-// Confirmations fetches the confirmation count for a broadcast transaction.
-func (b *BitGoBroadcaster) Confirmations(ctx context.Context, txHash string) (int, error) {
-	return b.confirmationsForCoin(ctx, txHash)
-}
-
-// confirmationsForCoin queries the transaction by id. The coin code is not
-// derivable from a tx hash, so the broadcaster is configured per deployment
-// and tries the coins it can serve; in practice a deployment processes one
-// network per hot wallet, so BITGO_COIN pins it (see factory).
-func (b *BitGoBroadcaster) confirmationsForCoin(ctx context.Context, txHash string) (int, error) {
-	if b.coin == "" {
-		return 0, domain.TransactionValidationError{Err: fmt.Errorf("bitgo coin not configured for confirmation polling")}
-	}
-	url := fmt.Sprintf("%s/api/v2/%s/tx/%s", b.apiBase, b.coin, txHash)
+// FindBySequenceID looks up a submitted transfer by the sequenceID used at
+// submit time. Returns (nil, nil) when not found — the caller must stay
+// BROADCASTING; it must not resubmit.
+//
+// NOTE: unverified against testnet. If BitGo does not support sequence-ID
+// lookup on the configured wallet, a TransactionValidationError is returned
+// and the caller must open a review hold.
+func (b *BitGoBroadcaster) FindBySequenceID(ctx context.Context, sequenceID string) (*TransferEvidence, error) {
+	// BitGo supports filtering transfers by sequenceId as a query parameter.
+	url := fmt.Sprintf("%s/api/v2/%s/wallet/%s/transfers?sequenceId=%s", b.apiBase, b.coin, b.walletID, sequenceID)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
-	var resp txResponse
-	if err := b.do(req, &resp); err != nil {
-		return 0, err
+	// BitGo returns a paginated list; we expect at most one match.
+	var listResp struct {
+		Transfers []bitGoTransfer `json:"transfers"`
 	}
-	return resp.Confirmations, nil
+	if err := b.do(req, &listResp); err != nil {
+		var validationErr domain.TransactionValidationError
+		if errors.As(err, &validationErr) && strings.Contains(err.Error(), "bitgo http 404") {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	if len(listResp.Transfers) == 0 {
+		return nil, nil // not found — caller must not resubmit
+	}
+
+	t := &listResp.Transfers[0]
+	return b.normalizeTransfer(t, "", "")
+}
+
+// GetTransfer fetches current evidence for a known transfer by provider ID.
+// Used for confirmation polling and reorg detection.
+func (b *BitGoBroadcaster) GetTransfer(ctx context.Context, transferID string) (*TransferEvidence, error) {
+	url := fmt.Sprintf("%s/api/v2/%s/wallet/%s/transfer/%s", b.apiBase, b.coin, b.walletID, transferID)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	var t bitGoTransfer
+	if err := b.do(req, &t); err != nil {
+		return nil, err
+	}
+
+	return b.normalizeTransfer(&t, "", "")
+}
+
+// normalizeTransfer converts a BitGo transfer record into TransferEvidence.
+// expectedAddr and expectedAmount are used for recipient matching when known
+// (submit path); pass empty strings when only fetching by ID.
+//
+// The recipient amount is the value of the first positive entry matching the
+// expected address, not the total wallet debit. Missing tx hash is left absent.
+func (b *BitGoBroadcaster) normalizeTransfer(t *bitGoTransfer, expectedAddr, expectedAmount string) (*TransferEvidence, error) {
+	if t == nil {
+		return nil, domain.TransactionValidationError{Err: fmt.Errorf("nil transfer from BitGo")}
+	}
+
+	// Confirm the transfer belongs to the configured wallet via coin.
+	// The wallet ID is implicit in the URL path; no additional check needed.
+
+	// Find the recipient entry. For a send, the positive entry is the
+	// recipient (destination); we match by address when known.
+	var recipientAddr string
+	var recipientAmount int64
+	for _, entry := range t.Entries {
+		if entry.Value > 0 {
+			if expectedAddr == "" || strings.EqualFold(entry.Address, expectedAddr) {
+				recipientAddr = entry.Address
+				recipientAmount = entry.Value
+				break
+			}
+		}
+	}
+
+	if recipientAddr == "" && len(t.Entries) > 0 {
+		// Fallback: take first positive entry when no address filter applies.
+		for _, entry := range t.Entries {
+			if entry.Value > 0 {
+				recipientAddr = entry.Address
+				recipientAmount = entry.Value
+				break
+			}
+		}
+	}
+
+	if recipientAddr == "" {
+		return nil, domain.TransactionValidationError{
+			Err: fmt.Errorf("transfer %s: no positive recipient entry found", t.ID),
+		}
+	}
+
+	// tx hash: absent when not yet included.
+	var txHash *string
+	if t.TxID != "" {
+		h := t.TxID
+		txHash = &h
+	}
+
+	// confirmations: nil when provider reports zero and state is not confirmed.
+	var confs *int
+	if t.Confirmations > 0 || t.State == "confirmed" {
+		c := t.Confirmations
+		confs = &c
+	}
+
+	var observedAt *time.Time
+	if t.Date != "" {
+		if parsed, err := time.Parse(time.RFC3339, t.Date); err == nil {
+			observedAt = &parsed
+		}
+	}
+
+	// direction: BitGo returns "send" for outgoing, "receive" for incoming.
+	// We set it based on wallet delta: negative total = outgoing send.
+	direction := "send"
+	if t.Value > 0 {
+		direction = "receive"
+	}
+
+	return &TransferEvidence{
+		TransferID:    t.ID,
+		TxHash:        txHash,
+		Direction:     direction,
+		RecipientAddr: recipientAddr,
+		AmountAtomic:  fmt.Sprintf("%d", recipientAmount),
+		ProviderState: t.State,
+		Confirmations: confs,
+		ObservedAt:    observedAt,
+	}, nil
 }
 
 // do executes the request with auth, decodes the JSON body into out, and
-// classifies failures into domain error types:
-//   - 429                         -> RateLimitError (retryable)
-//   - transport errors, 5xx       -> NetworkError (retryable)
-//   - 4xx "insufficient funds"    -> HotWalletInsufficientFundsError (non-retryable)
-//   - other 4xx                   -> TransactionValidationError (non-retryable)
+// classifies HTTP failures into domain error types.
 func (b *BitGoBroadcaster) do(req *http.Request, out any) error {
 	req.Header.Set("Authorization", "Bearer "+b.apiToken)
 
@@ -209,7 +291,7 @@ func classifyHTTPError(status int, payload []byte) error {
 		return domain.RateLimitError{Err: err}
 	case status >= 500:
 		return domain.NetworkError{Err: err}
-	case status >= 400 && status < 500 && strings.Contains(strings.ToLower(detail), "insufficient"):
+	case status >= 400 && strings.Contains(strings.ToLower(detail), "insufficient"):
 		return domain.HotWalletInsufficientFundsError{Err: err}
 	default:
 		return domain.TransactionValidationError{Err: err}

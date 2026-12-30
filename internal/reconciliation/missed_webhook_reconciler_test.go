@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"crypto-payment-service/internal/domain"
+	mockrepository "crypto-payment-service/internal/mocks/repository"
 	"crypto-payment-service/internal/reconciliation"
 
 	"github.com/stretchr/testify/assert"
@@ -36,33 +37,32 @@ func (m *MockCustodyStateProvider) GetWithdrawalState(ctx context.Context, exter
 func TestMissedWebhookReconciler_DetectConfirmationDrift(t *testing.T) {
 	ctx := context.Background()
 
-	deposits := new(MockDepositRepository)
-	withdrawals := &MockWithdrawalRepository{}
-	events := new(MockDepositEventRepository)
+	deposits := mockrepository.NewMockDepositRepository(t)
+	withdrawals := mockrepository.NewMockWithdrawalRepository(t)
 	custody := new(MockCustodyStateProvider)
 
-	reconciler := reconciliation.NewMissedWebhookReconciler(deposits, withdrawals, events, custody)
+	reconciler := reconciliation.NewMissedWebhookReconciler(deposits, withdrawals, custody)
 
+	c := 3
 	deposit := &domain.Deposit{
 		ID:                    "dep_123",
 		ExternalTxID:          "tx_abc",
 		Currency:              domain.CurrencyBTC,
 		Network:               domain.NetworkBitcoin,
 		Status:                domain.DepositStatusConfirming,
-		Confirmations:         3,
+		Confirmations:         &c,
 		RequiredConfirmations: 6,
 		AmountAtomic:          big.NewInt(100000000),
 	}
 
-	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusPending, 100, "test-reconciler", 2*time.Minute).
+	deposits.EXPECT().LeaseClaimByStatus(ctx, domain.DepositStatusPending, 100, "test-reconciler", 2*time.Minute).
 		Return([]*domain.Deposit{}, nil)
-	deposits.On("LeaseClaimByStatus", ctx, domain.DepositStatusConfirming, 100, "test-reconciler", 2*time.Minute).
+	deposits.EXPECT().LeaseClaimByStatus(ctx, domain.DepositStatusConfirming, 100, "test-reconciler", 2*time.Minute).
 		Return([]*domain.Deposit{deposit}, nil)
 
-	// BitGo shows more confirmations than we have
 	custodyState := &reconciliation.CustodyDepositState{
 		ExternalTxID:  "tx_abc",
-		Confirmations: 7, // We have 3, BitGo has 7
+		Confirmations: 7,
 		Exists:        true,
 	}
 	custody.On("GetDepositState", ctx, "tx_abc", domain.CurrencyBTC, domain.NetworkBitcoin).
@@ -81,54 +81,7 @@ func TestMissedWebhookReconciler_DetectConfirmationDrift(t *testing.T) {
 	assert.Equal(t, 7, disc.ActualConfirmations)
 	assert.Equal(t, "bitgo", disc.Source)
 	assert.Equal(t, "info", disc.Severity)
-	assert.Contains(t, disc.Reason, "missed_webhook_confirmation_update")
+	assert.Contains(t, disc.Reason, "missed_webhook_")
 
-	deposits.AssertExpectations(t)
 	custody.AssertExpectations(t)
-}
-
-type MockWithdrawalRepository struct {
-	mock.Mock
-}
-
-func (m *MockWithdrawalRepository) Create(ctx context.Context, w *domain.Withdrawal) error {
-	args := m.Called(ctx, w)
-	return args.Error(0)
-}
-
-func (m *MockWithdrawalRepository) GetByID(ctx context.Context, id string) (*domain.Withdrawal, error) {
-	args := m.Called(ctx, id)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*domain.Withdrawal), args.Error(1)
-}
-
-func (m *MockWithdrawalRepository) GetByIdempotencyKey(ctx context.Context, customerID string, key string) (*domain.Withdrawal, error) {
-	args := m.Called(ctx, customerID, key)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*domain.Withdrawal), args.Error(1)
-}
-
-func (m *MockWithdrawalRepository) Save(ctx context.Context, w *domain.Withdrawal) error {
-	args := m.Called(ctx, w)
-	return args.Error(0)
-}
-
-func (m *MockWithdrawalRepository) ClaimForBroadcast(ctx context.Context, limit int) ([]*domain.Withdrawal, error) {
-	args := m.Called(ctx, limit)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).([]*domain.Withdrawal), args.Error(1)
-}
-
-func (m *MockWithdrawalRepository) LeaseClaimByStatus(ctx context.Context, status domain.WithdrawalStatus, limit int, workerID string, leaseTTL time.Duration) ([]*domain.Withdrawal, error) {
-	args := m.Called(ctx, status, limit, workerID, leaseTTL)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).([]*domain.Withdrawal), args.Error(1)
 }

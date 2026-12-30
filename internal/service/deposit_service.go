@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
-	"reflect"
 	"time"
 
 	"crypto-payment-service/internal/domain"
@@ -15,6 +14,12 @@ import (
 	"go.uber.org/zap"
 )
 
+type DepositServiceConfig struct {
+	Deposits  repository.DepositRepository
+	Events    repository.DepositEventRepository
+	TxManager repository.TxManager
+}
+
 type DepositService struct {
 	deposits  repository.DepositRepository
 	events    repository.DepositEventRepository
@@ -22,17 +27,22 @@ type DepositService struct {
 	validate  *validator.Validate
 }
 
-func NewDepositService(deposits repository.DepositRepository, events repository.DepositEventRepository) *DepositService {
-	return &DepositService{
-		deposits: deposits,
-		events:   events,
-		validate: validator.New(),
+func NewDepositService(cfg DepositServiceConfig) *DepositService {
+	if cfg.Deposits == nil {
+		panic("DepositService: Deposits is required")
 	}
-}
-
-func (s *DepositService) WithTxManager(txManager repository.TxManager) *DepositService {
-	s.txManager = txManager
-	return s
+	if cfg.Events == nil {
+		panic("DepositService: Events is required")
+	}
+	if cfg.TxManager == nil {
+		panic("DepositService: TxManager is required")
+	}
+	return &DepositService{
+		deposits:  cfg.Deposits,
+		events:    cfg.Events,
+		txManager: cfg.TxManager,
+		validate:  validator.New(),
+	}
 }
 
 func (s *DepositService) reposFor(ctx context.Context) (repository.DepositRepository, repository.DepositEventRepository) {
@@ -42,10 +52,7 @@ func (s *DepositService) reposFor(ctx context.Context) (repository.DepositReposi
 	return s.deposits, s.events
 }
 
-func (s *DepositService) withTx(ctx context.Context, fn func(ctx context.Context) error) error {
-	if s.txManager == nil {
-		return fn(ctx)
-	}
+func (s *DepositService) withTx(ctx context.Context, fn func(context.Context) error) error {
 	return s.txManager.WithTx(ctx, fn)
 }
 
@@ -53,27 +60,26 @@ func (s *DepositService) UpsertIncoming(ctx context.Context, request domain.Inco
 	log := zap.L()
 
 	if err := s.validate.Struct(request); err != nil {
-		log.Warn("incoming deposit validation failed", zap.Error(err))
 		return nil, err
 	}
-
 	if request.AmountAtomic == nil || request.AmountAtomic.Cmp(big.NewInt(0)) <= 0 {
 		return nil, domain.InvalidAmountError{}
+	}
+	if request.WalletID == "" || request.CoinCode == "" {
+		return nil, domain.ValidationError{Field: "transfer_key", Message: "wallet_id and coin_code are required"}
 	}
 
 	log = log.With(
 		zap.String("customer_id", request.CustomerID),
 		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("currency", string(request.Currency)),
-		zap.String("network", string(request.Network)),
-		zap.Int("confirmations", request.Confirmations),
+		zap.String("wallet_id", request.WalletID),
+		zap.String("coin_code", request.CoinCode),
 	)
 
-	existing, err := s.deposits.GetByExternalTxID(ctx, request.ExternalTxID)
+	existing, err := s.deposits.GetByTransferKey(ctx, request.WalletID, request.CoinCode, request.ExternalTxID)
 	if err != nil {
 		var notFound domain.NotFoundError
 		if !errors.As(err, &notFound) {
-			log.Error("failed to check existing deposit", zap.Error(err))
 			return nil, err
 		}
 	}
@@ -82,37 +88,34 @@ func (s *DepositService) UpsertIncoming(ctx context.Context, request domain.Inco
 		log.Info("creating new deposit")
 		return s.createDeposit(ctx, request)
 	}
-
 	log.Info("updating existing deposit")
 	return s.updateDeposit(ctx, existing, request)
 }
 
 func (s *DepositService) createDeposit(ctx context.Context, request domain.IncomingDeposit) (*domain.Deposit, error) {
-	log := zap.L().With(
-		zap.String("customer_id", request.CustomerID),
-		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("currency", string(request.Currency)),
-		zap.String("network", string(request.Network)),
-	)
+	initialStatus, reason := domain.ApplySettlementToDeposit(nil, request)
 
 	deposit := &domain.Deposit{
 		CustomerID:            request.CustomerID,
 		AddressID:             request.AddressID,
+		WalletID:              request.WalletID,
+		CoinCode:              request.CoinCode,
 		ExternalTxID:          request.ExternalTxID,
 		TxHash:                request.TxHash,
+		ProviderState:         request.ProviderState,
 		Currency:              request.Currency,
 		Network:               request.Network,
 		AmountAtomic:          new(big.Int).Set(request.AmountAtomic),
-		Status:                nextDepositStatus(request.Confirmations, request.RequiredConfirmations),
+		Status:                initialStatus,
 		Confirmations:         request.Confirmations,
 		RequiredConfirmations: request.RequiredConfirmations,
+		ObservedAt:            request.ObservedAt,
 		TransactionMetadata:   request.TransactionMetadata,
+		PolicyVersion:         1,
+		SettlementTier:        settlementTierForDeposit(request.RequiredConfirmations),
 	}
 
-	// #22: a deposit that is already final at ingest still owes its
-	// confirmation-observed and status-change events alongside created.
 	prevStatus := domain.DepositStatusPending
-	prevConfs := 0
 
 	err := s.withTx(ctx, func(ctx context.Context) error {
 		deposits, events := s.reposFor(ctx)
@@ -122,110 +125,105 @@ func (s *DepositService) createDeposit(ctx context.Context, request domain.Incom
 		if err := emitDepositCreated(ctx, events, deposit); err != nil {
 			return err
 		}
-		return emitDepositEvents(ctx, events, deposit, prevStatus, prevConfs)
+		return emitDepositProgressEvents(ctx, events, deposit, prevStatus, 0, reason)
 	})
 	if err != nil {
-		// A concurrent ingest of the same external tx won the
-		// check-then-create race: the unique constraint fired. Update the
-		// winning row instead of surfacing a conflict.
 		var conflict domain.ConflictError
 		if errors.As(err, &conflict) {
-			log.Info("concurrent ingest created the deposit first, updating existing row")
-			existing, getErr := s.deposits.GetByExternalTxID(ctx, request.ExternalTxID)
+			existing, getErr := s.deposits.GetByTransferKey(ctx, request.WalletID, request.CoinCode, request.ExternalTxID)
 			if getErr != nil {
-				log.Error("failed to re-fetch deposit after create conflict", zap.Error(getErr))
 				return nil, getErr
 			}
 			return s.updateDeposit(ctx, existing, request)
 		}
-		log.Error("failed to create deposit", zap.Error(err))
 		return nil, err
 	}
-	log.Info("deposit created successfully")
 	return deposit, nil
 }
 
 func (s *DepositService) updateDeposit(ctx context.Context, existing *domain.Deposit, request domain.IncomingDeposit) (*domain.Deposit, error) {
-	log := zap.L().With(
-		zap.String("customer_id", request.CustomerID),
-		zap.String("external_tx_id", request.ExternalTxID),
-		zap.String("currency", string(request.Currency)),
-		zap.String("network", string(request.Network)),
-	)
-
 	updated, ok, err := s.applyIncomingUpdate(ctx, existing, request)
 	if err != nil {
 		var lockErr domain.OptimisticLockError
-		if errors.As(err, &lockErr) {
-			log.Warn("optimistic lock conflict on deposit update, retrying once", zap.Error(err))
-			refetched, getErr := s.deposits.GetByExternalTxID(ctx, request.ExternalTxID)
-			if getErr != nil {
-				log.Error("failed to re-fetch deposit after lock conflict", zap.Error(getErr))
-				return nil, getErr
-			}
-			updated, ok, err = s.applyIncomingUpdate(ctx, refetched, request)
-			if err != nil {
-				log.Error("failed to save deposit update after retry", zap.Error(err))
-				return nil, err
-			}
-		} else {
-			log.Error("failed to save deposit update", zap.Error(err))
+		if !errors.As(err, &lockErr) {
+			return nil, err
+		}
+		refetched, getErr := s.deposits.GetByTransferKey(ctx, request.WalletID, request.CoinCode, request.ExternalTxID)
+		if getErr != nil {
+			return nil, getErr
+		}
+		updated, ok, err = s.applyIncomingUpdate(ctx, refetched, request)
+		if err != nil {
 			return nil, err
 		}
 	}
 	if !ok {
 		return existing, nil
 	}
-	log.Info("deposit updated successfully")
 	return updated, nil
 }
 
 func (s *DepositService) applyIncomingUpdate(ctx context.Context, existing *domain.Deposit, request domain.IncomingDeposit) (*domain.Deposit, bool, error) {
-	log := zap.L()
+	if existing.ReviewRequired {
+		return existing, false, nil
+	}
 
 	updated := cloneDeposit(existing)
 	prevStatus := existing.Status
-	prevConfirmations := existing.Confirmations
+	prevConfs := intOrZero(existing.Confirmations)
 
-	// #18: the first hash observed is the evidence of record. A second
-	// delivery carrying a different hash is a provider inconsistency, not a
-	// new fact to overwrite with.
 	if request.TxHash != nil {
 		if existing.TxHash != nil && *existing.TxHash != *request.TxHash {
-			log.Error("tx hash conflict on deposit ingest, rejecting update",
-				zap.String("existing_hash", *existing.TxHash),
-				zap.String("incoming_hash", *request.TxHash),
-				zap.String("deposit_id", existing.ID))
-			return nil, false, domain.ConflictError{
-				Resource: "deposit",
-				Message:  fmt.Sprintf("external tx %s reported conflicting hashes", existing.ExternalTxID),
-			}
+			updated.ReviewRequired = true
+			updated.ReviewReason = strPtr(fmt.Sprintf("tx hash conflict: existing %s, incoming %s", *existing.TxHash, *request.TxHash))
+			now := time.Now()
+			updated.ReviewOpenedAt = &now
+			err := s.withTx(ctx, func(ctx context.Context) error {
+				deposits, events := s.reposFor(ctx)
+				if err := deposits.Save(ctx, &updated); err != nil {
+					return err
+				}
+				return emitDepositHoldEvent(ctx, events, &updated, *updated.ReviewReason)
+			})
+			return &updated, err == nil, err
 		}
 		updated.TxHash = request.TxHash
+	}
+
+	if request.ProviderState != nil {
+		updated.ProviderState = request.ProviderState
+	}
+	if request.ObservedAt != nil {
+		updated.ObservedAt = request.ObservedAt
 	}
 	if request.TransactionMetadata != nil {
 		updated.TransactionMetadata = request.TransactionMetadata
 	}
-	updated.Confirmations = max(existing.Confirmations, request.Confirmations)
-	updated.RequiredConfirmations = request.RequiredConfirmations
-	newStatus := nextDepositStatus(updated.Confirmations, updated.RequiredConfirmations)
+	updated.Confirmations = request.Confirmations
 
-	if !IsValidDepositTransition(existing.Status, newStatus) {
-		log.Warn("invalid status transition ignored",
-			zap.String("from", string(existing.Status)), zap.String("to", string(newStatus)))
-		return nil, false, nil
+	newStatus, reason := domain.ApplySettlementToDeposit(existing, request)
+
+	if newStatus == domain.DepositStatusReviewHold {
+		updated.ReviewRequired = true
+		updated.ReviewReason = strPtr(reason)
+		now := time.Now()
+		updated.ReviewOpenedAt = &now
+		err := s.withTx(ctx, func(ctx context.Context) error {
+			deposits, events := s.reposFor(ctx)
+			if err := deposits.Save(ctx, &updated); err != nil {
+				return err
+			}
+			return emitDepositHoldEvent(ctx, events, &updated, reason)
+		})
+		return &updated, err == nil, err
 	}
 
+	if !IsValidDepositTransition(existing.Status, newStatus) {
+		return nil, false, nil
+	}
 	updated.Status = newStatus
 
-	// #28: a delivery that changes nothing is a no-op; skip the write and
-	// the version bump so replays are free and auditors see real changes only.
-	changed := updated.Status != prevStatus ||
-		updated.Confirmations != prevConfirmations ||
-		updated.TxHash != existing.TxHash ||
-		!reflect.DeepEqual(updated.TransactionMetadata, existing.TransactionMetadata) ||
-		updated.RequiredConfirmations != existing.RequiredConfirmations
-	if !changed {
+	if !depositChanged(existing, &updated) {
 		return existing, false, nil
 	}
 
@@ -234,7 +232,7 @@ func (s *DepositService) applyIncomingUpdate(ctx context.Context, existing *doma
 		if err := deposits.Save(ctx, &updated); err != nil {
 			return err
 		}
-		return emitDepositEvents(ctx, events, &updated, prevStatus, prevConfirmations)
+		return emitDepositProgressEvents(ctx, events, &updated, prevStatus, prevConfs, reason)
 	})
 	if err != nil {
 		return nil, false, err
@@ -242,14 +240,63 @@ func (s *DepositService) applyIncomingUpdate(ctx context.Context, existing *doma
 	return &updated, true, nil
 }
 
+func (s *DepositService) OpenHold(ctx context.Context, depositID, reason, openedBy string) error {
+	deposit, err := s.deposits.GetByID(ctx, depositID)
+	if err != nil {
+		return err
+	}
+	if deposit.ReviewRequired {
+		return nil
+	}
+	now := time.Now()
+	deposit.ReviewRequired = true
+	deposit.ReviewReason = &reason
+	deposit.ReviewOpenedAt = &now
+	deposit.ReviewOpenedBy = &openedBy
+	return s.withTx(ctx, func(ctx context.Context) error {
+		deposits, events := s.reposFor(ctx)
+		if err := deposits.Save(ctx, deposit); err != nil {
+			return err
+		}
+		return emitDepositHoldEvent(ctx, events, deposit, reason)
+	})
+}
+
+func depositChanged(existing, updated *domain.Deposit) bool {
+	return existing.Status != updated.Status ||
+		intOrZero(existing.Confirmations) != intOrZero(updated.Confirmations) ||
+		ptrStringDiffers(existing.TxHash, updated.TxHash) ||
+		ptrStringDiffers(existing.ProviderState, updated.ProviderState) ||
+		existing.ReviewRequired != updated.ReviewRequired
+}
+
+func ptrStringDiffers(a, b *string) bool {
+	if a == nil && b == nil {
+		return false
+	}
+	if a == nil || b == nil {
+		return true
+	}
+	return *a != *b
+}
+
+func intOrZero(v *int) int {
+	if v == nil {
+		return 0
+	}
+	return *v
+}
+
+func strPtr(s string) *string { return &s }
+
 func cloneDeposit(d *domain.Deposit) domain.Deposit {
 	clone := *d
 	if d.AmountAtomic != nil {
 		clone.AmountAtomic = new(big.Int).Set(d.AmountAtomic)
 	}
 	if d.TxHash != nil {
-		hash := *d.TxHash
-		clone.TxHash = &hash
+		h := *d.TxHash
+		clone.TxHash = &h
 	}
 	if d.TransactionMetadata != nil {
 		clone.TransactionMetadata = make(map[string]any, len(d.TransactionMetadata))
@@ -260,50 +307,43 @@ func cloneDeposit(d *domain.Deposit) domain.Deposit {
 	return clone
 }
 
-func nextDepositStatus(confirmations, required int) domain.DepositStatus {
-	if confirmations >= required {
-		return domain.DepositStatusCompleted
+func settlementTierForDeposit(requiredConfs int) string {
+	switch requiredConfs {
+	case 6:
+		return "small"
+	case 12:
+		return "large"
+	case 20:
+		return "xlarge"
+	default:
+		return "unknown"
 	}
-	if confirmations > 0 {
-		return domain.DepositStatusConfirming
-	}
-	return domain.DepositStatusPending
 }
 
-// emitDepositCreated writes the deposit.created audit event. Failures
-// propagate so the surrounding transaction rolls back: a state change
-// without its audit event is a failed state change (ADR-0003).
 func emitDepositCreated(ctx context.Context, events repository.DepositEventRepository, deposit *domain.Deposit) error {
-	if events == nil {
-		return nil
-	}
 	event := domain.DepositEvent{
 		DepositID: deposit.ID,
 		EventType: domain.EventDepositCreated,
 		ToStatus:  &deposit.Status,
-		Metadata:  map[string]any{"external_tx_id": deposit.ExternalTxID},
+		Metadata:  map[string]any{"external_tx_id": deposit.ExternalTxID, "wallet_id": deposit.WalletID, "coin_code": deposit.CoinCode},
 		CreatedAt: time.Now(),
 	}
 	if err := events.Create(ctx, &event); err != nil {
-		zap.L().Error("failed to create deposit event", zap.String("event_type", domain.EventDepositCreated), zap.Error(err))
 		return fmt.Errorf("audit event %s: %w", domain.EventDepositCreated, err)
 	}
 	return nil
 }
 
-func emitDepositEvents(ctx context.Context, events repository.DepositEventRepository, deposit *domain.Deposit, prevStatus domain.DepositStatus, prevConfs int) error {
-	if events == nil {
-		return nil
-	}
-	if deposit.Confirmations > prevConfs {
+func emitDepositProgressEvents(ctx context.Context, events repository.DepositEventRepository, deposit *domain.Deposit, prevStatus domain.DepositStatus, prevConfs int, reason string) error {
+	newConfs := intOrZero(deposit.Confirmations)
+	if newConfs > prevConfs {
 		event := domain.DepositEvent{
 			DepositID: deposit.ID,
 			EventType: domain.EventDepositConfirmationUpdated,
-			Metadata:  map[string]any{"confirmations": deposit.Confirmations},
+			Metadata:  map[string]any{"confirmations": newConfs},
 			CreatedAt: time.Now(),
 		}
 		if err := events.Create(ctx, &event); err != nil {
-			zap.L().Error("failed to create deposit event", zap.String("event_type", domain.EventDepositConfirmationUpdated), zap.Error(err))
 			return fmt.Errorf("audit event %s: %w", domain.EventDepositConfirmationUpdated, err)
 		}
 	}
@@ -313,12 +353,25 @@ func emitDepositEvents(ctx context.Context, events repository.DepositEventReposi
 			EventType:  domain.EventDepositStatusChanged,
 			FromStatus: &prevStatus,
 			ToStatus:   &deposit.Status,
+			Metadata:   map[string]any{"reason": reason},
 			CreatedAt:  time.Now(),
 		}
 		if err := events.Create(ctx, &event); err != nil {
-			zap.L().Error("failed to create deposit event", zap.String("event_type", domain.EventDepositStatusChanged), zap.Error(err))
 			return fmt.Errorf("audit event %s: %w", domain.EventDepositStatusChanged, err)
 		}
+	}
+	return nil
+}
+
+func emitDepositHoldEvent(ctx context.Context, events repository.DepositEventRepository, deposit *domain.Deposit, reason string) error {
+	event := domain.DepositEvent{
+		DepositID: deposit.ID,
+		EventType: domain.EventDepositHoldOpened,
+		Metadata:  map[string]any{"reason": reason},
+		CreatedAt: time.Now(),
+	}
+	if err := events.Create(ctx, &event); err != nil {
+		return fmt.Errorf("audit event %s: %w", domain.EventDepositHoldOpened, err)
 	}
 	return nil
 }
@@ -327,23 +380,17 @@ func IsValidDepositTransition(from, to domain.DepositStatus) bool {
 	if from == to {
 		return true
 	}
-
 	switch from {
 	case domain.DepositStatusFailed, domain.DepositStatusReversed:
 		return false
-
 	case domain.DepositStatusCompleted:
-		// Only reversal allowed from COMPLETED (reorg scenario)
 		return to == domain.DepositStatusReversed
-
 	case domain.DepositStatusPending:
 		return to == domain.DepositStatusConfirming ||
 			to == domain.DepositStatusCompleted ||
 			to == domain.DepositStatusFailed
-
 	case domain.DepositStatusConfirming:
 		return to == domain.DepositStatusCompleted || to == domain.DepositStatusFailed
-
 	default:
 		return false
 	}

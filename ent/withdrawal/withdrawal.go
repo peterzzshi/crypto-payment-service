@@ -22,30 +22,76 @@ const (
 	FieldDestinationAddress = "destination_address"
 	// FieldTxHash holds the string denoting the tx_hash field in the database.
 	FieldTxHash = "tx_hash"
+	// FieldProviderTransferID holds the string denoting the provider_transfer_id field in the database.
+	FieldProviderTransferID = "provider_transfer_id"
+	// FieldProviderCoinCode holds the string denoting the provider_coin_code field in the database.
+	FieldProviderCoinCode = "provider_coin_code"
+	// FieldProviderState holds the string denoting the provider_state field in the database.
+	FieldProviderState = "provider_state"
 	// FieldCurrency holds the string denoting the currency field in the database.
 	FieldCurrency = "currency"
 	// FieldNetwork holds the string denoting the network field in the database.
 	FieldNetwork = "network"
 	// FieldAmountAtomic holds the string denoting the amount_atomic field in the database.
 	FieldAmountAtomic = "amount_atomic"
+	// FieldNetworkFeeAtomic holds the string denoting the network_fee_atomic field in the database.
+	FieldNetworkFeeAtomic = "network_fee_atomic"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldConfirmations holds the string denoting the confirmations field in the database.
 	FieldConfirmations = "confirmations"
 	// FieldRequiredConfirmations holds the string denoting the required_confirmations field in the database.
 	FieldRequiredConfirmations = "required_confirmations"
+	// FieldObservedAt holds the string denoting the observed_at field in the database.
+	FieldObservedAt = "observed_at"
+	// FieldBroadcastAttemptID holds the string denoting the broadcast_attempt_id field in the database.
+	FieldBroadcastAttemptID = "broadcast_attempt_id"
+	// FieldBroadcastStartedAt holds the string denoting the broadcast_started_at field in the database.
+	FieldBroadcastStartedAt = "broadcast_started_at"
+	// FieldNextReconcileAt holds the string denoting the next_reconcile_at field in the database.
+	FieldNextReconcileAt = "next_reconcile_at"
+	// FieldLookupCount holds the string denoting the lookup_count field in the database.
+	FieldLookupCount = "lookup_count"
 	// FieldRetryCount holds the string denoting the retry_count field in the database.
 	FieldRetryCount = "retry_count"
 	// FieldNextRetryAt holds the string denoting the next_retry_at field in the database.
 	FieldNextRetryAt = "next_retry_at"
 	// FieldFailureReason holds the string denoting the failure_reason field in the database.
 	FieldFailureReason = "failure_reason"
+	// FieldReviewRequired holds the string denoting the review_required field in the database.
+	FieldReviewRequired = "review_required"
+	// FieldReviewReason holds the string denoting the review_reason field in the database.
+	FieldReviewReason = "review_reason"
+	// FieldReviewOpenedAt holds the string denoting the review_opened_at field in the database.
+	FieldReviewOpenedAt = "review_opened_at"
+	// FieldReviewResolvedAt holds the string denoting the review_resolved_at field in the database.
+	FieldReviewResolvedAt = "review_resolved_at"
+	// FieldReviewOpenedBy holds the string denoting the review_opened_by field in the database.
+	FieldReviewOpenedBy = "review_opened_by"
+	// FieldReviewResolvedBy holds the string denoting the review_resolved_by field in the database.
+	FieldReviewResolvedBy = "review_resolved_by"
+	// FieldPolicyVersion holds the string denoting the policy_version field in the database.
+	FieldPolicyVersion = "policy_version"
+	// FieldSettlementTier holds the string denoting the settlement_tier field in the database.
+	FieldSettlementTier = "settlement_tier"
+	// FieldRiskScore holds the string denoting the risk_score field in the database.
+	FieldRiskScore = "risk_score"
+	// FieldRiskFactors holds the string denoting the risk_factors field in the database.
+	FieldRiskFactors = "risk_factors"
+	// FieldRiskLevel holds the string denoting the risk_level field in the database.
+	FieldRiskLevel = "risk_level"
+	// FieldApprovalCount holds the string denoting the approval_count field in the database.
+	FieldApprovalCount = "approval_count"
+	// FieldRequiredApprovals holds the string denoting the required_approvals field in the database.
+	FieldRequiredApprovals = "required_approvals"
 	// FieldTransactionMetadata holds the string denoting the transaction_metadata field in the database.
 	FieldTransactionMetadata = "transaction_metadata"
 	// FieldLockedBy holds the string denoting the locked_by field in the database.
 	FieldLockedBy = "locked_by"
 	// FieldLockedUntil holds the string denoting the locked_until field in the database.
 	FieldLockedUntil = "locked_until"
+	// FieldLeaseID holds the string denoting the lease_id field in the database.
+	FieldLeaseID = "lease_id"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -81,18 +127,41 @@ var Columns = []string{
 	FieldIdempotencyKey,
 	FieldDestinationAddress,
 	FieldTxHash,
+	FieldProviderTransferID,
+	FieldProviderCoinCode,
+	FieldProviderState,
 	FieldCurrency,
 	FieldNetwork,
 	FieldAmountAtomic,
+	FieldNetworkFeeAtomic,
 	FieldStatus,
 	FieldConfirmations,
 	FieldRequiredConfirmations,
+	FieldObservedAt,
+	FieldBroadcastAttemptID,
+	FieldBroadcastStartedAt,
+	FieldNextReconcileAt,
+	FieldLookupCount,
 	FieldRetryCount,
 	FieldNextRetryAt,
 	FieldFailureReason,
+	FieldReviewRequired,
+	FieldReviewReason,
+	FieldReviewOpenedAt,
+	FieldReviewResolvedAt,
+	FieldReviewOpenedBy,
+	FieldReviewResolvedBy,
+	FieldPolicyVersion,
+	FieldSettlementTier,
+	FieldRiskScore,
+	FieldRiskFactors,
+	FieldRiskLevel,
+	FieldApprovalCount,
+	FieldRequiredApprovals,
 	FieldTransactionMetadata,
 	FieldLockedBy,
 	FieldLockedUntil,
+	FieldLeaseID,
 	FieldVersion,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -115,10 +184,26 @@ var (
 	NetworkValidator func(string) error
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(string) error
-	// DefaultConfirmations holds the default value on creation for the "confirmations" field.
-	DefaultConfirmations int
+	// RequiredConfirmationsValidator is a validator for the "required_confirmations" field. It is called by the builders before save.
+	RequiredConfirmationsValidator func(int) error
+	// DefaultLookupCount holds the default value on creation for the "lookup_count" field.
+	DefaultLookupCount int
 	// DefaultRetryCount holds the default value on creation for the "retry_count" field.
 	DefaultRetryCount int
+	// DefaultReviewRequired holds the default value on creation for the "review_required" field.
+	DefaultReviewRequired bool
+	// DefaultPolicyVersion holds the default value on creation for the "policy_version" field.
+	DefaultPolicyVersion int
+	// DefaultSettlementTier holds the default value on creation for the "settlement_tier" field.
+	DefaultSettlementTier string
+	// DefaultRiskScore holds the default value on creation for the "risk_score" field.
+	DefaultRiskScore int
+	// DefaultRiskLevel holds the default value on creation for the "risk_level" field.
+	DefaultRiskLevel string
+	// DefaultApprovalCount holds the default value on creation for the "approval_count" field.
+	DefaultApprovalCount int
+	// DefaultRequiredApprovals holds the default value on creation for the "required_approvals" field.
+	DefaultRequiredApprovals int
 	// DefaultVersion holds the default value on creation for the "version" field.
 	DefaultVersion int32
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -159,6 +244,21 @@ func ByTxHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTxHash, opts...).ToFunc()
 }
 
+// ByProviderTransferID orders the results by the provider_transfer_id field.
+func ByProviderTransferID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderTransferID, opts...).ToFunc()
+}
+
+// ByProviderCoinCode orders the results by the provider_coin_code field.
+func ByProviderCoinCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderCoinCode, opts...).ToFunc()
+}
+
+// ByProviderState orders the results by the provider_state field.
+func ByProviderState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderState, opts...).ToFunc()
+}
+
 // ByCurrency orders the results by the currency field.
 func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCurrency, opts...).ToFunc()
@@ -172,6 +272,11 @@ func ByNetwork(opts ...sql.OrderTermOption) OrderOption {
 // ByAmountAtomic orders the results by the amount_atomic field.
 func ByAmountAtomic(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAmountAtomic, opts...).ToFunc()
+}
+
+// ByNetworkFeeAtomic orders the results by the network_fee_atomic field.
+func ByNetworkFeeAtomic(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNetworkFeeAtomic, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.
@@ -189,6 +294,31 @@ func ByRequiredConfirmations(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequiredConfirmations, opts...).ToFunc()
 }
 
+// ByObservedAt orders the results by the observed_at field.
+func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
+}
+
+// ByBroadcastAttemptID orders the results by the broadcast_attempt_id field.
+func ByBroadcastAttemptID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBroadcastAttemptID, opts...).ToFunc()
+}
+
+// ByBroadcastStartedAt orders the results by the broadcast_started_at field.
+func ByBroadcastStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBroadcastStartedAt, opts...).ToFunc()
+}
+
+// ByNextReconcileAt orders the results by the next_reconcile_at field.
+func ByNextReconcileAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNextReconcileAt, opts...).ToFunc()
+}
+
+// ByLookupCount orders the results by the lookup_count field.
+func ByLookupCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLookupCount, opts...).ToFunc()
+}
+
 // ByRetryCount orders the results by the retry_count field.
 func ByRetryCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRetryCount, opts...).ToFunc()
@@ -204,6 +334,66 @@ func ByFailureReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFailureReason, opts...).ToFunc()
 }
 
+// ByReviewRequired orders the results by the review_required field.
+func ByReviewRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewRequired, opts...).ToFunc()
+}
+
+// ByReviewReason orders the results by the review_reason field.
+func ByReviewReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewReason, opts...).ToFunc()
+}
+
+// ByReviewOpenedAt orders the results by the review_opened_at field.
+func ByReviewOpenedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewOpenedAt, opts...).ToFunc()
+}
+
+// ByReviewResolvedAt orders the results by the review_resolved_at field.
+func ByReviewResolvedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewResolvedAt, opts...).ToFunc()
+}
+
+// ByReviewOpenedBy orders the results by the review_opened_by field.
+func ByReviewOpenedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewOpenedBy, opts...).ToFunc()
+}
+
+// ByReviewResolvedBy orders the results by the review_resolved_by field.
+func ByReviewResolvedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReviewResolvedBy, opts...).ToFunc()
+}
+
+// ByPolicyVersion orders the results by the policy_version field.
+func ByPolicyVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPolicyVersion, opts...).ToFunc()
+}
+
+// BySettlementTier orders the results by the settlement_tier field.
+func BySettlementTier(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettlementTier, opts...).ToFunc()
+}
+
+// ByRiskScore orders the results by the risk_score field.
+func ByRiskScore(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRiskScore, opts...).ToFunc()
+}
+
+// ByRiskLevel orders the results by the risk_level field.
+func ByRiskLevel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRiskLevel, opts...).ToFunc()
+}
+
+// ByApprovalCount orders the results by the approval_count field.
+func ByApprovalCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovalCount, opts...).ToFunc()
+}
+
+// ByRequiredApprovals orders the results by the required_approvals field.
+func ByRequiredApprovals(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequiredApprovals, opts...).ToFunc()
+}
+
 // ByLockedBy orders the results by the locked_by field.
 func ByLockedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLockedBy, opts...).ToFunc()
@@ -212,6 +402,11 @@ func ByLockedBy(opts ...sql.OrderTermOption) OrderOption {
 // ByLockedUntil orders the results by the locked_until field.
 func ByLockedUntil(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLockedUntil, opts...).ToFunc()
+}
+
+// ByLeaseID orders the results by the lease_id field.
+func ByLeaseID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaseID, opts...).ToFunc()
 }
 
 // ByVersion orders the results by the version field.

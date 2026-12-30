@@ -16,14 +16,14 @@ func TestPipelineProcessAll(t *testing.T) {
 
 	var calls []string
 	pipeline := newPipelineForTest(workerFunctions{
-		claimApprovedWithdrawals: func(_ context.Context, limit int) ([]*domain.Withdrawal, error) {
+		claimBroadcast: func(_ context.Context, limit int) ([]*domain.Withdrawal, error) {
 			if limit != batchSize {
-				t.Fatalf("claim approved limit = %d, want %d", limit, batchSize)
+				t.Fatalf("claim broadcast limit = %d, want %d", limit, batchSize)
 			}
-			calls = append(calls, "claim-approved")
+			calls = append(calls, "claim-broadcast")
 			return approved, nil
 		},
-		claimConfirmingWithdrawals: func(_ context.Context, limit int) ([]*domain.Withdrawal, error) {
+		claimConfirmingWithdraws: func(_ context.Context, limit int) ([]*domain.Withdrawal, error) {
 			if limit != batchSize {
 				t.Fatalf("claim confirming withdrawals limit = %d, want %d", limit, batchSize)
 			}
@@ -37,21 +37,30 @@ func TestPipelineProcessAll(t *testing.T) {
 			calls = append(calls, "claim-confirming-deposits")
 			return confirmingDeposits, nil
 		},
-		broadcastApprovedWithdrawals: func(_ context.Context, withdrawals []*domain.Withdrawal) {
+		claimDueRecovery: func(_ context.Context, limit int) ([]*domain.Withdrawal, error) {
+			return nil, nil
+		},
+		broadcastApproved: func(_ context.Context, withdrawals []*domain.Withdrawal) error {
 			calls = append(calls, "broadcast:"+withdrawals[0].ID)
+			return nil
 		},
-		processConfirmingWithdrawals: func(_ context.Context, withdrawals []*domain.Withdrawal) {
+		processConfirmingWithdrawals: func(_ context.Context, withdrawals []*domain.Withdrawal) error {
 			calls = append(calls, "process-confirming-withdrawals:"+withdrawals[0].ID)
+			return nil
 		},
-		processConfirmingDeposits: func(_ context.Context, deposits []*domain.Deposit) {
+		processConfirmingDeposits: func(_ context.Context, deposits []*domain.Deposit) error {
 			calls = append(calls, "process-confirming-deposits:"+deposits[0].ID)
+			return nil
+		},
+		processRecovery: func(_ context.Context, withdrawals []*domain.Withdrawal) error {
+			return nil
 		},
 	})
 
 	pipeline.ProcessAll(context.Background())
 
 	want := []string{
-		"claim-approved",
+		"claim-broadcast",
 		"broadcast:approved",
 		"claim-confirming-withdrawals",
 		"process-confirming-withdrawals:confirming-withdrawal",
@@ -68,20 +77,18 @@ func TestWorkerRunStopsAfterInFlightRound(t *testing.T) {
 	finishRound := make(chan struct{})
 
 	pipeline := newPipelineForTest(workerFunctions{
-		claimApprovedWithdrawals: func(context.Context, int) ([]*domain.Withdrawal, error) {
+		claimBroadcast: func(context.Context, int) ([]*domain.Withdrawal, error) {
 			close(roundStarted)
 			<-finishRound
 			return nil, nil
 		},
-		claimConfirmingWithdrawals: func(context.Context, int) ([]*domain.Withdrawal, error) {
-			return nil, nil
-		},
-		claimConfirmingDeposits: func(context.Context, int) ([]*domain.Deposit, error) {
-			return nil, nil
-		},
-		broadcastApprovedWithdrawals: func(context.Context, []*domain.Withdrawal) {},
-		processConfirmingWithdrawals: func(context.Context, []*domain.Withdrawal) {},
-		processConfirmingDeposits:    func(context.Context, []*domain.Deposit) {},
+		claimConfirmingWithdraws: func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		claimConfirmingDeposits:  func(context.Context, int) ([]*domain.Deposit, error) { return nil, nil },
+		claimDueRecovery:         func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		broadcastApproved:        func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingWithdrawals: func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingDeposits:    func(context.Context, []*domain.Deposit) error { return nil },
+		processRecovery:              func(context.Context, []*domain.Withdrawal) error { return nil },
 	})
 
 	worker := &Worker{pipeline: pipeline, interval: time.Millisecond, stopped: make(chan struct{})}

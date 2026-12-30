@@ -16,60 +16,65 @@ type DepositProcessor struct {
 }
 
 func NewDepositProcessor(depositService *DepositService, broadcaster broadcast.Broadcaster) *DepositProcessor {
-	return &DepositProcessor{
-		depositService: depositService,
-		broadcaster:    broadcaster,
-	}
+	return &DepositProcessor{depositService: depositService, broadcaster: broadcaster}
 }
 
-func (p *DepositProcessor) ProcessConfirming(ctx context.Context, confirming []*domain.Deposit) {
+func (p *DepositProcessor) ProcessConfirming(ctx context.Context, deposits []*domain.Deposit) error {
 	group, ctx := errgroup.WithContext(ctx)
 	group.SetLimit(maxConcurrentRowProcesses)
-	for _, deposit := range confirming {
-		if deposit.TxHash == nil {
-			continue
-		}
+	for _, d := range deposits {
+		d := d
 		group.Go(func() error {
-			p.checkConfirmations(ctx, deposit)
+			p.pollOne(ctx, d)
 			return nil
 		})
 	}
-	_ = group.Wait()
+	return group.Wait()
 }
 
-func (p *DepositProcessor) checkConfirmations(ctx context.Context, deposit *domain.Deposit) {
+func (p *DepositProcessor) pollOne(ctx context.Context, deposit *domain.Deposit) {
 	log := zap.L().With(
 		zap.String("deposit_id", deposit.ID),
-		zap.String("customer_id", deposit.CustomerID),
-		zap.String("currency", string(deposit.Currency)),
-		zap.String("network", string(deposit.Network)),
-		zap.String("tx_hash", *deposit.TxHash),
-		zap.String("status", string(deposit.Status)),
+		zap.String("external_tx_id", deposit.ExternalTxID),
 	)
 
-	confirmations, err := p.broadcaster.Confirmations(ctx, *deposit.TxHash)
-	if err != nil {
-		log.Warn("failed to get confirmations", zap.Error(err))
+	if deposit.ExternalTxID == "" {
+		log.Warn("deposit has no external tx id; skipping poll")
 		return
 	}
 
-	log = log.With(zap.Int("confirmations", confirmations))
-	log.Info("confirmation status checked")
+	evidence, err := p.broadcaster.GetTransfer(ctx, deposit.ExternalTxID)
+	if err != nil {
+		log.Warn("transfer lookup failed", zap.Error(err))
+		return
+	}
+	if evidence == nil {
+		log.Warn("transfer lookup returned no evidence")
+		return
+	}
 
 	incoming := domain.IncomingDeposit{
 		CustomerID:            deposit.CustomerID,
 		AddressID:             deposit.AddressID,
+		WalletID:              deposit.WalletID,
+		CoinCode:              deposit.CoinCode,
 		ExternalTxID:          deposit.ExternalTxID,
-		TxHash:                deposit.TxHash,
+		TxHash:                evidence.TxHash,
 		Currency:              deposit.Currency,
 		Network:               deposit.Network,
 		AmountAtomic:          deposit.AmountAtomic,
-		Confirmations:         confirmations,
+		Confirmations:         evidence.Confirmations,
 		RequiredConfirmations: deposit.RequiredConfirmations,
 		TransactionMetadata:   deposit.TransactionMetadata,
 	}
+	if evidence.ProviderState != "" {
+		incoming.ProviderState = &evidence.ProviderState
+	}
+	if evidence.ObservedAt != nil {
+		incoming.ObservedAt = evidence.ObservedAt
+	}
 
 	if _, err := p.depositService.UpsertIncoming(ctx, incoming); err != nil {
-		log.Error("failed to update deposit confirmations", zap.Error(err))
+		log.Error("failed to update deposit from transfer evidence", zap.Error(err))
 	}
 }

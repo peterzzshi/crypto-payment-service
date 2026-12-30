@@ -4,150 +4,153 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"strings"
 
 	"crypto-payment-service/internal/adapter"
 	"crypto-payment-service/internal/domain"
 )
 
 // BitGoWebhook represents the webhook payload from BitGo transfer notifications.
-// NOTE: This structure is based on expected BitGo webhook format but has not been
-// verified against live BitGo webhooks. Field names (especially `transferId`) should
-// be confirmed when integrating with actual BitGo webhooks.
+// Field names follow the BitGo API docs but are UNVERIFIED against a live
+// testnet account; confirm transferId and entries shapes before go-live.
 type BitGoWebhook struct {
-	Type          string                 `json:"type"`
-	WalletID      string                 `json:"walletId"`
-	Coin          string                 `json:"coin"` // e.g., "btc", "eth", "teth:usdt", "trx:usdt"
-	TransferID    string                 `json:"transferId"`
-	Hash          string                 `json:"hash"`
-	State         string                 `json:"state"`
-	Value         string                 `json:"value"` // Atomic amount
-	Confirmations int                    `json:"confirmations"`
-	Entries       []BitGoTransferEntry   `json:"entries"`
-	Metadata      map[string]interface{} `json:"metadata,omitempty"`
+	Type       string               `json:"type"`
+	WalletID   string               `json:"walletId"`
+	Coin       string               `json:"coin"`       // e.g. "teth"
+	TransferID string               `json:"transferId"` // stable BitGo transfer ID
+	Hash       string               `json:"hash"`       // on-chain hash; may be empty before inclusion
+	State      string               `json:"state"`      // e.g. "confirmed", "unconfirmed"
+	Entries    []BitGoTransferEntry `json:"entries"`
+	Metadata   map[string]any       `json:"metadata,omitempty"`
 }
 
 type BitGoTransferEntry struct {
 	Address string `json:"address"`
-	Value   string `json:"value"` // Signed amount (negative = outgoing)
+	Value   string `json:"value"` // signed decimal string; positive = inbound to this address
 }
 
-// BitGoAdapter handles deposits from BitGo webhooks across all supported chains
+// BitGoAdapter handles deposits from BitGo webhooks for ETH/Ethereum only.
 type BitGoAdapter struct {
 	registry *domain.AssetRegistry
+	walletID string // expected wallet ID; rejects payloads from other wallets
 }
 
-func NewBitGoAdapter(registry *domain.AssetRegistry) *BitGoAdapter {
+func NewBitGoAdapter(registry *domain.AssetRegistry, walletID string) *BitGoAdapter {
 	return &BitGoAdapter{
 		registry: registry,
+		walletID: walletID,
 	}
 }
 
-// ParseCoinCode extracts (Currency, Network) from BitGo coin code
-// Examples: "btc" -> (BTC, bitcoin), "eth" -> (ETH, ethereum), "teth:usdt" -> (USDT, ethereum), "trx:usdt" -> (USDT, tron), "bsc" -> (BNB, bsc), "bsc:usdt" -> (USDT, bsc)
-func (a *BitGoAdapter) ParseCoinCode(coin string) (domain.Currency, domain.Network, error) {
+// parseCoinCode maps a BitGo testnet coin code to (Currency, Network).
+// Only ETH/Ethereum ("teth") is enabled; other coins are rejected until their
+// decimal precision is verified against both the config and risk policy.
+func parseCoinCode(coin string) (domain.Currency, domain.Network, error) {
 	switch coin {
-	case "btc":
-		return domain.CurrencyBTC, domain.NetworkBitcoin, nil
-	case "eth":
+	case "teth", "eth":
 		return domain.CurrencyETH, domain.NetworkEthereum, nil
-	case "bsc":
-		return domain.CurrencyBNB, domain.NetworkBSC, nil
-	case "teth:usdt":
-		return domain.CurrencyUSDT, domain.NetworkEthereum, nil
-	case "trx:usdt":
-		return domain.CurrencyUSDT, domain.NetworkTron, nil
-	case "bsc:usdt":
-		return domain.CurrencyUSDT, domain.NetworkBSC, nil
 	default:
-		return "", "", fmt.Errorf("unsupported BitGo coin code: %s", coin)
+		return "", "", domain.UnsupportedAssetError{Asset: coin}
 	}
 }
 
-// NormaliseIncomingTransaction parses BitGo webhook into domain model
+// NormaliseIncomingTransaction parses a BitGo webhook into the domain model.
+//
+// Recipient amount is the value of the first positive entry matching our
+// registered address — not the total wallet debit (which includes fees).
+// A missing or empty hash is left absent; the deposit stays PENDING until
+// inclusion is confirmed via a subsequent webhook or poll.
 func (a *BitGoAdapter) NormaliseIncomingTransaction(payload []byte) (*adapter.Normalised, error) {
 	var webhook BitGoWebhook
 	if err := json.Unmarshal(payload, &webhook); err != nil {
 		return nil, domain.WebhookBadPayloadError{Err: fmt.Errorf("invalid JSON: %w", err)}
 	}
 
-	// Parse coin code to get Currency + Network
-	currency, network, err := a.ParseCoinCode(webhook.Coin)
+	// Reject payloads from unexpected wallets to prevent cross-wallet collisions.
+	if a.walletID != "" && webhook.WalletID != a.walletID {
+		return nil, domain.WebhookBadPayloadError{
+			Err: fmt.Errorf("wallet mismatch: got %s, expected %s", webhook.WalletID, a.walletID),
+		}
+	}
+
+	currency, network, err := parseCoinCode(webhook.Coin)
 	if err != nil {
 		return nil, domain.WebhookBadPayloadError{Err: err}
 	}
 
-	// Get asset config for this pair
+	// Get asset config to determine confirmation tiers.
 	config, err := a.registry.Get(currency, network)
 	if err != nil {
 		return nil, err
 	}
 
-	// Parse amount
-	amountAtomic, ok := new(big.Int).SetString(webhook.Value, 10)
-	if !ok || amountAtomic.Sign() <= 0 {
-		return nil, domain.WebhookBadPayloadError{Err: fmt.Errorf("invalid amount: %s", webhook.Value)}
-	}
-
-	// Extract destination address (first positive entry)
+	// Find the first positive entry — the recipient value for this transfer.
+	// We do not use the top-level Value field because it reflects the total
+	// wallet debit (including fees), not what the recipient received.
 	var destinationAddress string
+	var recipientAmount *big.Int
 	for _, entry := range webhook.Entries {
-		entryValue, ok := new(big.Int).SetString(entry.Value, 10)
-		if ok && entryValue.Sign() > 0 {
+		v, ok := new(big.Int).SetString(entry.Value, 10)
+		if !ok {
+			continue
+		}
+		if v.Sign() > 0 {
 			destinationAddress = entry.Address
+			recipientAmount = v
 			break
 		}
 	}
 
-	if destinationAddress == "" {
-		return nil, domain.WebhookBadPayloadError{Err: fmt.Errorf("no destination address found in entries")}
+	if destinationAddress == "" || recipientAmount == nil {
+		return nil, domain.WebhookBadPayloadError{
+			Err: fmt.Errorf("no positive recipient entry found in transfer %s", webhook.TransferID),
+		}
 	}
 
-	// Determine required confirmations based on amount
-	requiredConfirmations := config.GetRequiredConfirmations(amountAtomic)
+	if recipientAmount.Sign() <= 0 {
+		return nil, domain.WebhookBadPayloadError{
+			Err: fmt.Errorf("recipient amount must be positive, got %s", recipientAmount),
+		}
+	}
+
+	// Normalize destination address for EVM chains: lowercase hex.
+	normalizedAddr, err := domain.NormalizeEthAddress(destinationAddress)
+	if err != nil {
+		return nil, domain.WebhookBadPayloadError{Err: fmt.Errorf("invalid destination address: %w", err)}
+	}
+
+	// tx hash: absent when empty. Leave nil so the deposit is PENDING until
+	// inclusion is confirmed.
+	var txHash *string
+	if h := strings.TrimSpace(webhook.Hash); h != "" {
+		txHash = &h
+	}
+
+	requiredConfirmations := config.GetRequiredConfirmations(recipientAmount)
 
 	return &adapter.Normalised{
 		Deposit: domain.IncomingDeposit{
-			CustomerID:            "", // Resolved by service layer via address lookup
-			AddressID:             "", // Resolved by service layer via address lookup
+			WalletID:              webhook.WalletID,
+			CoinCode:              webhook.Coin,
 			ExternalTxID:          webhook.TransferID,
-			TxHash:                &webhook.Hash,
+			TxHash:                txHash,
+			ProviderState:         &webhook.State,
 			Currency:              currency,
 			Network:               network,
-			AmountAtomic:          amountAtomic,
-			Confirmations:         webhook.Confirmations,
+			AmountAtomic:          recipientAmount,
 			RequiredConfirmations: requiredConfirmations,
 		},
-		Address:             destinationAddress,
+		Address:             normalizedAddr,
 		TransactionMetadata: webhook.Metadata,
 	}, nil
 }
 
-// ValidateAddress validates address format for the given currency/network
+// ValidateAddress validates address format for ETH/Ethereum.
 func (a *BitGoAdapter) ValidateAddress(currency domain.Currency, network domain.Network, address string) error {
-	// Basic validation — production would use checksum validation (EIP-55 for ETH, base58check for BTC)
-	if address == "" {
-		return domain.InvalidAddressError{Address: address, Reason: "empty address"}
-	}
-
 	switch network {
-	case domain.NetworkBitcoin:
-		// P2PKH/P2SH base58 addresses run 26-35 chars; native SegWit
-		// Bech32 addresses (bc1…) run 42-62 chars, and Taproot up to ~90
-		// with unusual lengths. Accept anything within the 26-90 envelope.
-		if len(address) < 26 || len(address) > 90 {
-			return domain.InvalidAddressError{Address: address, Reason: "invalid Bitcoin address length"}
-		}
-	case domain.NetworkEthereum, domain.NetworkBSC:
-		if len(address) != 42 || address[:2] != "0x" {
-			return domain.InvalidAddressError{Address: address, Reason: "invalid EVM address format"}
-		}
-	case domain.NetworkTron:
-		if len(address) != 34 || address[0] != 'T' {
-			return domain.InvalidAddressError{Address: address, Reason: "invalid Tron address format"}
-		}
+	case domain.NetworkEthereum:
+		return domain.ValidateEthAddress(address)
 	default:
 		return domain.UnsupportedAssetError{Asset: fmt.Sprintf("%s:%s", currency, network)}
 	}
-
-	return nil
 }

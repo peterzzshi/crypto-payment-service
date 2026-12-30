@@ -35,6 +35,18 @@ func (_c *DepositCreate) SetAddressID(v string) *DepositCreate {
 	return _c
 }
 
+// SetWalletID sets the "wallet_id" field.
+func (_c *DepositCreate) SetWalletID(v string) *DepositCreate {
+	_c.mutation.SetWalletID(v)
+	return _c
+}
+
+// SetCoinCode sets the "coin_code" field.
+func (_c *DepositCreate) SetCoinCode(v string) *DepositCreate {
+	_c.mutation.SetCoinCode(v)
+	return _c
+}
+
 // SetExternalTxID sets the "external_tx_id" field.
 func (_c *DepositCreate) SetExternalTxID(v string) *DepositCreate {
 	_c.mutation.SetExternalTxID(v)
@@ -55,6 +67,20 @@ func (_c *DepositCreate) SetNillableTxHash(v *string) *DepositCreate {
 	return _c
 }
 
+// SetProviderState sets the "provider_state" field.
+func (_c *DepositCreate) SetProviderState(v string) *DepositCreate {
+	_c.mutation.SetProviderState(v)
+	return _c
+}
+
+// SetNillableProviderState sets the "provider_state" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableProviderState(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetProviderState(*v)
+	}
+	return _c
+}
+
 // SetCurrency sets the "currency" field.
 func (_c *DepositCreate) SetCurrency(v string) *DepositCreate {
 	_c.mutation.SetCurrency(v)
@@ -70,6 +96,20 @@ func (_c *DepositCreate) SetNetwork(v string) *DepositCreate {
 // SetAmountAtomic sets the "amount_atomic" field.
 func (_c *DepositCreate) SetAmountAtomic(v string) *DepositCreate {
 	_c.mutation.SetAmountAtomic(v)
+	return _c
+}
+
+// SetNetworkFeeAtomic sets the "network_fee_atomic" field.
+func (_c *DepositCreate) SetNetworkFeeAtomic(v string) *DepositCreate {
+	_c.mutation.SetNetworkFeeAtomic(v)
+	return _c
+}
+
+// SetNillableNetworkFeeAtomic sets the "network_fee_atomic" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableNetworkFeeAtomic(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetNetworkFeeAtomic(*v)
+	}
 	return _c
 }
 
@@ -96,6 +136,132 @@ func (_c *DepositCreate) SetNillableConfirmations(v *int) *DepositCreate {
 // SetRequiredConfirmations sets the "required_confirmations" field.
 func (_c *DepositCreate) SetRequiredConfirmations(v int) *DepositCreate {
 	_c.mutation.SetRequiredConfirmations(v)
+	return _c
+}
+
+// SetObservedAt sets the "observed_at" field.
+func (_c *DepositCreate) SetObservedAt(v time.Time) *DepositCreate {
+	_c.mutation.SetObservedAt(v)
+	return _c
+}
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableObservedAt(v *time.Time) *DepositCreate {
+	if v != nil {
+		_c.SetObservedAt(*v)
+	}
+	return _c
+}
+
+// SetReviewRequired sets the "review_required" field.
+func (_c *DepositCreate) SetReviewRequired(v bool) *DepositCreate {
+	_c.mutation.SetReviewRequired(v)
+	return _c
+}
+
+// SetNillableReviewRequired sets the "review_required" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewRequired(v *bool) *DepositCreate {
+	if v != nil {
+		_c.SetReviewRequired(*v)
+	}
+	return _c
+}
+
+// SetReviewReason sets the "review_reason" field.
+func (_c *DepositCreate) SetReviewReason(v string) *DepositCreate {
+	_c.mutation.SetReviewReason(v)
+	return _c
+}
+
+// SetNillableReviewReason sets the "review_reason" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewReason(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetReviewReason(*v)
+	}
+	return _c
+}
+
+// SetReviewOpenedAt sets the "review_opened_at" field.
+func (_c *DepositCreate) SetReviewOpenedAt(v time.Time) *DepositCreate {
+	_c.mutation.SetReviewOpenedAt(v)
+	return _c
+}
+
+// SetNillableReviewOpenedAt sets the "review_opened_at" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewOpenedAt(v *time.Time) *DepositCreate {
+	if v != nil {
+		_c.SetReviewOpenedAt(*v)
+	}
+	return _c
+}
+
+// SetReviewResolvedAt sets the "review_resolved_at" field.
+func (_c *DepositCreate) SetReviewResolvedAt(v time.Time) *DepositCreate {
+	_c.mutation.SetReviewResolvedAt(v)
+	return _c
+}
+
+// SetNillableReviewResolvedAt sets the "review_resolved_at" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewResolvedAt(v *time.Time) *DepositCreate {
+	if v != nil {
+		_c.SetReviewResolvedAt(*v)
+	}
+	return _c
+}
+
+// SetReviewOpenedBy sets the "review_opened_by" field.
+func (_c *DepositCreate) SetReviewOpenedBy(v string) *DepositCreate {
+	_c.mutation.SetReviewOpenedBy(v)
+	return _c
+}
+
+// SetNillableReviewOpenedBy sets the "review_opened_by" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewOpenedBy(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetReviewOpenedBy(*v)
+	}
+	return _c
+}
+
+// SetReviewResolvedBy sets the "review_resolved_by" field.
+func (_c *DepositCreate) SetReviewResolvedBy(v string) *DepositCreate {
+	_c.mutation.SetReviewResolvedBy(v)
+	return _c
+}
+
+// SetNillableReviewResolvedBy sets the "review_resolved_by" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableReviewResolvedBy(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetReviewResolvedBy(*v)
+	}
+	return _c
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (_c *DepositCreate) SetPolicyVersion(v int) *DepositCreate {
+	_c.mutation.SetPolicyVersion(v)
+	return _c
+}
+
+// SetNillablePolicyVersion sets the "policy_version" field if the given value is not nil.
+func (_c *DepositCreate) SetNillablePolicyVersion(v *int) *DepositCreate {
+	if v != nil {
+		_c.SetPolicyVersion(*v)
+	}
+	return _c
+}
+
+// SetSettlementTier sets the "settlement_tier" field.
+func (_c *DepositCreate) SetSettlementTier(v string) *DepositCreate {
+	_c.mutation.SetSettlementTier(v)
+	return _c
+}
+
+// SetNillableSettlementTier sets the "settlement_tier" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableSettlementTier(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetSettlementTier(*v)
+	}
 	return _c
 }
 
@@ -129,6 +295,20 @@ func (_c *DepositCreate) SetLockedUntil(v time.Time) *DepositCreate {
 func (_c *DepositCreate) SetNillableLockedUntil(v *time.Time) *DepositCreate {
 	if v != nil {
 		_c.SetLockedUntil(*v)
+	}
+	return _c
+}
+
+// SetLeaseID sets the "lease_id" field.
+func (_c *DepositCreate) SetLeaseID(v string) *DepositCreate {
+	_c.mutation.SetLeaseID(v)
+	return _c
+}
+
+// SetNillableLeaseID sets the "lease_id" field if the given value is not nil.
+func (_c *DepositCreate) SetNillableLeaseID(v *string) *DepositCreate {
+	if v != nil {
+		_c.SetLeaseID(*v)
 	}
 	return _c
 }
@@ -249,9 +429,17 @@ func (_c *DepositCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *DepositCreate) defaults() {
-	if _, ok := _c.mutation.Confirmations(); !ok {
-		v := deposit.DefaultConfirmations
-		_c.mutation.SetConfirmations(v)
+	if _, ok := _c.mutation.ReviewRequired(); !ok {
+		v := deposit.DefaultReviewRequired
+		_c.mutation.SetReviewRequired(v)
+	}
+	if _, ok := _c.mutation.PolicyVersion(); !ok {
+		v := deposit.DefaultPolicyVersion
+		_c.mutation.SetPolicyVersion(v)
+	}
+	if _, ok := _c.mutation.SettlementTier(); !ok {
+		v := deposit.DefaultSettlementTier
+		_c.mutation.SetSettlementTier(v)
 	}
 	if _, ok := _c.mutation.Version(); !ok {
 		v := deposit.DefaultVersion
@@ -278,6 +466,12 @@ func (_c *DepositCreate) check() error {
 	}
 	if _, ok := _c.mutation.AddressID(); !ok {
 		return &ValidationError{Name: "address_id", err: errors.New(`ent: missing required field "Deposit.address_id"`)}
+	}
+	if _, ok := _c.mutation.WalletID(); !ok {
+		return &ValidationError{Name: "wallet_id", err: errors.New(`ent: missing required field "Deposit.wallet_id"`)}
+	}
+	if _, ok := _c.mutation.CoinCode(); !ok {
+		return &ValidationError{Name: "coin_code", err: errors.New(`ent: missing required field "Deposit.coin_code"`)}
 	}
 	if _, ok := _c.mutation.ExternalTxID(); !ok {
 		return &ValidationError{Name: "external_tx_id", err: errors.New(`ent: missing required field "Deposit.external_tx_id"`)}
@@ -309,11 +503,22 @@ func (_c *DepositCreate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Deposit.status": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Confirmations(); !ok {
-		return &ValidationError{Name: "confirmations", err: errors.New(`ent: missing required field "Deposit.confirmations"`)}
-	}
 	if _, ok := _c.mutation.RequiredConfirmations(); !ok {
 		return &ValidationError{Name: "required_confirmations", err: errors.New(`ent: missing required field "Deposit.required_confirmations"`)}
+	}
+	if v, ok := _c.mutation.RequiredConfirmations(); ok {
+		if err := deposit.RequiredConfirmationsValidator(v); err != nil {
+			return &ValidationError{Name: "required_confirmations", err: fmt.Errorf(`ent: validator failed for field "Deposit.required_confirmations": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.ReviewRequired(); !ok {
+		return &ValidationError{Name: "review_required", err: errors.New(`ent: missing required field "Deposit.review_required"`)}
+	}
+	if _, ok := _c.mutation.PolicyVersion(); !ok {
+		return &ValidationError{Name: "policy_version", err: errors.New(`ent: missing required field "Deposit.policy_version"`)}
+	}
+	if _, ok := _c.mutation.SettlementTier(); !ok {
+		return &ValidationError{Name: "settlement_tier", err: errors.New(`ent: missing required field "Deposit.settlement_tier"`)}
 	}
 	if _, ok := _c.mutation.Version(); !ok {
 		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "Deposit.version"`)}
@@ -365,6 +570,14 @@ func (_c *DepositCreate) createSpec() (*Deposit, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.WalletID(); ok {
+		_spec.SetField(deposit.FieldWalletID, field.TypeString, value)
+		_node.WalletID = value
+	}
+	if value, ok := _c.mutation.CoinCode(); ok {
+		_spec.SetField(deposit.FieldCoinCode, field.TypeString, value)
+		_node.CoinCode = value
+	}
 	if value, ok := _c.mutation.ExternalTxID(); ok {
 		_spec.SetField(deposit.FieldExternalTxID, field.TypeString, value)
 		_node.ExternalTxID = value
@@ -372,6 +585,10 @@ func (_c *DepositCreate) createSpec() (*Deposit, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.TxHash(); ok {
 		_spec.SetField(deposit.FieldTxHash, field.TypeString, value)
 		_node.TxHash = &value
+	}
+	if value, ok := _c.mutation.ProviderState(); ok {
+		_spec.SetField(deposit.FieldProviderState, field.TypeString, value)
+		_node.ProviderState = &value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(deposit.FieldCurrency, field.TypeString, value)
@@ -385,17 +602,57 @@ func (_c *DepositCreate) createSpec() (*Deposit, *sqlgraph.CreateSpec) {
 		_spec.SetField(deposit.FieldAmountAtomic, field.TypeString, value)
 		_node.AmountAtomic = value
 	}
+	if value, ok := _c.mutation.NetworkFeeAtomic(); ok {
+		_spec.SetField(deposit.FieldNetworkFeeAtomic, field.TypeString, value)
+		_node.NetworkFeeAtomic = &value
+	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(deposit.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.Confirmations(); ok {
 		_spec.SetField(deposit.FieldConfirmations, field.TypeInt, value)
-		_node.Confirmations = value
+		_node.Confirmations = &value
 	}
 	if value, ok := _c.mutation.RequiredConfirmations(); ok {
 		_spec.SetField(deposit.FieldRequiredConfirmations, field.TypeInt, value)
 		_node.RequiredConfirmations = value
+	}
+	if value, ok := _c.mutation.ObservedAt(); ok {
+		_spec.SetField(deposit.FieldObservedAt, field.TypeTime, value)
+		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.ReviewRequired(); ok {
+		_spec.SetField(deposit.FieldReviewRequired, field.TypeBool, value)
+		_node.ReviewRequired = value
+	}
+	if value, ok := _c.mutation.ReviewReason(); ok {
+		_spec.SetField(deposit.FieldReviewReason, field.TypeString, value)
+		_node.ReviewReason = &value
+	}
+	if value, ok := _c.mutation.ReviewOpenedAt(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedAt, field.TypeTime, value)
+		_node.ReviewOpenedAt = &value
+	}
+	if value, ok := _c.mutation.ReviewResolvedAt(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedAt, field.TypeTime, value)
+		_node.ReviewResolvedAt = &value
+	}
+	if value, ok := _c.mutation.ReviewOpenedBy(); ok {
+		_spec.SetField(deposit.FieldReviewOpenedBy, field.TypeString, value)
+		_node.ReviewOpenedBy = &value
+	}
+	if value, ok := _c.mutation.ReviewResolvedBy(); ok {
+		_spec.SetField(deposit.FieldReviewResolvedBy, field.TypeString, value)
+		_node.ReviewResolvedBy = &value
+	}
+	if value, ok := _c.mutation.PolicyVersion(); ok {
+		_spec.SetField(deposit.FieldPolicyVersion, field.TypeInt, value)
+		_node.PolicyVersion = value
+	}
+	if value, ok := _c.mutation.SettlementTier(); ok {
+		_spec.SetField(deposit.FieldSettlementTier, field.TypeString, value)
+		_node.SettlementTier = value
 	}
 	if value, ok := _c.mutation.TransactionMetadata(); ok {
 		_spec.SetField(deposit.FieldTransactionMetadata, field.TypeJSON, value)
@@ -408,6 +665,10 @@ func (_c *DepositCreate) createSpec() (*Deposit, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LockedUntil(); ok {
 		_spec.SetField(deposit.FieldLockedUntil, field.TypeTime, value)
 		_node.LockedUntil = &value
+	}
+	if value, ok := _c.mutation.LeaseID(); ok {
+		_spec.SetField(deposit.FieldLeaseID, field.TypeString, value)
+		_node.LeaseID = &value
 	}
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(deposit.FieldVersion, field.TypeInt32, value)
