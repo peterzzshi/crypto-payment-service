@@ -18,9 +18,9 @@ type DefaultScorer struct {
 
 // WithdrawalCounter provides historical withdrawal data for velocity checks.
 type WithdrawalCounter interface {
-	// CountRecent returns the number of accepted (non-terminal) withdrawals for
-	// this customer in the given window. FAILED, REJECTED, and CANCELLED
-	// withdrawals are excluded so only real activity drives velocity.
+	// CountRecent returns the number of accepted withdrawal instructions for
+	// this customer created since the given time. All statuses are included —
+	// a cancelled burst still consumed review attention and must drive velocity.
 	CountRecent(ctx context.Context, customerID uuid.UUID, since time.Time) (int, error)
 }
 

@@ -2,6 +2,8 @@ package worker
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 	"time"
@@ -57,7 +59,9 @@ func TestPipelineProcessAll(t *testing.T) {
 		},
 	})
 
-	pipeline.ProcessAll(context.Background())
+	if err := pipeline.ProcessAll(context.Background()); err != nil {
+		t.Fatalf("ProcessAll: %v", err)
+	}
 
 	want := []string{
 		"claim-broadcast",
@@ -100,4 +104,55 @@ func TestWorkerRunStopsAfterInFlightRound(t *testing.T) {
 	close(finishRound)
 
 	<-worker.Stopped()
+}
+
+func TestPipelineProcessAll_RoundErrorPropagates(t *testing.T) {
+	claimErr := fmt.Errorf("db unavailable")
+	pipeline := newPipelineForTest(workerFunctions{
+		claimBroadcast: func(context.Context, int) ([]*domain.Withdrawal, error) {
+			return nil, claimErr
+		},
+		claimConfirmingWithdraws: func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		claimConfirmingDeposits:  func(context.Context, int) ([]*domain.Deposit, error) { return nil, nil },
+		claimDueRecovery:         func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		broadcastApproved:            func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingWithdrawals: func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingDeposits:    func(context.Context, []*domain.Deposit) error { return nil },
+		processRecovery:              func(context.Context, []*domain.Withdrawal) error { return nil },
+	})
+	err := pipeline.ProcessAll(context.Background())
+	if err == nil {
+		t.Fatal("expected error from failed claim, got nil")
+	}
+	if !errors.Is(err, claimErr) {
+		t.Fatalf("expected claimErr in chain, got: %v", err)
+	}
+}
+
+func TestWorkerStopsAfterConsecutiveFailures(t *testing.T) {
+	roundErr := fmt.Errorf("persistent failure")
+	rounds := 0
+	pipeline := newPipelineForTest(workerFunctions{
+		claimBroadcast: func(context.Context, int) ([]*domain.Withdrawal, error) {
+			rounds++
+			return nil, roundErr
+		},
+		claimConfirmingWithdraws: func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		claimConfirmingDeposits:  func(context.Context, int) ([]*domain.Deposit, error) { return nil, nil },
+		claimDueRecovery:         func(context.Context, int) ([]*domain.Withdrawal, error) { return nil, nil },
+		broadcastApproved:            func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingWithdrawals: func(context.Context, []*domain.Withdrawal) error { return nil },
+		processConfirmingDeposits:    func(context.Context, []*domain.Deposit) error { return nil },
+		processRecovery:              func(context.Context, []*domain.Withdrawal) error { return nil },
+	})
+
+	w := &Worker{pipeline: pipeline, interval: time.Millisecond, stopped: make(chan struct{})}
+	done := make(chan struct{})
+	go w.Run(done)
+	<-w.Stopped()
+	close(done)
+
+	if rounds != consecutiveFailureLimit {
+		t.Fatalf("expected worker to stop after %d failures, ran %d rounds", consecutiveFailureLimit, rounds)
+	}
 }

@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"time"
@@ -85,48 +86,60 @@ func newPipelineForTest(fn workerFunctions) *Pipeline {
 	return &Pipeline{fn: fn}
 }
 
-func (p *Pipeline) ProcessAll(ctx context.Context) {
+// ProcessAll runs one full pipeline round and returns any errors encountered.
+// Errors from individual rounds are joined so all rounds always execute.
+func (p *Pipeline) ProcessAll(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, roundTimeout)
 	defer cancel()
 
-	p.runRound(ctx, "broadcast",          p.fn.claimBroadcast,           p.fn.broadcastApproved)
-	p.runRound(ctx, "recovery",           p.fn.claimDueRecovery,         p.fn.processRecovery)
-	p.runWithdrawalRound(ctx, "confirming-withdrawals", p.fn.claimConfirmingWithdraws, p.fn.processConfirmingWithdrawals)
-	p.runDepositRound(ctx, "confirming-deposits",       p.fn.claimConfirmingDeposits,  p.fn.processConfirmingDeposits)
+	var errs []error
+	if err := p.runRound(ctx, "broadcast", p.fn.claimBroadcast, p.fn.broadcastApproved); err != nil {
+		errs = append(errs, err)
+	}
+	if err := p.runRound(ctx, "recovery", p.fn.claimDueRecovery, p.fn.processRecovery); err != nil {
+		errs = append(errs, err)
+	}
+	if err := p.runRound(ctx, "confirming-withdrawals", p.fn.claimConfirmingWithdraws, p.fn.processConfirmingWithdrawals); err != nil {
+		errs = append(errs, err)
+	}
+	if err := p.runDepositRound(ctx, "confirming-deposits", p.fn.claimConfirmingDeposits, p.fn.processConfirmingDeposits); err != nil {
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
 }
 
-func (p *Pipeline) runRound(ctx context.Context, name string, claim func(context.Context, int) ([]*domain.Withdrawal, error), process func(context.Context, []*domain.Withdrawal) error) {
+func (p *Pipeline) runRound(ctx context.Context, name string, claim func(context.Context, int) ([]*domain.Withdrawal, error), process func(context.Context, []*domain.Withdrawal) error) error {
 	rows, err := claim(ctx, batchSize)
 	if err != nil {
 		zap.L().Error("claim failed", zap.String("round", name), zap.Error(err))
-		return
+		return fmt.Errorf("round %s claim: %w", name, err)
 	}
 	if len(rows) == 0 {
-		return
+		return nil
 	}
 	zap.L().Info("processing", zap.String("round", name), zap.Int("count", len(rows)))
 	if err := process(ctx, rows); err != nil {
 		zap.L().Error("processing failed", zap.String("round", name), zap.Error(err))
+		return fmt.Errorf("round %s process: %w", name, err)
 	}
+	return nil
 }
 
-func (p *Pipeline) runWithdrawalRound(ctx context.Context, name string, claim func(context.Context, int) ([]*domain.Withdrawal, error), process func(context.Context, []*domain.Withdrawal) error) {
-	p.runRound(ctx, name, claim, process)
-}
-
-func (p *Pipeline) runDepositRound(ctx context.Context, name string, claim func(context.Context, int) ([]*domain.Deposit, error), process func(context.Context, []*domain.Deposit) error) {
+func (p *Pipeline) runDepositRound(ctx context.Context, name string, claim func(context.Context, int) ([]*domain.Deposit, error), process func(context.Context, []*domain.Deposit) error) error {
 	rows, err := claim(ctx, batchSize)
 	if err != nil {
 		zap.L().Error("claim failed", zap.String("round", name), zap.Error(err))
-		return
+		return fmt.Errorf("round %s claim: %w", name, err)
 	}
 	if len(rows) == 0 {
-		return
+		return nil
 	}
 	zap.L().Info("processing", zap.String("round", name), zap.Int("count", len(rows)))
 	if err := process(ctx, rows); err != nil {
 		zap.L().Error("processing failed", zap.String("round", name), zap.Error(err))
+		return fmt.Errorf("round %s process: %w", name, err)
 	}
+	return nil
 }
 
 type Worker struct {
@@ -143,12 +156,15 @@ func NewWorker(cfg PipelineConfig, interval time.Duration) *Worker {
 	}
 }
 
+const consecutiveFailureLimit = 3
+
 func (w *Worker) Run(done <-chan struct{}) {
 	defer close(w.stopped)
 
 	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
 
+	failures := 0
 	zap.L().Info("worker started", zap.Duration("poll_interval", w.interval))
 	for {
 		select {
@@ -156,7 +172,16 @@ func (w *Worker) Run(done <-chan struct{}) {
 			zap.L().Info("worker stopping")
 			return
 		case <-ticker.C:
-			w.pipeline.ProcessAll(context.Background())
+			if err := w.pipeline.ProcessAll(context.Background()); err != nil {
+				failures++
+				if failures >= consecutiveFailureLimit {
+					zap.L().Error("worker stopping after consecutive failed rounds",
+						zap.Int("consecutive_failures", failures), zap.Error(err))
+					return
+				}
+				continue
+			}
+			failures = 0
 		}
 	}
 }

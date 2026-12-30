@@ -90,6 +90,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), roundTimeout)
 	defer cancel()
 
-	pipeline.ProcessAll(ctx)
+	if err := pipeline.ProcessAll(ctx); err != nil {
+		log.Error("processing round failed", zap.Error(err))
+		os.Exit(1)
+	}
 	log.Info("processing round complete")
 }

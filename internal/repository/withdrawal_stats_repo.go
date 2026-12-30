@@ -19,21 +19,17 @@ func NewWithdrawalStatsRepo(client *ent.Client) *WithdrawalStatsRepo {
 	return &WithdrawalStatsRepo{client: client}
 }
 
-// CountRecentByCustomer returns the number of accepted (non-terminal) withdrawals
-// for a customer since the given time. FAILED, REJECTED, and CANCELLED
-// withdrawals are excluded — each instruction is counted once regardless of
-// later status changes so velocity reflects real attempted activity.
+// CountRecentByCustomer returns the number of accepted withdrawal instructions
+// for a customer since the given time. All statuses are counted — a cancelled
+// or failed burst still consumed review attention and must drive velocity the
+// same way a live one does. Each row is unique by (customer_id, idempotency_key)
+// so there is exactly one row per instruction.
 func (repo *WithdrawalStatsRepo) CountRecentByCustomer(ctx context.Context, customerID uuid.UUID, since time.Time) (int, error) {
 	count, err := repo.client.Withdrawal.
 		Query().
 		Where(
 			withdrawal.CustomerID(customerID.String()),
 			withdrawal.CreatedAtGTE(since),
-			withdrawal.StatusNotIn(
-				string(domain.WithdrawalStatusFailed),
-				string(domain.WithdrawalStatusRejected),
-				string(domain.WithdrawalStatusCancelled),
-			),
 		).
 		Count(ctx)
 	if err != nil {
