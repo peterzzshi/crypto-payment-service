@@ -160,6 +160,11 @@ func EvaluateDepositObservation(
 		return SettlementConfirming, fmt.Sprintf("%d/%d confirmations", *obs.Confirmations, requiredConfs)
 	}
 
+	// Provider must report confirmed before we finalise.
+	if obs.ProviderState != "confirmed" {
+		return SettlementConfirming, fmt.Sprintf("sufficient depth but provider state is %q", obs.ProviderState)
+	}
+
 	// All checks pass: eligible for completion.
 	if alreadyCompleted {
 		return SettlementNoOp, "already completed"
@@ -216,6 +221,11 @@ func EvaluateWithdrawalObservation(
 
 	if *obs.Confirmations < requiredConfs {
 		return SettlementConfirming, fmt.Sprintf("%d/%d confirmations", *obs.Confirmations, requiredConfs)
+	}
+
+	// Provider must report confirmed before we finalise.
+	if obs.ProviderState != "confirmed" {
+		return SettlementConfirming, fmt.Sprintf("sufficient depth but provider state is %q", obs.ProviderState)
 	}
 
 	if alreadyCompleted {
@@ -332,12 +342,14 @@ func ApplySettlementToWithdrawal(existing *Withdrawal, obs TransferObservation) 
 }
 
 // statusFromDepthOnly derives PENDING/CONFIRMING/COMPLETED from the observed
-// depth. Used at creation, where identity checks have already passed.
+// depth. Used at creation, where identity checks have already passed. The
+// provider must report confirmed before creation records completion — depth
+// alone never finalises a payment.
 func statusFromDepthOnly(obs TransferObservation, requiredConfs int) DepositStatus {
 	if obs.Confirmations == nil || *obs.Confirmations <= 0 {
 		return DepositStatusPending
 	}
-	if *obs.Confirmations >= requiredConfs && obs.TxHash != nil && *obs.TxHash != "" {
+	if *obs.Confirmations >= requiredConfs && obs.TxHash != nil && *obs.TxHash != "" && obs.ProviderState == "confirmed" {
 		return DepositStatusCompleted
 	}
 	return DepositStatusConfirming

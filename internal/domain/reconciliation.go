@@ -8,6 +8,11 @@ import "time"
 type ReorgEvent struct {
 	// EventType is "ReorgDetected" or "ReorgResolved"
 	EventType string
+	// WalletID and CoinCode are the BitGo transfer-key components. Both are
+	// required for a safe GetByTransferKey lookup; events missing either field
+	// are skipped.
+	WalletID string
+	CoinCode string
 	// ExternalTxID is the transaction affected by the reorg
 	ExternalTxID string
 	// Currency and Network identify the chain

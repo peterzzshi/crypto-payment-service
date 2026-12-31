@@ -149,6 +149,7 @@ func TestDepositService_UpsertIncoming(t *testing.T) {
 				AmountAtomic:          big.NewInt(1000000),
 				Confirmations:         intPtr(6),
 				RequiredConfirmations: 6,
+				ProviderState:         stringPtr("confirmed"),
 			},
 			setupMocks: func(dr *mockrepository.MockDepositRepository, er *mockrepository.MockDepositEventRepository, tm *mockrepository.MockTxManager) {
 				existing := &domain.Deposit{

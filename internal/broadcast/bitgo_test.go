@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"errors"
 	"io"
 	"math/big"
 	"net/http"
@@ -35,9 +34,10 @@ func newBitGoTestServer(t *testing.T, handler http.HandlerFunc) (*BitGoBroadcast
 	return NewBitGoBroadcaster(server.URL, "test-token", "wallet-1", "teth"), server
 }
 
-// submitResponseJSON is a valid sendCoinsResponse body.
+// submitResponseJSON is a valid sendCoinsResponse body. Value fields are
+// decimal strings, matching the big.Int-safe wire format the client parses.
 func submitResponseJSON(addr string, amount int64) string {
-	return `{"transfer":{"id":"transfer-abc","txid":"tx-abc","state":"signed","value":-100000,"entries":[{"address":"` + addr + `","value":` + fmt.Sprintf("%d", amount) + `}]}}`
+	return `{"transfer":{"id":"transfer-abc","txid":"tx-abc","state":"signed","value":"-100000","entries":[{"address":"` + addr + `","value":"` + fmt.Sprintf("%d", amount) + `"}]}}`
 }
 
 func TestBitGoBroadcaster_SubmitWithdrawal_Success(t *testing.T) {
@@ -105,9 +105,10 @@ func TestBitGoBroadcaster_SubmitWithdrawal_ErrorClassification(t *testing.T) {
 	}
 }
 
-// transferResponseJSON is a valid bitGoTransfer body.
+// transferResponseJSON is a valid bitGoTransfer body. Value fields are decimal
+// strings, matching the big.Int-safe wire format the client parses.
 func transferResponseJSON(id, addr string, amount int64, confs int) string {
-	return fmt.Sprintf(`{"id":%q,"txid":"tx-%s","state":"confirmed","confirmations":%d,"value":-%d,"entries":[{"address":%q,"value":%d}]}`,
+	return fmt.Sprintf(`{"id":%q,"txid":"tx-%s","state":"confirmed","confirmations":%d,"value":"-%d","entries":[{"address":%q,"value":"%d"}]}`,
 		id, id, confs, amount, addr, amount)
 }
 
@@ -139,11 +140,10 @@ func TestBitGoBroadcaster_FindBySequenceID_NotFound(t *testing.T) {
 }
 
 func TestNewBroadcasterFromEnv(t *testing.T) {
-	t.Run("defaults to stub", func(t *testing.T) {
+	t.Run("unset backend errors", func(t *testing.T) {
 		t.Setenv("BROADCAST_BACKEND", "")
-		b, err := NewBroadcasterFromEnv()
-		require.NoError(t, err)
-		assert.IsType(t, StubBroadcaster{}, b)
+		_, err := NewBroadcasterFromEnv()
+		require.Error(t, err)
 	})
 
 	t.Run("unknown backend errors", func(t *testing.T) {
@@ -173,26 +173,4 @@ func TestNewBroadcasterFromEnv(t *testing.T) {
 		assert.Equal(t, "https://app.bitgo-test.com", bitgo.apiBase)
 		assert.Equal(t, "tbtc", bitgo.coin)
 	})
-}
-
-var _ Broadcaster = StubBroadcaster{}
-
-func TestStubBroadcaster_ErrorSimulation(t *testing.T) {
-	s := StubBroadcaster{}
-	tests := []struct {
-		addr      string
-		expectErr any
-	}{
-		{"rate-limit-addr",        &domain.RateLimitError{}},
-		{"network-error-addr",     &domain.NetworkError{}},
-		{"insufficient-funds-addr",&domain.HotWalletInsufficientFundsError{}},
-		{"invalid-tx-addr",        &domain.TransactionValidationError{}},
-	}
-	for _, tt := range tests {
-		w := testWithdrawal()
-		w.DestinationAddress = tt.addr
-		_, err := s.SubmitWithdrawal(context.Background(), w, "seq-1")
-		require.Error(t, err)
-		assert.True(t, errors.As(err, tt.expectErr))
-	}
 }

@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	testCustomerID    = "11111111-1111-4111-8111-111111111111"
+	testCustomerID     = "11111111-1111-4111-8111-111111111111"
 	testIdempotencyKey = "22222222-2222-4222-8222-222222222222"
 )
 
@@ -23,11 +23,16 @@ func newWithdrawalService(t *testing.T, wr *mockrepository.MockWithdrawalReposit
 	if err != nil {
 		t.Fatalf("registry: %v", err)
 	}
+	customers := mockrepository.NewMockCustomerRepository(t)
+	// Initiate locks the customer row inside its transaction; tests that
+	// exercise creation rely on this permissive expectation.
+	customers.EXPECT().LockForUpdate(mock.Anything, mock.Anything).Return(nil).Maybe()
 	return NewWithdrawalService(WithdrawalServiceConfig{
 		Withdrawals: wr,
 		Events:      er,
 		TxManager:   tm,
 		Registry:    registry,
+		Customers:   customers,
 	})
 }
 
@@ -362,7 +367,7 @@ func TestWithdrawalService_Approve(t *testing.T) {
 			}
 
 			svc := newWithdrawalService(t, wr, er, tm)
-			err := svc.Approve(context.Background(), "w-1", tt.actorID)
+			_, err := svc.Approve(context.Background(), "w-1", tt.actorID)
 			if tt.expectError {
 				assert.Error(t, err)
 			} else {

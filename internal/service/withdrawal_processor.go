@@ -40,7 +40,9 @@ const (
 type WithdrawalProcessor struct {
 	withdrawalService *WithdrawalService
 	withdrawals       repository.WithdrawalRepository
-	broadcaster       broadcast.Broadcaster
+	submitWithdrawal  func(ctx context.Context, w *domain.Withdrawal, seqID string) (*broadcast.TransferEvidence, error)
+	findBySequenceID  func(ctx context.Context, seqID string) (*broadcast.TransferEvidence, error)
+	getTransfer       func(ctx context.Context, transferID string) (*broadcast.TransferEvidence, error)
 	maxRetries        int
 	baseDelay         time.Duration
 }
@@ -48,12 +50,35 @@ type WithdrawalProcessor struct {
 func NewWithdrawalProcessor(
 	withdrawalService *WithdrawalService,
 	withdrawals repository.WithdrawalRepository,
-	broadcaster broadcast.Broadcaster,
+	b broadcast.Broadcaster,
 ) *WithdrawalProcessor {
 	return &WithdrawalProcessor{
 		withdrawalService: withdrawalService,
 		withdrawals:       withdrawals,
-		broadcaster:       broadcaster,
+		submitWithdrawal:  b.SubmitWithdrawal,
+		findBySequenceID:  b.FindBySequenceID,
+		getTransfer:       b.GetTransfer,
+		maxRetries:        defaultMaxRetries,
+		baseDelay:         defaultRetryBaseDelay,
+	}
+}
+
+// NewWithdrawalProcessorWithFuncs constructs a WithdrawalProcessor with
+// explicit broadcaster function overrides. Used in tests to inject controlled
+// evidence without standing up an HTTP server.
+func NewWithdrawalProcessorWithFuncs(
+	withdrawalService *WithdrawalService,
+	withdrawals repository.WithdrawalRepository,
+	submitWithdrawal func(context.Context, *domain.Withdrawal, string) (*broadcast.TransferEvidence, error),
+	findBySequenceID func(context.Context, string) (*broadcast.TransferEvidence, error),
+	getTransfer func(context.Context, string) (*broadcast.TransferEvidence, error),
+) *WithdrawalProcessor {
+	return &WithdrawalProcessor{
+		withdrawalService: withdrawalService,
+		withdrawals:       withdrawals,
+		submitWithdrawal:  submitWithdrawal,
+		findBySequenceID:  findBySequenceID,
+		getTransfer:       getTransfer,
 		maxRetries:        defaultMaxRetries,
 		baseDelay:         defaultRetryBaseDelay,
 	}
@@ -115,7 +140,7 @@ func (p *WithdrawalProcessor) submitOne(ctx context.Context, w *domain.Withdrawa
 		log = log.With(zap.String("broadcast_attempt_id", *w.BroadcastAttemptID))
 	}
 
-	evidence, err := p.broadcaster.SubmitWithdrawal(ctx, w, w.ID)
+	evidence, err := p.submitWithdrawal(ctx, w, w.ID)
 	if err != nil {
 		return p.handleBroadcastError(ctx, w, err)
 	}
@@ -140,17 +165,20 @@ func (p *WithdrawalProcessor) submitOne(ctx context.Context, w *domain.Withdrawa
 	w.ObservedAt = evidence.ObservedAt
 	w.RetryCount = 0
 	w.NextRetryAt = nil
-	// The attempt is resolved: clear the guard so later saves fall back to
-	// the lease guard used by polling.
-	w.BroadcastAttemptID = nil
-	w.BroadcastStartedAt = nil
 	w.NextReconcileAt = nil
 	w.LookupCount = 0
 	w.Status = domain.WithdrawalStatusConfirming
+	// Keep BroadcastAttemptID and BroadcastStartedAt set while calling
+	// ApplyBroadcastResult so the repo Save is still guarded by the attempt ID.
+	// Clear them only after the save succeeds.
 
 	if err := p.withdrawalService.ApplyBroadcastResult(ctx, w, prevStatus); err != nil {
 		return p.persistFailure(ctx, w, err)
 	}
+	// Attempt resolved: clear the guard so later saves fall back to the lease
+	// guard used by polling.
+	w.BroadcastAttemptID = nil
+	w.BroadcastStartedAt = nil
 	log.Info("withdrawal submitted", zap.String("provider_transfer_id", providerTransferID))
 
 	// Apply settlement evidence from the same response: a transfer that is
@@ -236,9 +264,9 @@ func (p *WithdrawalProcessor) recoverOne(ctx context.Context, w *domain.Withdraw
 		err      error
 	)
 	if w.ProviderTransferID != nil {
-		evidence, err = p.broadcaster.GetTransfer(ctx, *w.ProviderTransferID)
+		evidence, err = p.getTransfer(ctx, *w.ProviderTransferID)
 	} else {
-		evidence, err = p.broadcaster.FindBySequenceID(ctx, w.ID)
+		evidence, err = p.findBySequenceID(ctx, w.ID)
 	}
 
 	if err != nil {
@@ -304,10 +332,13 @@ func (p *WithdrawalProcessor) pollOne(ctx context.Context, w *domain.Withdrawal)
 	if w.ProviderTransferID == nil {
 		// No bound provider identity: nothing safe to poll. Hold it for review
 		// rather than guessing by hash.
-		return p.withdrawalService.OpenHold(ctx, w.ID,
-			"CONFIRMING withdrawal has no provider transfer id", "system")
+		if err := p.withdrawalService.OpenHold(ctx, w.ID,
+			"CONFIRMING withdrawal has no provider transfer id", "system"); err != nil {
+			return err
+		}
+		return p.releaseLease(ctx, w)
 	}
-	evidence, err := p.broadcaster.GetTransfer(ctx, *w.ProviderTransferID)
+	evidence, err := p.getTransfer(ctx, *w.ProviderTransferID)
 	if err != nil {
 		zap.L().Warn("withdrawal transfer lookup failed",
 			zap.String("withdrawal_id", w.ID), zap.Error(err))

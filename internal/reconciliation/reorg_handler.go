@@ -69,11 +69,15 @@ func (h *ReorgEventHandler) HandleReorgResolved(ctx context.Context, event domai
 }
 
 func (h *ReorgEventHandler) findByTransferKey(ctx context.Context, event domain.ReorgEvent) (*domain.Deposit, error) {
-	// ReorgEvent only carries ExternalTxID; without walletID/coinCode we cannot
-	// use GetByTransferKey. We fall back to scanning by external_tx_id across
-	// all COMPLETED deposits. In production this would be replaced by a
-	// wallet-scoped event that carries the full transfer key.
-	deposit, err := h.deposits.GetByTransferKey(ctx, "", "", event.ExternalTxID)
+	if event.WalletID == "" || event.CoinCode == "" {
+		// Without the full transfer key we cannot safely look up the deposit.
+		// Log and skip rather than querying with empty wallet/coin, which would
+		// match the wrong row or scan across all deposits.
+		zap.L().Warn("reorg event missing wallet_id or coin_code; cannot look up deposit",
+			zap.String("external_tx_id", event.ExternalTxID))
+		return nil, nil
+	}
+	deposit, err := h.deposits.GetByTransferKey(ctx, event.WalletID, event.CoinCode, event.ExternalTxID)
 	if err != nil {
 		var notFound domain.NotFoundError
 		if errors.As(err, &notFound) {

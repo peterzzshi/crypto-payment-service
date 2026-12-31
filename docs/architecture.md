@@ -6,7 +6,7 @@
 - **Deposit/Withdrawal Services** (`internal/service/`) - State machines, idempotency, approval workflow
 - **Risk Scorer** (`internal/risk/`) - Withdrawal risk assessment (amount tiers, velocity, destination checks)
 - **Reconciliation** (`internal/reconciliation/`) - Reorg event handling, missed webhook detection
-- **Workers** (`internal/worker/`) - Background processors with bounded concurrency (batch size 100, 10s timeout)
+- **Workers** (`internal/worker/`) - Background processors with bounded concurrency (batch size 16, 10s round timeout, 8 concurrent row goroutines via errgroup)
 - **Custody Adapter** (`internal/adapter/`) - BitGo integration behind `CustodyAdapter` interface
 - **Asset Registry** (`internal/domain/config.go`) - Configuration for (Currency, Network) pairs with risk-based confirmation tiers
 - **Store** - PostgreSQL with ent ORM
@@ -19,22 +19,24 @@
 stateDiagram-v2
     [*] --> PENDING: Webhook creates deposit
     PENDING --> CONFIRMING: Confirmations < threshold
-    PENDING --> COMPLETED: Single deep-confirmed update
+    PENDING --> COMPLETED: Single deep-confirmed update (provider state confirmed)
     PENDING --> FAILED: Invalid/wrong network
-    CONFIRMING --> COMPLETED: Confirmations ≥ threshold
-    CONFIRMING --> FAILED: Reorg/validation failure
-    COMPLETED --> REVERSED: Reorg drops deposit from chain
+    CONFIRMING --> COMPLETED: Confirmations ≥ threshold AND provider state confirmed
+    CONFIRMING --> FAILED: Definitive failure
+    CONFIRMING --> REVIEW_HOLD: Depth loss, removed, replaced, or hash change
+    COMPLETED --> REVIEW_HOLD: Reorg detected (depth drops below threshold/2)
 
     state Terminal {
         FAILED
-        REVERSED
     }
 ```
 
 
-**Flow**: PENDING → CONFIRMING → COMPLETED → REVERSED (reorg) | FAILED. First webhook creates PENDING; subsequent updates advance state. FAILED and REVERSED are terminal.
+**Flow**: PENDING → CONFIRMING → COMPLETED | FAILED. REVIEW_HOLD is an overlay (`review_required=true`) that can be set on any non-terminal row; it blocks automatic progression until an operator resolves it.
 
-**Reconciliation path**: COMPLETED → REVERSED when reorg event indicates transaction dropped from canonical chain (ADR-0005). COMPLETED is not terminal because blockchain reality can move backward.
+**Reorg path**: A reorg that drops a COMPLETED deposit below `required_confirmations/2` opens a review hold (`ReorgEventHandler.HandleReorgDetected`). There is no automatic `COMPLETED → REVERSED` transition — REVERSED is defined in the type system and transition table but is not yet reachable via any service path; a future reconciliation pass or manual resolution could move a held deposit to REVERSED once ledger coordination is in place.
+
+**Reconciliation path**: Missed webhooks are detected by `MissedWebhookReconciler` polling BitGo for PENDING/CONFIRMING deposits with more confirmations than stored.
 
 ### Withdrawal State Machine
 
@@ -124,8 +126,8 @@ Two claim strategies matched to work cost (ADR-0002):
 ### In-Process Concurrency
 - **Bounded fan-out**: `errgroup` with `SetLimit(8)` per batch
 - **No shared mutable state**: Each goroutine owns one row
-- **Resource protection**: Limits DB connections (20 open) and custody provider calls (8 concurrent)
-- **Timeout**: 10s per pipeline round prevents slow provider from blocking worker
+- **Resource protection**: Limits DB connections and custody provider calls (8 concurrent goroutines per round)
+- **Timeout**: 10s round timeout prevents a slow provider call from blocking the worker
 - **Race-free by construction**: Rows exclusively claimed before fan-out begins
 
 ## Risk Scoring
@@ -140,26 +142,9 @@ Synchronous assessment at withdrawal initiation:
 
 **Risk levels**: LOW (<25), MEDIUM (25-49), HIGH (≥50)
 
-**Storage**: Metadata stored in `transaction_metadata` JSONB with keys: `risk_score`, `risk_level`, `risk_factors`
+**Storage**: `risk_score` (int), `risk_level` (string), and `risk_factors` (string[]) stored as dedicated columns on the `withdrawals` table, plus captured in audit event metadata.
 
-**Approval routing** (Phase 9b, ADR-0004): HIGH-risk withdrawals require two distinct approvers before broadcast
-
-### Address Risk Intelligence
-
-**Internal heuristics**: Address age determined by querying the `addresses` table for `created_at` timestamp. Addresses created within the last 7 days are flagged as elevated risk (+15 points).
-
-**External screening** (Phase 9d): The `ChainalysisScreener` interface provides a seam for third-party address risk intelligence. The default `NoOpScreener` returns no risk signals; a production implementation would integrate Chainalysis KYT API or equivalent service to check:
-
-- **Sanctions screening**: OFAC and global sanctions lists
-- **Cluster risk**: Association with known-bad actors (mixers, darknet markets, ransomware wallets)
-- **Entity attribution**: Identification of exchange, custodian, or high-risk service addresses
-
-**Integration pattern**: Follow the same factory pattern as `BROADCAST_BACKEND` (see `internal/broadcast/factory.go`). A real HTTP client would be injected via environment variable (e.g., `CHAINALYSIS_API_KEY`) and selected at service initialization. The interface accepts `(address, network)` and returns `ScreenResult` with sanctions status, provider risk score, and risk factors.
-
-**Design rationale**: Chainalysis is expensive (per-query pricing) and may not be needed for all deployments. The interface allows:
-- Portfolio demos to run without external dependencies
-- Testing against known-bad addresses without live API calls
-- Production deployments to inject real screening without changing service logic
+**Approval routing** (ADR-0004): HIGH-risk withdrawals require two distinct approvers before broadcast
 
 ## Error Handling
 
@@ -170,7 +155,7 @@ Domain errors implement `error` with `Unwrap()` for `errors.As()` checks.
 **Validation**: `InvalidAddressError`, `InvalidAmountError`, `InsufficientFundsError`  
 **Authorization**: `AuthorizationError` (separation-of-duties violation)
 
-**Retry behavior**: Max 3 attempts, exponential backoff from 1 minute; APPROVED claim filters by elapsed backoff.
+**Retry behavior**: Max 3 attempts (default), exponential backoff from 1 minute; APPROVED claim filters by elapsed backoff (`next_retry_at`).
 
 ## Reconciliation
 
@@ -181,25 +166,25 @@ The state machine is forward-only by design: deposits progress PENDING → CONFI
 **1. Reorg-driven reconciliation** (`ReorgEventHandler`)
 - Consumes `ReorgDetected`/`ReorgResolved` events from external `chain-reorg-detection-engine`
 - Engine owns blockchain scanning; we consume its signals
-- Handles backward state transition: `COMPLETED → REVERSED`
-- Triggers `BalanceAdjustmentRequired` signal to ledger system
+- A COMPLETED deposit whose depth drops below `required_confirmations/2` gets a review hold opened (`OpenHold`); an operator resolves it once the ledger adjustment is confirmed
+- REVERSED is defined in the type system and transition table but not yet reachable automatically — it is the intended post-resolution terminal state once ledger coordination is in place
 
 **2. Missed-webhook reconciliation** (`MissedWebhookReconciler`)
 - Periodic polling of custody provider (BitGo) for PENDING/CONFIRMING deposits
 - Detects forward drift: BitGo shows more confirmations than our database
-- Detection-focused: logs `DepositDiscrepancy` events, manual review required for dangerous corrections
-- Safe auto-corrections (confirmation count updates) could be added
+- Detection-focused: logs `DepositDiscrepancy` events, manual review required for large jumps
+- Safe auto-corrections (confirmation count updates within same state) could be added
 
-### REVERSED State
+### REVERSED State (defined, not yet automatically reachable)
 
-**New terminal state** (ADR-0005): `COMPLETED → REVERSED`
-- Only reachable from COMPLETED via reorg event
+**Defined terminal state**: `COMPLETED → REVERSED`
+- Defined in `domain.DepositStatusReversed` and the transition table (`IsValidDepositTransition`)
 - Signals: "this deposit was credited but blockchain reorg removed it"
-- Requires ledger balance adjustment (debit user balance)
+- Requires ledger balance adjustment before the transition is applied
 
-**Why terminal**: Auto-restoring REVERSED → COMPLETED when transaction re-appears risks double-crediting if ledger already applied debit. Manual review ensures ledger consistency.
+**Current behavior**: The `ReorgEventHandler` opens a review hold on COMPLETED deposits whose depth drops below `required_confirmations/2`. An operator resolves the hold and can then move the deposit to REVERSED once the ledger adjustment is confirmed. No automatic COMPLETED → REVERSED path exists yet.
 
-**Reversal threshold**: Only deep reorgs trigger reversal (confirmations drop to 0 or below `required_confirmations / 2`). Shallow reorgs (6 confirmations → 4 confirmations) are logged but don't trigger state change.
+**Why terminal once set**: Auto-restoring REVERSED → COMPLETED when a transaction re-appears risks double-crediting if the ledger already applied a debit. Manual review ensures ledger consistency.
 
 ### Ledger Integration Boundary
 

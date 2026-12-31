@@ -20,6 +20,7 @@ type WithdrawalServiceConfig struct {
 	Events      repository.WithdrawalEventRepository
 	TxManager   repository.TxManager
 	Registry    *domain.AssetRegistry
+	Customers   repository.CustomerRepository
 	RiskScorer  risk.RiskScorer // nil defaults all withdrawals to HIGH
 }
 
@@ -28,6 +29,7 @@ type WithdrawalService struct {
 	events      repository.WithdrawalEventRepository
 	txManager   repository.TxManager
 	registry    *domain.AssetRegistry
+	customers   repository.CustomerRepository
 	riskScorer  risk.RiskScorer
 	validate    *validator.Validate
 }
@@ -54,11 +56,15 @@ func NewWithdrawalService(cfg WithdrawalServiceConfig) *WithdrawalService {
 	if cfg.Registry == nil {
 		panic("WithdrawalService: Registry is required")
 	}
+	if cfg.Customers == nil {
+		panic("WithdrawalService: Customers is required")
+	}
 	return &WithdrawalService{
 		withdrawals: cfg.Withdrawals,
 		events:      cfg.Events,
 		txManager:   cfg.TxManager,
 		registry:    cfg.Registry,
+		customers:   cfg.Customers,
 		riskScorer:  cfg.RiskScorer,
 		validate:    validator.New(),
 	}
@@ -69,6 +75,13 @@ func (s *WithdrawalService) reposFor(ctx context.Context) (repository.Withdrawal
 		return repos.Withdrawals, repos.WithdrawalEvents
 	}
 	return s.withdrawals, s.events
+}
+
+func (s *WithdrawalService) customersFor(ctx context.Context) repository.CustomerRepository {
+	if repos, ok := repository.GetTxRepos(ctx); ok && repos.Customers != nil {
+		return repos.Customers
+	}
+	return s.customers
 }
 
 func (s *WithdrawalService) withTx(ctx context.Context, fn func(context.Context) error) error {
@@ -99,8 +112,6 @@ func (s *WithdrawalService) Initiate(ctx context.Context, req WithdrawalRequest)
 		return nil, err
 	}
 
-	riskLevel, riskScore, riskFactors, requiredApprovals := s.assessRisk(ctx, customerUUID, req)
-
 	withdrawal := &domain.Withdrawal{
 		CustomerID:            customerID,
 		IdempotencyKey:        idempotencyKey,
@@ -112,14 +123,27 @@ func (s *WithdrawalService) Initiate(ctx context.Context, req WithdrawalRequest)
 		RequiredConfirmations: assetCfg.GetRequiredConfirmations(req.AmountAtomic),
 		PolicyVersion:         1,
 		SettlementTier:        assetCfg.TierName(req.AmountAtomic),
-		RiskScore:             riskScore,
-		RiskFactors:           riskFactors,
-		RiskLevel:             string(riskLevel),
-		RequiredApprovals:     requiredApprovals,
 		ApprovalCount:         0,
 	}
 
+	// Score inside the transaction, after locking the customer row, so the
+	// velocity inputs read by the scorer are serialised per customer: two
+	// concurrent distinct instructions see counts N+1 and N+2, never a shared
+	// stale count (REVIEW.md §2). Scorer errors abort creation rather than
+	// fabricating a score.
 	err = s.withTx(ctx, func(ctx context.Context) error {
+		if err := s.customersFor(ctx).LockForUpdate(ctx, customerID); err != nil {
+			return err
+		}
+		riskLevel, riskScore, riskFactors, requiredApprovals, err := s.assessRisk(ctx, customerUUID, req)
+		if err != nil {
+			return err
+		}
+		withdrawal.RiskScore = riskScore
+		withdrawal.RiskFactors = riskFactors
+		withdrawal.RiskLevel = string(riskLevel)
+		withdrawal.RequiredApprovals = requiredApprovals
+
 		withdrawals, events := s.reposFor(ctx)
 		if err := withdrawals.Create(ctx, withdrawal); err != nil {
 			return err
@@ -146,7 +170,12 @@ func (s *WithdrawalService) reloadAndCompare(ctx context.Context, customerID, id
 	if err != nil {
 		return nil, err
 	}
-	if existing.DestinationAddress != req.DestinationAddress ||
+	// Normalise both addresses to lowercase hex before comparing so that a
+	// checksummed and a lowercase form of the same address are not treated as
+	// two different instructions.
+	existingAddr, _ := domain.NormalizeEthAddress(existing.DestinationAddress)
+	requestAddr, _ := domain.NormalizeEthAddress(req.DestinationAddress)
+	if existingAddr != requestAddr ||
 		existing.Currency != req.Currency ||
 		existing.Network != req.Network ||
 		existing.AmountAtomic.Cmp(req.AmountAtomic) != 0 {
@@ -158,10 +187,12 @@ func (s *WithdrawalService) reloadAndCompare(ctx context.Context, customerID, id
 	return existing, nil
 }
 
-func (s *WithdrawalService) assessRisk(ctx context.Context, customerUUID uuid.UUID, req WithdrawalRequest) (risk.RiskLevel, int, []string, int) {
+func (s *WithdrawalService) assessRisk(ctx context.Context, customerUUID uuid.UUID, req WithdrawalRequest) (risk.RiskLevel, int, []string, int, error) {
 	if s.riskScorer == nil {
-		zap.L().Warn("no risk scorer; defaulting to HIGH")
-		return risk.RiskLevelHigh, 0, []string{"no_risk_scorer"}, 2
+		// Fail closed on missing scorer configuration: every withdrawal
+		// requires two approvals rather than sailing through unscored.
+		zap.L().Warn("no risk scorer configured; defaulting to HIGH")
+		return risk.RiskLevelHigh, 0, []string{"no_risk_scorer"}, 2, nil
 	}
 	score, err := s.riskScorer.Score(ctx, risk.WithdrawalRequest{
 		CustomerID:         customerUUID,
@@ -171,14 +202,15 @@ func (s *WithdrawalService) assessRisk(ctx context.Context, customerUUID uuid.UU
 		DestinationAddress: req.DestinationAddress,
 	})
 	if err != nil {
-		zap.L().Error("risk scoring failed; defaulting to HIGH", zap.Error(err))
-		return risk.RiskLevelHigh, 0, []string{"scorer_error"}, 2
+		// Never substitute a score: abort the creation transaction.
+		zap.L().Error("risk scoring failed; aborting withdrawal creation", zap.Error(err))
+		return risk.RiskLevelHigh, 0, nil, 0, err
 	}
 	approvals := 1
 	if score.Level == risk.RiskLevelHigh {
 		approvals = 2
 	}
-	return score.Level, score.Score, score.Factors, approvals
+	return score.Level, score.Score, score.Factors, approvals, nil
 }
 
 func (s *WithdrawalService) Cancel(ctx context.Context, withdrawalID, actorID string) error {
@@ -219,23 +251,23 @@ func (s *WithdrawalService) Cancel(ctx context.Context, withdrawalID, actorID st
 	})
 }
 
-func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID string) error {
+func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID string) (domain.WithdrawalStatus, error) {
 	if withdrawalID == "" {
-		return domain.ValidationError{Field: "withdrawalID", Message: "required"}
+		return "", domain.ValidationError{Field: "withdrawalID", Message: "required"}
 	}
 	if actorID == "" {
-		return domain.ValidationError{Field: "actorID", Message: "required"}
+		return "", domain.ValidationError{Field: "actorID", Message: "required"}
 	}
 
 	withdrawal, err := s.withdrawals.GetByID(ctx, withdrawalID)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if withdrawal.CustomerID == actorID {
-		return domain.AuthorizationError{Reason: "approver must not be the withdrawal owner"}
+		return "", domain.AuthorizationError{Reason: "approver must not be the withdrawal owner"}
 	}
 	if withdrawal.ReviewRequired {
-		return domain.ValidationError{Field: "review_required", Message: "withdrawal is under review hold"}
+		return "", domain.ValidationError{Field: "review_required", Message: "withdrawal is under review hold"}
 	}
 
 	switch withdrawal.Status {
@@ -244,14 +276,14 @@ func (s *WithdrawalService) Approve(ctx context.Context, withdrawalID, actorID s
 	case domain.WithdrawalStatusApprovedPendingSecondReview:
 		return s.secondApproval(ctx, withdrawal, actorID)
 	default:
-		return domain.ValidationError{
+		return "", domain.ValidationError{
 			Field:   "status",
 			Message: fmt.Sprintf("cannot approve withdrawal in %s status", withdrawal.Status),
 		}
 	}
 }
 
-func (s *WithdrawalService) firstApproval(ctx context.Context, withdrawal *domain.Withdrawal, actorID string) error {
+func (s *WithdrawalService) firstApproval(ctx context.Context, withdrawal *domain.Withdrawal, actorID string) (domain.WithdrawalStatus, error) {
 	fromStatus := withdrawal.Status
 	withdrawal.ApprovalCount = 1
 	if withdrawal.RequiredApprovals >= 2 {
@@ -264,7 +296,7 @@ func (s *WithdrawalService) firstApproval(ctx context.Context, withdrawal *domai
 		withdrawal.Status = domain.WithdrawalStatusApproved
 	}
 	stage := map[bool]string{true: "first", false: "single"}[withdrawal.RequiredApprovals >= 2]
-	return s.withTx(ctx, func(ctx context.Context) error {
+	err := s.withTx(ctx, func(ctx context.Context) error {
 		withdrawals, events := s.reposFor(ctx)
 		if err := withdrawals.Save(ctx, withdrawal); err != nil {
 			return err
@@ -272,12 +304,16 @@ func (s *WithdrawalService) firstApproval(ctx context.Context, withdrawal *domai
 		return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
 			map[string]any{"actor_id": actorID, "actor_role": "approver", "approval_stage": stage})
 	})
+	if err != nil {
+		return "", err
+	}
+	return withdrawal.Status, nil
 }
 
-func (s *WithdrawalService) secondApproval(ctx context.Context, withdrawal *domain.Withdrawal, actorID string) error {
+func (s *WithdrawalService) secondApproval(ctx context.Context, withdrawal *domain.Withdrawal, actorID string) (domain.WithdrawalStatus, error) {
 	firstApproverID, _ := withdrawal.TransactionMetadata["first_approver_id"].(string)
 	if firstApproverID == actorID {
-		return domain.AuthorizationError{Reason: "second approver must differ from first"}
+		return "", domain.AuthorizationError{Reason: "second approver must differ from first"}
 	}
 	fromStatus := withdrawal.Status
 	withdrawal.Status = domain.WithdrawalStatusApproved
@@ -286,7 +322,7 @@ func (s *WithdrawalService) secondApproval(ctx context.Context, withdrawal *doma
 		withdrawal.TransactionMetadata = make(map[string]any)
 	}
 	withdrawal.TransactionMetadata["second_approver_id"] = actorID
-	return s.withTx(ctx, func(ctx context.Context) error {
+	err := s.withTx(ctx, func(ctx context.Context) error {
 		withdrawals, events := s.reposFor(ctx)
 		if err := withdrawals.Save(ctx, withdrawal); err != nil {
 			return err
@@ -294,6 +330,10 @@ func (s *WithdrawalService) secondApproval(ctx context.Context, withdrawal *doma
 		return emitWithdrawalEvent(ctx, events, domain.EventWithdrawalApproved, withdrawal, &fromStatus, &withdrawal.Status,
 			map[string]any{"actor_id": actorID, "actor_role": "approver", "approval_stage": "second", "first_approver_id": firstApproverID})
 	})
+	if err != nil {
+		return "", err
+	}
+	return withdrawal.Status, nil
 }
 
 func (s *WithdrawalService) Reject(ctx context.Context, withdrawalID, actorID, rejectionNote string) error {

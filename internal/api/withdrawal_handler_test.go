@@ -39,6 +39,7 @@ func newHandler(t *testing.T) (*WithdrawalHandler, handlerMocks) {
 		Events:      m.events,
 		TxManager:   m.txManager,
 		Registry:    registry,
+		Customers:   mockrepository.NewMockCustomerRepository(t),
 	})
 	return NewWithdrawalHandler(svc), m
 }

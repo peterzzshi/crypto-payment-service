@@ -2,6 +2,7 @@
 
 **Status**: Accepted  
 **Date**: 2024-12-16  
+**Implementation note**: The `COMPLETED → REVERSED` automatic transition described here is not yet implemented. The current `ReorgEventHandler` opens a review hold on COMPLETED deposits whose depth drops below `required_confirmations/2`; an operator resolves the hold before REVERSED is applied. REVERSED is defined in the domain type system and transition table as the intended post-resolution terminal state once ledger coordination is in place.  
 **Context**: Reconciliation system design for handling missed webhooks and blockchain reorgs
 
 ## Problem

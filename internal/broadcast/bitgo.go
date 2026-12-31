@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"strings"
 	"time"
@@ -50,19 +51,21 @@ type sendCoinsRequest struct {
 }
 
 // bitGoTransfer is the shape BitGo returns for a single transfer record.
+// Value and entry values are decimal strings to avoid int64 overflow for
+// amounts ≥ ~9.2 ETH (10^19 wei exceeds int64 max).
 type bitGoTransfer struct {
-	ID            string              `json:"id"`
-	TxID          string              `json:"txid"`
-	State         string              `json:"state"`
-	Confirmations int                 `json:"confirmations"`
-	Value         int64               `json:"value"` // total wallet delta (negative = outgoing)
+	ID            string               `json:"id"`
+	TxID          string               `json:"txid"`
+	State         string               `json:"state"`
+	Confirmations int                  `json:"confirmations"`
+	Value         string               `json:"value"` // total wallet delta as decimal string
 	Entries       []bitGoTransferEntry `json:"entries"`
-	Date          string              `json:"date"` // ISO-8601
+	Date          string               `json:"date"` // ISO-8601
 }
 
 type bitGoTransferEntry struct {
 	Address string `json:"address"`
-	Value   int64  `json:"value"` // signed: positive = inbound to this address
+	Value   string `json:"value"` // signed decimal string; positive = inbound to this address
 }
 
 type sendCoinsResponse struct {
@@ -162,38 +165,39 @@ func (b *BitGoBroadcaster) GetTransfer(ctx context.Context, transferID string) (
 // (submit path); pass empty strings when only fetching by ID.
 //
 // The recipient amount is the value of the first positive entry matching the
-// expected address, not the total wallet debit. Missing tx hash is left absent.
+// expected address, not the total wallet debit. Entry values are parsed as
+// big.Int to avoid int64 overflow for amounts ≥ ~9.2 ETH. Missing tx hash
+// is left absent.
 func (b *BitGoBroadcaster) normalizeTransfer(t *bitGoTransfer, expectedAddr, expectedAmount string) (*TransferEvidence, error) {
 	if t == nil {
 		return nil, domain.TransactionValidationError{Err: fmt.Errorf("nil transfer from BitGo")}
 	}
 
-	// Confirm the transfer belongs to the configured wallet via coin.
-	// The wallet ID is implicit in the URL path; no additional check needed.
-
 	// Find the recipient entry. For a send, the positive entry is the
 	// recipient (destination); we match by address when known.
 	var recipientAddr string
-	var recipientAmount int64
-	for _, entry := range t.Entries {
-		if entry.Value > 0 {
-			if expectedAddr == "" || strings.EqualFold(entry.Address, expectedAddr) {
-				recipientAddr = entry.Address
-				recipientAmount = entry.Value
-				break
+	var recipientAmount *big.Int
+
+	findEntry := func(addrFilter string) {
+		for _, entry := range t.Entries {
+			v, ok := new(big.Int).SetString(entry.Value, 10)
+			if !ok {
+				continue
+			}
+			if v.Sign() > 0 {
+				if addrFilter == "" || strings.EqualFold(entry.Address, addrFilter) {
+					recipientAddr = entry.Address
+					recipientAmount = v
+					return
+				}
 			}
 		}
 	}
 
-	if recipientAddr == "" && len(t.Entries) > 0 {
-		// Fallback: take first positive entry when no address filter applies.
-		for _, entry := range t.Entries {
-			if entry.Value > 0 {
-				recipientAddr = entry.Address
-				recipientAmount = entry.Value
-				break
-			}
-		}
+	findEntry(expectedAddr)
+	if recipientAddr == "" && expectedAddr != "" {
+		// Address filter matched nothing; fall back to any positive entry.
+		findEntry("")
 	}
 
 	if recipientAddr == "" {
@@ -223,10 +227,11 @@ func (b *BitGoBroadcaster) normalizeTransfer(t *bitGoTransfer, expectedAddr, exp
 		}
 	}
 
-	// direction: BitGo returns "send" for outgoing, "receive" for incoming.
-	// We set it based on wallet delta: negative total = outgoing send.
+	// direction: derive from the total wallet delta. A negative or zero Value
+	// means this wallet paid out (send); positive means it received (receive).
+	// Parse as big.Int to avoid int64 overflow on large transfers.
 	direction := "send"
-	if t.Value > 0 {
+	if totalValue, ok := new(big.Int).SetString(t.Value, 10); ok && totalValue.Sign() > 0 {
 		direction = "receive"
 	}
 
@@ -235,7 +240,7 @@ func (b *BitGoBroadcaster) normalizeTransfer(t *bitGoTransfer, expectedAddr, exp
 		TxHash:        txHash,
 		Direction:     direction,
 		RecipientAddr: recipientAddr,
-		AmountAtomic:  fmt.Sprintf("%d", recipientAmount),
+		AmountAtomic:  recipientAmount.String(),
 		ProviderState: t.State,
 		Confirmations: confs,
 		ObservedAt:    observedAt,

@@ -65,12 +65,11 @@ func (h *WithdrawalHandler) actions() []withdrawalAction {
 			return string(domain.WithdrawalStatusCancelled), svc.Cancel(ctx, id, actor)
 		}},
 		{"/approve", func(svc *service.WithdrawalService, ctx context.Context, id, actor string, _ *http.Request) (string, error) {
-			if err := svc.Approve(ctx, id, actor); err != nil {
+			status, err := svc.Approve(ctx, id, actor)
+			if err != nil {
 				return "", err
 			}
-			// Return the committed status by reloading — the service may have
-			// moved to APPROVED or APPROVED_PENDING_SECOND_REVIEW.
-			return "APPROVED", nil
+			return string(status), nil
 		}},
 		{"/reject", func(svc *service.WithdrawalService, ctx context.Context, id, actor string, r *http.Request) (string, error) {
 			var body rejectRequest

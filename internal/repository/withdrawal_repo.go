@@ -153,12 +153,8 @@ func (repo *WithdrawalRepo) Save(ctx context.Context, w *domain.Withdrawal) erro
 		SetStatus(string(w.Status)).
 		SetNillableConfirmations(w.Confirmations).
 		SetNillableObservedAt(w.ObservedAt).
-		SetNillableBroadcastAttemptID(w.BroadcastAttemptID).
-		SetNillableBroadcastStartedAt(w.BroadcastStartedAt).
-		SetNillableNextReconcileAt(w.NextReconcileAt).
 		SetLookupCount(w.LookupCount).
 		SetRetryCount(w.RetryCount).
-		SetNillableNextRetryAt(w.NextRetryAt).
 		SetNillableFailureReason(w.FailureReason).
 		SetReviewRequired(w.ReviewRequired).
 		SetNillableReviewReason(w.ReviewReason).
@@ -172,9 +168,25 @@ func (repo *WithdrawalRepo) Save(ctx context.Context, w *domain.Withdrawal) erro
 	// Attempt/lease guard: writes for a claimed row must quote the claim.
 	// A broadcast attempt guards BROADCASTING rows; a lease guards polled rows.
 	if w.BroadcastAttemptID != nil {
-		builder = builder.Where(withdrawal.BroadcastAttemptID(*w.BroadcastAttemptID))
-	} else if w.LeaseID != nil {
-		builder = builder.Where(withdrawal.LeaseID(*w.LeaseID))
+		builder = builder.Where(withdrawal.BroadcastAttemptID(*w.BroadcastAttemptID)).
+			SetBroadcastAttemptID(*w.BroadcastAttemptID)
+	} else {
+		builder = builder.ClearBroadcastAttemptID()
+		if w.LeaseID != nil {
+			builder = builder.Where(withdrawal.LeaseID(*w.LeaseID))
+		}
+	}
+
+	if w.BroadcastStartedAt != nil {
+		builder = builder.SetBroadcastStartedAt(*w.BroadcastStartedAt)
+	} else {
+		builder = builder.ClearBroadcastStartedAt()
+	}
+
+	if w.NextReconcileAt != nil {
+		builder = builder.SetNextReconcileAt(*w.NextReconcileAt)
+	} else {
+		builder = builder.ClearNextReconcileAt()
 	}
 
 	if w.NextRetryAt != nil {

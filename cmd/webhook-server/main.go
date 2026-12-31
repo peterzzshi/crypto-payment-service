@@ -140,6 +140,7 @@ func setupApplication(cfg appConfig) (*application, error) {
 		Events:      repository.NewWithdrawalEventRepo(entClient),
 		TxManager:   txManager,
 		Registry:    registry,
+		Customers:   repository.NewCustomerRepo(entClient),
 		RiskScorer:  scorer,
 	})
 

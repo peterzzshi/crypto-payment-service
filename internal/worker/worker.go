@@ -17,8 +17,13 @@ import (
 
 const (
 	roundTimeout = 10 * time.Second
-	batchSize    = 100
-	leaseTTL     = 2 * time.Minute
+	// batchSize is the number of rows claimed per pipeline round. It must not
+	// exceed maxConcurrentRowProcesses (8) times a reasonable per-row budget,
+	// but more importantly it must not greatly exceed the concurrent slot count
+	// or claimed rows sit holding leases until the earlier rows finish.
+	// 16 gives two full concurrent waves before the lease TTL is threatened.
+	batchSize = 16
+	leaseTTL  = 2 * time.Minute
 )
 
 func DefaultWorkerID() string {
@@ -55,7 +60,7 @@ type Pipeline struct {
 
 func NewPipeline(cfg PipelineConfig) *Pipeline {
 	wp := service.NewWithdrawalProcessor(cfg.WithdrawalService, cfg.WithdrawalRepo, cfg.Broadcaster)
-	dp := service.NewDepositProcessor(cfg.DepositService, cfg.Broadcaster)
+	dp := service.NewDepositProcessor(cfg.DepositService, cfg.DepositRepo, cfg.Broadcaster)
 	return &Pipeline{fn: workerFunctions{
 		claimBroadcast: cfg.WithdrawalRepo.ClaimForBroadcast,
 		claimConfirmingWithdraws: func(ctx context.Context, limit int) ([]*domain.Withdrawal, error) {

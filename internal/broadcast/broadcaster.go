@@ -2,9 +2,6 @@ package broadcast
 
 import (
 	"context"
-	"fmt"
-	"strings"
-	"sync/atomic"
 	"time"
 
 	"crypto-payment-service/internal/domain"
@@ -14,13 +11,13 @@ import (
 // It contains everything the settlement logic needs to decide state — identity,
 // direction, recipient match, depth, and provider state.
 type TransferEvidence struct {
-	TransferID    string   // Provider-assigned transfer ID (stable across replacements)
-	TxHash        *string  // On-chain hash; nil if not yet included
-	Direction     string   // "receive" or "send"
-	RecipientAddr string   // Address that received the value
-	AmountAtomic  string   // Exact recipient amount in atomic units
-	ProviderState string   // Raw state string (e.g. "confirmed", "unconfirmed", "removed")
-	Confirmations *int     // nil = unknown; 0 = pending inclusion
+	TransferID    string     // Provider-assigned transfer ID (stable across replacements)
+	TxHash        *string    // On-chain hash; nil if not yet included
+	Direction     string     // "receive" or "send"
+	RecipientAddr string     // Address that received the value
+	AmountAtomic  string     // Exact recipient amount in atomic units
+	ProviderState string     // Raw state string (e.g. "confirmed", "unconfirmed", "removed")
+	Confirmations *int       // nil = unknown; 0 = pending inclusion
 	ObservedAt    *time.Time
 }
 
@@ -46,71 +43,3 @@ type Broadcaster interface {
 	// Used for confirmation polling and reorg detection.
 	GetTransfer(ctx context.Context, transferID string) (*TransferEvidence, error)
 }
-
-// StubBroadcaster simulates blockchain interactions for testing.
-// Error simulation based on DestinationAddress content:
-//
-//	"rate-limit":          RateLimitError (retryable)
-//	"network-error":       NetworkError (retryable)
-//	"insufficient-funds":  HotWalletInsufficientFundsError (non-retryable)
-//	"invalid-tx":          TransactionValidationError (non-retryable)
-//	Otherwise:             successful stub transfer
-//
-// ConfirmationsValue controls the depth returned by GetTransfer.
-type StubBroadcaster struct {
-	ConfirmationsValue int
-}
-
-func (s StubBroadcaster) SubmitWithdrawal(_ context.Context, withdrawal *domain.Withdrawal, sequenceID string) (*TransferEvidence, error) {
-	address := withdrawal.DestinationAddress
-	switch {
-	case strings.Contains(address, "rate-limit"):
-		return nil, domain.RateLimitError{Err: fmt.Errorf("429 Too Many Requests")}
-	case strings.Contains(address, "network-error"):
-		return nil, domain.NetworkError{Err: fmt.Errorf("connection timed out")}
-	case strings.Contains(address, "insufficient-funds"):
-		return nil, domain.HotWalletInsufficientFundsError{Err: fmt.Errorf("balance too low")}
-	case strings.Contains(address, "invalid-tx"):
-		return nil, domain.TransactionValidationError{Err: fmt.Errorf("invalid transaction structure")}
-	}
-
-	now := time.Now()
-	transferID := fmt.Sprintf("stub-transfer-%s-%d-%d", withdrawal.ID, now.UnixNano(), nextStubSeq())
-	hash := fmt.Sprintf("stub-hash-%s-%d", withdrawal.ID, now.UnixNano())
-	confs := s.ConfirmationsValue
-	return &TransferEvidence{
-		TransferID:    transferID,
-		TxHash:        &hash,
-		Direction:     "send",
-		RecipientAddr: address,
-		AmountAtomic:  withdrawal.AmountAtomic.String(),
-		ProviderState: "confirmed",
-		Confirmations: &confs,
-		ObservedAt:    &now,
-	}, nil
-}
-
-func (s StubBroadcaster) FindBySequenceID(_ context.Context, sequenceID string) (*TransferEvidence, error) {
-	// Stub: sequence ID lookup is not simulated; return not-found.
-	return nil, nil
-}
-
-func (s StubBroadcaster) GetTransfer(_ context.Context, transferID string) (*TransferEvidence, error) {
-	now := time.Now()
-	hash := fmt.Sprintf("stub-hash-%s", transferID)
-	confs := s.ConfirmationsValue
-	return &TransferEvidence{
-		TransferID:    transferID,
-		TxHash:        &hash,
-		Direction:     "send",
-		RecipientAddr: "stub-address",
-		AmountAtomic:  "0",
-		ProviderState: "confirmed",
-		Confirmations: &confs,
-		ObservedAt:    &now,
-	}, nil
-}
-
-var stubSeq uint64
-
-func nextStubSeq() uint64 { return atomic.AddUint64(&stubSeq, 1) }

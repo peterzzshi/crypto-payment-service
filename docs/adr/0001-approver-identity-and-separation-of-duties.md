@@ -13,6 +13,6 @@ Approve, reject, and cancel are identity-sensitive actions on a money-movement r
 
 ## Consequences
 
-- The demo's honesty rule applies: the header is trusted blindly because the gateway/IAM boundary is stubbed. This must be stated wherever the API is documented.
+- The header is trusted blindly because the gateway/IAM boundary is out of scope (owned by a separate IAM service per CONTEXT.md). This must be stated wherever the API is documented.
 - Request bodies for approve/reject no longer carry identity. The audit trail gains a real second identity (Approver), which is the point of Phase 7.
 - A 403 response exists for separation-of-duties violations; 401 for a missing actor header.

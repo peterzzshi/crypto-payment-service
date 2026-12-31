@@ -12,9 +12,9 @@ One Go module (Go 1.26), ent ORM, Atlas migrations. Short mode skips every DB-to
 - Build/lint: `go build ./...`, `make lint` ← run before finishing any task
 - Test: `go test ./... -short`; full (needs Postgres): `make db-up && go test ./... -race`
 - Concurrency evidence: `go test -race -run ConcurrentRace ./internal/repository/` — CI-only, needs Postgres
-- Regenerate: `make mocks` (mockery), `go generate ./ent`, `go run ./cmd/entmigrate`
+- Regenerate: `go generate ./ent`, `go run ./cmd/entmigrate`; mocks are hand-written in `internal/mocks/` — edit them directly when interfaces change
 
-**Never hand-edit `ent/` or `internal/mocks/`** — change the schema or `.mockery.yaml` and regenerate. **Known limits:**
+**Never hand-edit `ent/`** — change the schema and regenerate. **Known limits:**
 BitGo webhook payloads are illustrative and unverified; the `bitgo` broadcaster is
 real but unexercised without testnet credentials. Don't report either as verified.
 
@@ -22,11 +22,11 @@ real but unexercised without testnet credentials. Don't report either as verifie
 
 Deliberately a monolith — one service, one database — because the write path needs one atomic
 transaction across state change + audit event. Full design: `docs/architecture.md`. Glossary:
-`CONTEXT.md`. Schema: `docs/data-model.md`. Phases: `docs/roadmap.md`. Records: `docs/adr/`.
+`CONTEXT.md`. Records: `docs/adr/`.
 
 - `cmd/webhook-server` (HTTP + approve/reject/cancel) and `cmd/withdrawal-worker` (claim/broadcast/confirm) are thin
   wrappers over `internal/service`. `internal/repository` is ent-backed; `internal/adapter/bitgo` is the provider
-  boundary; `internal/broadcast` is the broadcast seam (`stub` default, `bitgo` behind `BROADCAST_BACKEND`).
+  boundary; `internal/broadcast` is the broadcast seam (BitGo only; set `BROADCAST_BACKEND=bitgo`).
 - **Two claim strategies, deliberately different** (ADR-0002): irreversible broadcast uses state-transition
   claim-and-mark; idempotent confirmation polling uses a self-expiring Lease. Irreversible work never uses a Lease.
 - **Audit Events are atomic with the transition they describe** (ADR-0003). A transition without its event is a bug, not
@@ -51,7 +51,7 @@ transaction across state change + audit event. Full design: `docs/architecture.m
   `internal/*` boundary types.
 - Packages flat, one level under `internal/`. Only `internal/adapter/bitgo` and `internal/migrate/seed` nest; don't add
   more.
-- Mocks via `mockery` + `testify`. Mock the repository/broadcaster interfaces, not what Postgres or `httptest` should
+- Mocks via hand-written mockery-style structs in `internal/mocks/repository`. Mock the repository interfaces, not what Postgres or `httptest` should exercise. Broadcaster I/O is injected as function fields — no broadcaster interface mock exists.
   exercise.
 - Schema changes go in `ent/schema/`, then regenerate + add an Atlas migration. No hand-written SQL, no second query
   layer.
@@ -66,6 +66,6 @@ transaction across state change + audit event. Full design: `docs/architecture.m
 
 - **`PLAN.md`** (root, create only when multi-session work is in flight): checkboxes, updated as work progresses. Delete
   when done.
-- **Decision records**: add to `docs/adr/` (holds ADR-0001..0003); don't start a parallel log.
+- **Decision records**: add to `docs/adr/` (holds ADR-0001..0005); don't start a parallel log.
 - **`HANDOFF.md`** (root, delete after use): current state + next steps before clearing context.
 - **Git history**: small descriptive commits make `git log`/`git diff` double as context.

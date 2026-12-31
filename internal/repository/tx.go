@@ -22,6 +22,7 @@ type TxRepos struct {
 	Withdrawals      WithdrawalRepository
 	DepositEvents    DepositEventRepository
 	WithdrawalEvents WithdrawalEventRepository
+	Customers        CustomerRepository
 }
 
 func (m *EntTxManager) WithTx(ctx context.Context, fn func(ctx context.Context) error) (err error) {
@@ -42,6 +43,7 @@ func (m *EntTxManager) WithTx(ctx context.Context, fn func(ctx context.Context) 
 		Withdrawals:      NewWithdrawalRepo(tx.Client()),
 		DepositEvents:    NewDepositEventRepo(tx.Client()),
 		WithdrawalEvents: NewWithdrawalEventRepo(tx.Client()),
+		Customers:        NewCustomerRepo(tx.Client()),
 	})
 
 	if err := fn(txCtx); err != nil {
